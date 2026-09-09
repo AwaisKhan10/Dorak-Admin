@@ -17,7 +17,7 @@ export default defineConfig({
     open: true,
     proxy: {
       '/api': {
-        target: 'http://localhost:3000',
+        target: 'https://dorak-backend.vercel.app',
         changeOrigin: true,
       },
     },
