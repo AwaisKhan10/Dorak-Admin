@@ -1,0 +1,84 @@
+import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Calendar, MoreVertical, Pencil, Search } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
+import { FilterPills } from '@/components/ui/FilterPills'
+import { useContent } from '@/features/content/context/ContentContext'
+import { downloadCsv } from '@/lib/utils/csv'
+import { paths } from '@/app/router/paths'
+
+export function UsersPage() {
+  const { appUsers } = useContent()
+  const navigate = useNavigate()
+  const [query, setQuery] = useState('')
+  const [status, setStatus] = useState('All')
+
+  const rows = useMemo(() => {
+    return appUsers.filter((item) => {
+      const matches = `${item.name} ${item.email} ${item.phone}`.toLowerCase().includes(query.toLowerCase())
+      return matches && (status === 'All' || item.status === status)
+    })
+  }, [appUsers, query, status])
+
+  return (
+    <div className="page">
+      <div className="toolbar">
+        <Button onClick={() => downloadCsv('users.csv', [
+          ['Name', 'Email', 'Phone', 'Rounds', 'Sessions', 'Joined', 'Status'],
+          ...rows.map((item) => [item.name, item.email, item.phone, item.rounds, item.sessions, item.joined, item.status]),
+        ])}
+        >
+          Export CSV
+        </Button>
+        <label className="search-field">
+          <Search size={18} />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by name, phone or email..." />
+        </label>
+        <FilterPills options={['All', 'Active', 'Suspended']} value={status} onChange={setStatus} />
+        <button type="button" className="pill">
+          <Calendar size={16} /> Registration date
+        </button>
+      </div>
+
+      <section className="table-card card">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>User</th>
+              <th>Contact</th>
+              <th>Rounds</th>
+              <th>Sessions</th>
+              <th>Joined</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((item, index) => (
+              <tr key={item.id} className="click-row" onClick={() => navigate(paths.userDetail(item.id))}>
+                <td>{index + 1}</td>
+                <td><strong>{item.name}</strong></td>
+                <td><strong>{item.email}</strong></td>
+                <td><strong>{item.rounds} rounds</strong></td>
+                <td><strong>{item.sessions} sessions</strong></td>
+                <td><strong>{item.joined}</strong></td>
+                <td className={item.status === 'Active' ? 'status-green' : 'status-pink'}>{item.status}</td>
+                <td onClick={(event) => event.stopPropagation()}>
+                  <div className="icon-row">
+                    <button className="icon-btn ghost" onClick={() => navigate(paths.userDetail(item.id))} aria-label="Edit">
+                      <Pencil size={16} />
+                    </button>
+                    <button className="icon-btn ghost" aria-label="More">
+                      <MoreVertical size={16} />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </div>
+  )
+}

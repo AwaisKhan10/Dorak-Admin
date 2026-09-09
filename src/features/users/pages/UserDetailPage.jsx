@@ -1,0 +1,143 @@
+import { useState } from 'react'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Button } from '@/components/ui/Button'
+import { Modal } from '@/components/ui/Modal'
+import { TextField } from '@/components/ui/Fields'
+import { useContent } from '@/features/content/context/ContentContext'
+import { usePageHeader } from '@/components/layout/pageHeader'
+import { paths } from '@/app/router/paths'
+
+const recentSessions = [
+  { title: 'Family Night #3', date: 'Aug 14, 2026', duration: '42 min', result: 'Alpha Team won' },
+  { title: 'Family Night #2', date: 'Aug 10, 2026', duration: '38 min', result: 'Alpha Team won' },
+  { title: 'Family Night #1', date: 'Aug 02, 2026', duration: '41 min', result: 'Alpha Team won' },
+]
+
+const userTickets = [
+  { title: '#1042 · Payment Issue', date: 'Aug 14, 2026', result: 'Resolved' },
+  { title: '#1038 · Rounds missing', date: 'Aug 08, 2026', result: 'Resolved' },
+]
+
+export function UserDetailPage() {
+  const { userId } = useParams()
+  const navigate = useNavigate()
+  const { appUsers, updateAppUser, deleteAppUser } = useContent()
+  const user = appUsers.find((item) => item.id === userId)
+  const [nameOpen, setNameOpen] = useState(false)
+  const [name, setName] = useState(user?.name || '')
+
+  usePageHeader({ title: user?.name || 'User', backTo: paths.users })
+
+  if (!user) return <Navigate to={paths.users} replace />
+
+  function saveName() {
+    updateAppUser(user.id, { name: name.trim() || user.name })
+    setNameOpen(false)
+  }
+
+  return (
+    <div className="page user-detail">
+      <div className="user-hero">
+        <article className="card profile-mini">
+          <img src={user.avatar} alt="" className="profile-avatar" />
+          <h3>{user.name}</h3>
+          <p className="status-green">{user.status}</p>
+        </article>
+        <article className="stat-metric">
+          <p>Total Sessions</p>
+          <h2>{user.sessions}</h2>
+        </article>
+        <article className="stat-metric">
+          <p>Rounds Purchased</p>
+          <h2>50</h2>
+        </article>
+        <article className="stat-metric">
+          <p>Total Spent</p>
+          <h2>{user.spent}</h2>
+        </article>
+      </div>
+
+      <div className="user-grid">
+        <div className="stack">
+          <article className="card">
+            <div className="kv-list">
+              <div><span>Email</span><strong>{user.email}</strong></div>
+              <div><span>Phone</span><strong>{user.phone}</strong></div>
+              <div><span>Registered via</span><strong>{user.registeredVia}</strong></div>
+              <div><span>Joined</span><strong>{user.joined}</strong></div>
+            </div>
+          </article>
+          <article className="card balance-card">
+            <h2>{user.rounds}</h2>
+            <p>rounds remaining</p>
+          </article>
+        </div>
+
+        <article className="card">
+          <h3 className="card-title">Recent Sessions</h3>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Session Title</th>
+                <th>Date</th>
+                <th>Duration</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              {recentSessions.map((item) => (
+                <tr key={item.title}>
+                  <td><strong>{item.title}</strong></td>
+                  <td>{item.date}</td>
+                  <td>{item.duration}</td>
+                  <td className="status-green">{item.result}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </article>
+
+        <article className="card">
+          <h3 className="card-title">Support Tickets</h3>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Session Title</th>
+                <th>Date</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              {userTickets.map((item) => (
+                <tr key={item.title}>
+                  <td><strong>{item.title}</strong></td>
+                  <td>{item.date}</td>
+                  <td className="status-green">{item.result}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </article>
+      </div>
+
+      <div className="form-actions user-actions">
+        <Button variant="ghost" onClick={() => { setName(user.name); setNameOpen(true) }}>Edit Name</Button>
+        <Button variant="ghost" onClick={() => updateAppUser(user.id, { status: user.status === 'Active' ? 'Suspended' : 'Active' })}>
+          {user.status === 'Active' ? 'Suspend' : 'Activate'}
+        </Button>
+        <Button variant="danger" className="btn-compact" onClick={async () => {
+          await deleteAppUser(user.id)
+          navigate(paths.users)
+        }}>Delete Account</Button>
+      </div>
+
+      <Modal open={nameOpen} onClose={() => setNameOpen(false)} className="form-modal">
+        <h2>Edit Name</h2>
+        <label className="field-label">Name</label>
+        <TextField value={name} onChange={(event) => setName(event.target.value)} />
+        <Button className="btn-pill" onClick={saveName} style={{ marginTop: 16 }}>Save</Button>
+        <button type="button" className="modal-x" onClick={() => setNameOpen(false)} aria-label="Close">×</button>
+      </Modal>
+    </div>
+  )
+}

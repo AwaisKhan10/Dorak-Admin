@@ -1,0 +1,5 @@
+export { getFirebaseApp, getFirebaseInitError } from '@/lib/firebase/app'
+export { getFirebaseAuth } from '@/lib/firebase/auth'
+export { getFirebaseDb } from '@/lib/firebase/db'
+export { getFirebaseStorage } from '@/lib/firebase/storage'
+export { isFirebaseConfigured, firebaseConfigStatus, env } from '@/config/env'

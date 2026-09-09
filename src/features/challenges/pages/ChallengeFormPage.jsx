@@ -1,0 +1,173 @@
+import { useMemo, useState } from 'react'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Button } from '@/components/ui/Button'
+import { SelectField } from '@/components/ui/Fields'
+import { PillGroup } from '@/components/ui/PillGroup'
+import { Toggle } from '@/components/ui/Toggle'
+import { ChallengeBody, emptyVariation } from '@/features/challenges/components/ChallengeBody'
+import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
+import { useContent } from '@/features/content/context/ContentContext'
+import { createId, layoutForGame } from '@/features/content/data/store'
+import { paths } from '@/app/router/paths'
+
+function emptyForm() {
+  return {
+    categoryId: '',
+    gameId: '',
+    difficulty: '200',
+    seasonId: '',
+    active: true,
+    variations: [emptyVariation()],
+    qrMode: 'Text',
+    qrPrompt: '',
+    qrAnswer: '',
+    question: '',
+    items: [
+      { id: createId('item'), text: 'Asia' },
+      { id: createId('item'), text: 'Asia' },
+      { id: createId('item'), text: 'Asia' },
+      { id: createId('item'), text: 'Asia' },
+      { id: createId('item'), text: '' },
+    ],
+    characterImage: null,
+    characterName: '',
+    answer: '',
+    hints: [
+      { text: '', pts: 600 },
+      { text: '', pts: 500 },
+      { text: '', pts: 400 },
+      { text: '', pts: 300 },
+      { text: '', pts: 200 },
+    ],
+    noWordsType: 'Movie',
+    title: '',
+    questions: [
+      { id: createId('q'), prompt: '', answer: '' },
+      { id: createId('q'), prompt: '', answer: '' },
+      { id: createId('q'), prompt: '', answer: '' },
+    ],
+  }
+}
+
+function formFromExisting(existing) {
+  const base = emptyForm()
+  if (!existing) return base
+  return {
+    ...base,
+    ...existing,
+    variations: Array.isArray(existing.variations) ? existing.variations : base.variations,
+    items: existing.items || base.items,
+    hints: existing.hints || base.hints,
+    questions: existing.questions || base.questions,
+  }
+}
+
+export function ChallengeFormPage() {
+  const { challengeId } = useParams()
+  const isEdit = Boolean(challengeId)
+  const navigate = useNavigate()
+  const { categories, games, seasons, challenges, addChallenge, updateChallenge, deleteChallenge } = useContent()
+  const existing = challenges.find((item) => item.id === challengeId)
+  const [form, setForm] = useState(() => formFromExisting(existing))
+  const [deleteOpen, setDeleteOpen] = useState(false)
+
+  const selectedGame = games.find((game) => game.id === form.gameId)
+  const layout = layoutForGame(selectedGame?.name)
+  const filteredGames = games.filter((game) => !form.categoryId || game.categoryId === form.categoryId)
+
+  const canSave = useMemo(() => form.categoryId && form.gameId, [form])
+
+  if (isEdit && !existing) return <Navigate to={paths.challenges} replace />
+
+  function update(patch) {
+    setForm((prev) => ({ ...prev, ...patch }))
+  }
+
+  function handleSave(event) {
+    event.preventDefault()
+    if (!canSave) return
+    const payload = {
+      ...form,
+      title: form.title || form.answer || form.characterName || form.question || 'New challenge',
+      variationCount: Array.isArray(form.variations) ? form.variations.length : form.variations || 1,
+    }
+    if (isEdit) updateChallenge(challengeId, payload)
+    else addChallenge(payload)
+    navigate(paths.challenges)
+  }
+
+  return (
+    <form className="challenge-form" onSubmit={handleSave}>
+      <section>
+        <h3>Challenge Details</h3>
+        <div className="form-grid">
+          <SelectField value={form.categoryId} onChange={(event) => update({ categoryId: event.target.value, gameId: '' })}>
+            <option value="">Select category</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField value={form.gameId} onChange={(event) => update({ gameId: event.target.value })}>
+            <option value="">Select game</option>
+            {filteredGames.map((game) => (
+              <option key={game.id} value={game.id}>
+                {game.name}
+              </option>
+            ))}
+          </SelectField>
+        </div>
+        {layout !== 'hints' ? (
+          <>
+            <label className="field-label">Difficulty Level</label>
+            <PillGroup options={['200', '400', '600']} value={form.difficulty} onChange={(difficulty) => update({ difficulty })} />
+          </>
+        ) : null}
+        <SelectField value={form.seasonId} onChange={(event) => update({ seasonId: event.target.value })}>
+          <option value="">Select Season (optional)</option>
+          {seasons.map((season) => (
+            <option key={season.id} value={season.id}>
+              {season.name}
+            </option>
+          ))}
+        </SelectField>
+      </section>
+
+      <ChallengeBody layout={layout} form={form} update={update} />
+
+      <div className="form-footer">
+        <div>
+          <p className="field-label">Status</p>
+          <Toggle checked={form.active} onChange={(active) => update({ active })} label="Active" />
+        </div>
+        <div className="form-actions">
+          {isEdit ? (
+            <Button variant="danger-ghost" type="button" onClick={() => setDeleteOpen(true)}>
+              Delete
+            </Button>
+          ) : null}
+          <Button variant="ghost" type="button" onClick={() => navigate(paths.challenges)}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={!canSave}>
+            Save Challenge
+          </Button>
+        </div>
+      </div>
+
+      <DeleteGameModal
+        open={deleteOpen}
+        gameName={form.title || 'this challenge'}
+        title="Delete Challenge?"
+        message={`This will permanently delete '${form.title || 'this challenge'}'. This action cannot be undone.`}
+        confirmLabel="Delete Challenge"
+        onCancel={() => setDeleteOpen(false)}
+        onConfirm={() => {
+          deleteChallenge(challengeId)
+          navigate(paths.challenges)
+        }}
+      />
+    </form>
+  )
+}

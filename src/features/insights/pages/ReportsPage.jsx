@@ -1,0 +1,119 @@
+import { useEffect, useState } from 'react'
+import { Button } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
+import { StatCard } from '@/features/dashboard/components/StatCard'
+import { RevenueChart } from '@/features/dashboard/components/RevenueChart'
+import { dashboardApi } from '@/services/admin'
+import { mapChartSeries, mapStats } from '@/services/admin/mappers'
+
+function RankCard({ title, rows }) {
+  return (
+    <Card>
+      <div className="card-head">
+        <h3>{title}</h3>
+      </div>
+      <ul className="rank-list">
+        {(rows || []).slice(0, 6).map((item, index) => (
+          <li key={`${title}-${item.id || index}`}>
+            <span>{item.name || item.game || item.label || '—'}</span>
+            <strong>{item.sessions ?? item.count ?? item.value ?? 0}</strong>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
+export function ReportsPage() {
+  const [stats, setStats] = useState([])
+  const [series, setSeries] = useState([])
+  const [reports, setReports] = useState({})
+  const [summary, setSummary] = useState({})
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+    Promise.all([
+      dashboardApi.stats(),
+      dashboardApi.revenue('30d'),
+      dashboardApi.reports(),
+      dashboardApi.reportsSummary(),
+    ])
+      .then(([nextStats, nextSeries, nextReports, nextSummary]) => {
+        if (cancelled) return
+        setStats(nextStats.length ? nextStats : mapStats(nextReports))
+        setSeries(nextSeries.length ? nextSeries : mapChartSeries(nextReports.revenue || nextReports.series))
+        setReports(nextReports)
+        setSummary(nextSummary)
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const commerce = summary.commerce || reports.commerce || {}
+  const seasons = summary.seasons || reports.seasons || []
+
+  return (
+    <div className="page reports-page">
+      {error ? <p className="sync-banner">{error}</p> : null}
+      <div className="toolbar">
+        <Button>Last 30 days</Button>
+      </div>
+
+      <div className="stat-row">
+        {stats.map((item) => (
+          <StatCard key={item.id} label={item.label} value={item.value} />
+        ))}
+      </div>
+
+      <div className="dashboard-mid">
+        <Card className="chart-card">
+          <div className="card-head">
+            <h3>Sessions</h3>
+          </div>
+          <RevenueChart data={series} />
+        </Card>
+        <Card className="chart-card">
+          <div className="card-head">
+            <h3>Revenue Over Time</h3>
+          </div>
+          <RevenueChart data={series} />
+        </Card>
+      </div>
+
+      <div className="rank-grid">
+        <RankCard title="Top Games" rows={reports.topGames || reports.games} />
+        <RankCard title="Top Lineups" rows={reports.topLineups || reports.lineups} />
+        <RankCard title="Top Helpers" rows={reports.topHelpers || reports.helpers} />
+        <RankCard title="Top Game Modes" rows={reports.topModes || reports.gameModes} />
+      </div>
+
+      <div className="dashboard-mid">
+        <Card>
+          <h3 className="card-title">Commerce Summary</h3>
+          <ul className="summary-list">
+            <li><span>Total purchases</span><strong>{commerce.purchases ?? commerce.totalPurchases ?? 0}</strong></li>
+            <li><span>Gifts sent</span><strong>{commerce.gifts ?? commerce.giftsSent ?? 0}</strong></li>
+            <li><span>Coupon redemptions</span><strong>{commerce.coupons ?? commerce.redemptions ?? 0}</strong></li>
+            <li><span>Total coupon savings</span><strong>{commerce.savings ?? commerce.couponSavings ?? 0}</strong></li>
+          </ul>
+        </Card>
+        <Card>
+          <h3 className="card-title">Most Active Seasons</h3>
+          <ul className="summary-list">
+            {(Array.isArray(seasons) ? seasons : []).slice(0, 4).map((item) => (
+              <li key={item.id || item.name}>
+                <span>{item.name}</span>
+                <strong>{item.sessions ?? item.count ?? 0} sessions</strong>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+    </div>
+  )
+}

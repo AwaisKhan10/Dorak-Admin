@@ -1,0 +1,128 @@
+import { useState } from 'react'
+import { MoreVertical, Pencil, Plus } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
+import { Modal } from '@/components/ui/Modal'
+import { SelectField, TextField } from '@/components/ui/Fields'
+import { Toggle } from '@/components/ui/Toggle'
+import { useContent } from '@/features/content/context/ContentContext'
+
+const emptyHelper = {
+  name: '',
+  description: '',
+  uses: '1',
+  window: 'First 10 seconds',
+  visible: true,
+}
+
+export function HelpersPage() {
+  const { helpers, addHelper, updateHelper } = useContent()
+  const [open, setOpen] = useState(false)
+  const [editing, setEditing] = useState(null)
+  const [form, setForm] = useState(emptyHelper)
+
+  function openAdd() {
+    setEditing(null)
+    setForm(emptyHelper)
+    setOpen(true)
+  }
+
+  function openEdit(item) {
+    setEditing(item)
+    setForm({
+      name: item.name,
+      description: item.description,
+      uses: String(item.uses),
+      window: item.window === 'First 10s' ? 'First 10 seconds' : item.window,
+      visible: item.visible,
+    })
+    setOpen(true)
+  }
+
+  function save() {
+    const payload = {
+      name: form.name.trim(),
+      description: form.description,
+      uses: Number(form.uses) || 1,
+      window: form.window === 'First 10 seconds' ? 'First 10s' : form.window,
+      visible: form.visible,
+      rule: 'Used once ...',
+    }
+    if (editing) updateHelper(editing.id, payload)
+    else addHelper(payload)
+    setOpen(false)
+  }
+
+  return (
+    <div className="page">
+      <div className="toolbar">
+        <Button onClick={openAdd}>
+          <Plus size={16} /> Add Helper
+        </Button>
+      </div>
+      <section className="table-card card">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Helper</th>
+              <th>Rule</th>
+              <th>Uses / Session</th>
+              <th>Window</th>
+              <th>Visible</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {helpers.map((item, index) => (
+              <tr key={item.id}>
+                <td>{index + 1}</td>
+                <td><strong>{item.name}</strong></td>
+                <td className="link-blue">{item.rule}</td>
+                <td><strong>{item.uses}x</strong></td>
+                <td><strong>{item.window}</strong></td>
+                <td>
+                  <Toggle tone="success" checked={item.visible} onChange={(visible) => updateHelper(item.id, { visible })} />
+                </td>
+                <td>
+                  <div className="icon-row">
+                    <button className="icon-btn ghost" onClick={() => openEdit(item)} aria-label="Edit"><Pencil size={16} /></button>
+                    <button className="icon-btn ghost" aria-label="More"><MoreVertical size={16} /></button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <Modal open={open} onClose={() => setOpen(false)} className="form-modal">
+        <h2>{editing ? 'Edit Helper' : 'Add Helper'}</h2>
+        {editing ? <p className="modal-copy">{form.name || 'Double Points'}</p> : null}
+        <label className="field-label">Name</label>
+        <TextField value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
+        <label className="field-label">Description (shown to users)</label>
+        <TextField value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
+        <div className="form-grid">
+          <div>
+            <label className="field-label">Uses per session</label>
+            <TextField value={form.uses} onChange={(event) => setForm({ ...form, uses: event.target.value })} />
+          </div>
+          <div>
+            <label className="field-label">Available window</label>
+            <SelectField value={form.window} onChange={(event) => setForm({ ...form, window: event.target.value })}>
+              <option>First 10 seconds</option>
+              <option>Whole session</option>
+              <option>Last 10 seconds</option>
+            </SelectField>
+          </div>
+        </div>
+        <label className="field-label">Visible to users</label>
+        <Toggle checked={form.visible} onChange={(visible) => setForm({ ...form, visible })} />
+        <Button className="btn-pill" onClick={save} disabled={!form.name.trim()} style={{ marginTop: 16 }}>
+          Save Changes
+        </Button>
+        <button type="button" className="modal-x" onClick={() => setOpen(false)} aria-label="Close">×</button>
+      </Modal>
+    </div>
+  )
+}

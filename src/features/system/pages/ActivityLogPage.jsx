@@ -1,0 +1,73 @@
+import { useMemo, useState } from 'react'
+import { Button } from '@/components/ui/Button'
+import { SelectField } from '@/components/ui/Fields'
+import { useContent } from '@/features/content/context/ContentContext'
+import { downloadCsv } from '@/lib/utils/csv'
+
+export function ActivityLogPage() {
+  const { activity, admins } = useContent()
+  const [admin, setAdmin] = useState('All admins')
+  const [action, setAction] = useState('All actions')
+
+  const rows = useMemo(() => {
+    return activity.filter((item) => {
+      const adminOk = admin === 'All admins' || item.admin === admin
+      const actionOk = action === 'All actions' || item.action === action
+      return adminOk && actionOk
+    })
+  }, [action, activity, admin])
+
+  return (
+    <div className="page">
+      <div className="toolbar">
+        <Button onClick={() => downloadCsv('activity.csv', [
+          ['Date', 'Admin', 'Action', 'Details'],
+          ...rows.map((item) => [item.date, item.admin, item.action, item.details]),
+        ])}
+        >
+          Export CSV
+        </Button>
+        <SelectField value={admin} onChange={(event) => setAdmin(event.target.value)}>
+          <option>All admins</option>
+          {[...new Set(admins.map((item) => item.name))].map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </SelectField>
+        <SelectField value={action} onChange={(event) => setAction(event.target.value)}>
+          <option>All actions</option>
+          <option>Created</option>
+          <option>Updated</option>
+          <option>Deleted</option>
+        </SelectField>
+        <SelectField defaultValue="Date range">
+          <option>Date range</option>
+          <option>Last 7 days</option>
+          <option>Last 30 days</option>
+        </SelectField>
+      </div>
+
+      <section className="table-card card">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Date & Time</th>
+              <th>Admin</th>
+              <th>Action</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((item) => (
+              <tr key={item.id}>
+                <td>{item.date}</td>
+                <td><strong>{item.admin}</strong></td>
+                <td className="link-purple">{item.action}</td>
+                <td>{item.details}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </div>
+  )
+}

@@ -1,0 +1,130 @@
+import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { MoreVertical, Pencil, Plus, Search } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
+import { SelectField } from '@/components/ui/Fields'
+import { useContent } from '@/features/content/context/ContentContext'
+import { paths } from '@/app/router/paths'
+
+export function ChallengesPage() {
+  const { challenges, categories, games, seasons, updateChallenge } = useContent()
+  const navigate = useNavigate()
+  const [query, setQuery] = useState('')
+  const [categoryId, setCategoryId] = useState('')
+  const [gameId, setGameId] = useState('')
+  const [difficulty, setDifficulty] = useState('')
+  const [status, setStatus] = useState('')
+
+  const rows = useMemo(() => {
+    return challenges.filter((item) => {
+      const game = games.find((row) => row.id === item.gameId)
+      const matchesQuery = `${item.title} ${game?.name || ''}`.toLowerCase().includes(query.toLowerCase())
+      return (
+        matchesQuery &&
+        (!categoryId || item.categoryId === categoryId) &&
+        (!gameId || item.gameId === gameId) &&
+        (!difficulty || item.difficulty === difficulty) &&
+        (!status || (status === 'active' ? item.active : !item.active))
+      )
+    })
+  }, [categoryId, challenges, difficulty, gameId, games, query, status])
+
+  if (!challenges.length) {
+    return (
+      <div className="empty-card">
+        <h2>No challenges yet</h2>
+        <p>Create your first challenge to start building your game content.</p>
+        <Button onClick={() => navigate(paths.addChallenge)}>
+          <Plus size={16} /> Add Challenge
+        </Button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="page">
+      <div className="toolbar">
+        <label className="search-field">
+          <Search size={18} />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search challenges..." />
+        </label>
+        <SelectField value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
+          <option value="">All Categories</option>
+          {categories.map((item) => (
+            <option key={item.id} value={item.id}>{item.name}</option>
+          ))}
+        </SelectField>
+        <SelectField value={gameId} onChange={(event) => setGameId(event.target.value)}>
+          <option value="">All Games</option>
+          {games.map((item) => (
+            <option key={item.id} value={item.id}>{item.name}</option>
+          ))}
+        </SelectField>
+        <SelectField value={difficulty} onChange={(event) => setDifficulty(event.target.value)}>
+          <option value="">Difficulty</option>
+          <option value="200">200</option>
+          <option value="400">400</option>
+          <option value="600">600</option>
+        </SelectField>
+        <SelectField value={status} onChange={(event) => setStatus(event.target.value)}>
+          <option value="">Status</option>
+          <option value="active">Active</option>
+          <option value="hidden">Hidden</option>
+        </SelectField>
+        <Button onClick={() => navigate(paths.addChallenge)}>
+          <Plus size={16} /> Add Challenge
+        </Button>
+      </div>
+
+      <section className="table-card card">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Challenge</th>
+              <th>Game</th>
+              <th>Difficulty</th>
+              <th>Variations</th>
+              <th>Season</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((item) => {
+              const game = games.find((row) => row.id === item.gameId)
+              const season = seasons.find((row) => row.id === item.seasonId)
+              return (
+                <tr key={item.id}>
+                  <td>
+                    <input
+                      type="checkbox"
+                      checked={item.active}
+                      onChange={() => updateChallenge(item.id, { active: !item.active })}
+                    />
+                  </td>
+                  <td>{item.title}</td>
+                  <td>{game?.name || '-'}</td>
+                  <td>{item.difficulty || '-'}</td>
+                  <td><strong>{item.variationCount || (Array.isArray(item.variations) ? item.variations.length : item.variations) || 1} variations</strong></td>
+                  <td>{season?.name || '-'}</td>
+                  <td className={item.active ? 'status-green' : 'status-muted'}>{item.active ? 'Active' : 'Hidden'}</td>
+                  <td>
+                    <div className="icon-row">
+                      <button className="icon-btn ghost" onClick={() => navigate(paths.editChallenge(item.id))} aria-label="Edit">
+                        <Pencil size={16} />
+                      </button>
+                      <button className="icon-btn ghost" aria-label="More">
+                        <MoreVertical size={16} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </section>
+    </div>
+  )
+}

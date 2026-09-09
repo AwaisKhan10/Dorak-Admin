@@ -1,0 +1,84 @@
+import { useState } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
+import { Sidebar } from '@/components/layout/Sidebar'
+import { Header } from '@/components/layout/Header'
+import { BootScreen } from '@/components/layout/BootScreen'
+import { PageHeaderContext } from '@/components/layout/pageHeader'
+import { paths } from '@/app/router/paths'
+import { useContent } from '@/features/content/context/ContentContext'
+
+function pageMeta(pathname) {
+  if (pathname === paths.addGame) return { title: 'Add New Game', backTo: paths.categories }
+  if (pathname.includes('/content/games/') && pathname.endsWith('/edit')) {
+    return { title: 'Edit Game', backTo: paths.categories }
+  }
+  if (pathname === paths.addChallenge) return { title: 'Add New Challenge', backTo: paths.challenges }
+  if (pathname.includes('/content/challenges/') && pathname.endsWith('/edit')) {
+    return { title: 'Add New Challenge', backTo: paths.challenges }
+  }
+  if (pathname.startsWith(paths.challenges)) return { title: 'Challenges' }
+  if (pathname.startsWith(paths.media)) return { title: 'Media Library' }
+  if (pathname === paths.addSeason) return { title: 'Create Season', backTo: paths.seasons }
+  if (pathname.includes('/campaigns/seasons/') && pathname.endsWith('/edit')) {
+    return { title: 'Edit Season', backTo: paths.seasons }
+  }
+  if (pathname.startsWith(paths.seasons)) return { title: 'Seasons' }
+  if (pathname === paths.addLineup) return { title: 'Create Lineup', backTo: paths.lineups }
+  if (pathname.includes('/campaigns/lineups/') && pathname.endsWith('/edit')) {
+    return { title: 'Edit Lineup', backTo: paths.lineups }
+  }
+  if (pathname.startsWith(paths.lineups)) return { title: 'Official Lineups' }
+  if (pathname === paths.addBanner) return { title: 'Create Banner', backTo: paths.banners }
+  if (pathname.includes('/campaigns/banners/') && pathname.endsWith('/edit')) {
+    return { title: 'Create Banner', backTo: paths.banners }
+  }
+  if (pathname.startsWith(paths.banners)) return { title: 'Banners' }
+  if (pathname.startsWith(paths.helpers)) return { title: 'Helpers' }
+  if (pathname.startsWith(paths.modes)) return { title: 'Game Modes' }
+  if (pathname.startsWith(paths.punishments)) return { title: 'Punishments' }
+  if (pathname.startsWith(paths.packages)) return { title: 'Round Packages' }
+  if (pathname.startsWith(paths.coupons)) return { title: 'Coupons' }
+  if (pathname.startsWith(paths.transactions)) return { title: 'Transactions' }
+  if (pathname.startsWith(paths.categories)) return { title: 'Categories & Games' }
+  if (pathname.startsWith(paths.inbox)) return { title: 'Inbox' }
+  if (pathname === paths.sendNotification) return { title: 'Send Notification', backTo: paths.notifications }
+  if (pathname.startsWith(paths.notifications)) return { title: 'Notifications' }
+  if (pathname.startsWith(paths.tickets)) return { title: 'Support Tickets' }
+  if (pathname.startsWith(paths.users)) return { title: 'Users' }
+  if (pathname.startsWith(paths.reports)) return { title: 'Reports' }
+  if (pathname.startsWith(paths.settings)) return { title: 'Settings' }
+  if (pathname.startsWith(paths.roles)) return { title: 'Roles & Permissions' }
+  if (pathname.startsWith(paths.activity)) return { title: 'Activity Log' }
+  if (pathname.startsWith(paths.howToPlay)) return { title: 'How to Play' }
+  if (pathname === paths.dashboard) return { title: 'Dashboard' }
+  return { title: 'Dorak Admin' }
+}
+
+export function AdminLayout() {
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [override, setOverride] = useState(null)
+  const { pathname } = useLocation()
+  const { hydrating, syncError } = useContent()
+  const meta = { ...pageMeta(pathname), ...override }
+
+  if (hydrating) return <BootScreen label="Loading admin data..." />
+
+  return (
+    <PageHeaderContext.Provider value={setOverride}>
+      <div className="admin-shell">
+        <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+        <div className="admin-main">
+          <Header
+            title={meta.title}
+            backTo={meta.backTo}
+            onMenuClick={() => setSidebarOpen(true)}
+          />
+          <main className="admin-content">
+            {syncError ? <p className="sync-banner">{syncError}</p> : null}
+            <Outlet />
+          </main>
+        </div>
+      </div>
+    </PageHeaderContext.Provider>
+  )
+}

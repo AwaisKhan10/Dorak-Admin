@@ -1,0 +1,89 @@
+import { useState } from 'react'
+import { Button } from '@/components/ui/Button'
+import { SelectField, TextField } from '@/components/ui/Fields'
+import { Toggle } from '@/components/ui/Toggle'
+import { IntegrationsPanel } from '@/features/system/components/IntegrationsPanel'
+import { useContent } from '@/features/content/context/ContentContext'
+
+const tabs = ['App Settings', 'Session Defaults', 'Legal & Links', 'Integrations']
+const modeNames = ['Dorak', 'True or False', 'Multiple Choice', 'Punishment', 'Situations', 'Golden Question']
+
+export function SettingsPage() {
+  const { settings, updateSettings } = useContent()
+  const [tab, setTab] = useState('App Settings')
+  const [draft, setDraft] = useState(settings)
+
+  function save() {
+    updateSettings(draft)
+  }
+
+  function setMode(name, on) {
+    setDraft({ ...draft, modes: { ...draft.modes, [name]: on } })
+  }
+
+  function scrollTo(id) {
+    setTab(id)
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  return (
+    <div className="page settings-page">
+      <div className="settings-tabs">
+        {tabs.map((item) => (
+          <button key={item} type="button" className={tab === item ? 'settings-tab is-on' : 'settings-tab'} onClick={() => scrollTo(item)}>
+            {item}
+          </button>
+        ))}
+      </div>
+
+      <section id="App Settings">
+        <h3>Default App Language</h3>
+        <SelectField value={draft.language} onChange={(event) => setDraft({ ...draft, language: event.target.value })}>
+          <option>Arabic</option>
+          <option>English</option>
+        </SelectField>
+      </section>
+
+      <section id="Session Defaults" className="stack">
+        <h3>Session Defaults</h3>
+        <SelectField value={draft.sessionLanguage} onChange={(event) => setDraft({ ...draft, sessionLanguage: event.target.value })}>
+          <option>Arabic</option>
+          <option>English</option>
+        </SelectField>
+        <div className="form-grid">
+          <div>
+            <label className="field-label">Team 1 Timer (seconds)</label>
+            <TextField value={draft.team1Timer} onChange={(event) => setDraft({ ...draft, team1Timer: event.target.value })} />
+          </div>
+          <div>
+            <label className="field-label">Team 2 Timer (seconds)</label>
+            <TextField value={draft.team2Timer} onChange={(event) => setDraft({ ...draft, team2Timer: event.target.value })} />
+          </div>
+        </div>
+        <h3>Default Active Game Modes</h3>
+        {modeNames.map((name) => (
+          <Toggle key={name} checked={Boolean(draft.modes?.[name])} onChange={(on) => setMode(name, on)} label={name} />
+        ))}
+      </section>
+
+      <section id="Legal & Links" className="stack">
+        <h3>Legal & Links</h3>
+        <label className="field-label">Privacy Policy URL</label>
+        <TextField placeholder="Link" value={draft.privacy} onChange={(event) => setDraft({ ...draft, privacy: event.target.value })} />
+        <label className="field-label">Terms & Conditions URL</label>
+        <TextField placeholder="Link" value={draft.terms} onChange={(event) => setDraft({ ...draft, terms: event.target.value })} />
+        <label className="field-label">Twitter / X</label>
+        <TextField placeholder="Link" value={draft.twitter} onChange={(event) => setDraft({ ...draft, twitter: event.target.value })} />
+        <label className="field-label">Instagram</label>
+        <TextField placeholder="Link" value={draft.instagram} onChange={(event) => setDraft({ ...draft, instagram: event.target.value })} />
+      </section>
+
+      <IntegrationsPanel />
+
+      <div className="form-actions">
+        <Button variant="ghost" onClick={() => setDraft(settings)}>Cancel</Button>
+        <Button onClick={save}>Save Changes</Button>
+      </div>
+    </div>
+  )
+}

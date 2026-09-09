@@ -1,0 +1,303 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { useAuth } from '@/features/auth/context/AuthContext'
+import { createBlankStore } from '@/features/content/data/store'
+import { loadAdminWorkspace } from '@/services/admin/loadStore'
+import { inboxApi, mediaApi, notificationsApi, playersApi, resources, settingsApi, ticketsApi, usersApi } from '@/services/admin'
+
+const ContentContext = createContext(null)
+
+export function ContentProvider({ children }) {
+  const { isAuthenticated } = useAuth()
+  const [store, setStore] = useState(() => createBlankStore())
+  const [hydrating, setHydrating] = useState(false)
+  const [syncError, setSyncError] = useState('')
+  const [source, setSource] = useState('api')
+
+  const reload = useCallback(async () => {
+    setHydrating(true)
+    setSyncError('')
+    try {
+      const { store: next, errors } = await loadAdminWorkspace()
+      setStore(next)
+      setSource('api')
+      if (errors.length) setSyncError(errors.slice(0, 2).join(' · '))
+    } catch (error) {
+      setSyncError(error.message || 'Unable to load admin data')
+    } finally {
+      setHydrating(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setStore(createBlankStore())
+      return undefined
+    }
+    reload()
+    const timer = setInterval(async () => {
+      try {
+        const unreadCount = await inboxApi.unreadCount()
+        setStore((prev) => ({ ...prev, unreadCount }))
+      } catch {
+        // Keep last count.
+      }
+    }, 30000)
+    return () => clearInterval(timer)
+  }, [isAuthenticated, reload])
+
+  const commit = useCallback((updater) => {
+    setStore((prev) => updater(prev))
+  }, [])
+
+  const addTo = useCallback(async (key, defaults, payload) => {
+    try {
+      const created = await resources[key].create({ ...defaults, ...payload })
+      commit((prev) => ({ ...prev, [key]: [created, ...(prev[key] || [])] }))
+      return created
+    } catch (error) {
+      setSyncError(error.message)
+      throw error
+    }
+  }, [commit])
+
+  const patchList = useCallback(async (key, id, patch) => {
+    commit((prev) => ({
+      ...prev,
+      [key]: (prev[key] || []).map((item) => (item.id === String(id) ? { ...item, ...patch } : item)),
+    }))
+    try {
+      const updated = await resources[key].update(id, patch)
+      if (updated) {
+        commit((prev) => ({
+          ...prev,
+          [key]: prev[key].map((item) => (item.id === String(id) ? { ...item, ...updated } : item)),
+        }))
+      }
+    } catch (error) {
+      setSyncError(error.message)
+      throw error
+    }
+  }, [commit])
+
+  const removeFrom = useCallback(async (key, id) => {
+    let snapshot
+    commit((prev) => {
+      snapshot = prev[key]
+      return { ...prev, [key]: prev[key].filter((item) => item.id !== String(id)) }
+    })
+    try {
+      await resources[key].remove(id)
+    } catch (error) {
+      commit((prev) => ({ ...prev, [key]: snapshot }))
+      setSyncError(error.message)
+      throw error
+    }
+  }, [commit])
+
+  const addCategory = useCallback((payload) => addTo('categories', { active: true, image: null }, payload), [addTo])
+  const updateCategory = useCallback((id, patch) => patchList('categories', id, patch), [patchList])
+  const addGame = useCallback((payload) => addTo('games', { active: true, image: null, description: '' }, payload), [addTo])
+  const updateGame = useCallback((id, patch) => patchList('games', id, patch), [patchList])
+  const deleteGame = useCallback((id) => removeFrom('games', id), [removeFrom])
+  const addChallenge = useCallback((payload) => addTo('challenges', { active: true, variations: 1 }, payload), [addTo])
+  const updateChallenge = useCallback((id, patch) => patchList('challenges', id, patch), [patchList])
+  const deleteChallenge = useCallback((id) => removeFrom('challenges', id), [removeFrom])
+  const addMedia = useCallback(async (items) => {
+    try {
+      const uploaded = await Promise.all(
+        items.map(async (item) => {
+          if (item.file) return mediaApi.upload(item.file)
+          if (item.src) return mediaApi.create(item)
+          return mediaApi.upload(item)
+        }),
+      )
+      commit((prev) => ({ ...prev, media: [...uploaded, ...prev.media] }))
+      return uploaded
+    } catch (error) {
+      setSyncError(error.message)
+      throw error
+    }
+  }, [commit])
+  const addSeason = useCallback((payload) => addTo('seasons', { active: false, games: [], lineups: [], challenges: 0, image: null }, payload), [addTo])
+  const updateSeason = useCallback((id, patch) => patchList('seasons', id, patch), [patchList])
+  const deleteSeason = useCallback((id) => removeFrom('seasons', id), [removeFrom])
+  const addLineup = useCallback((payload) => addTo('lineups', { active: true, games: [], timesUsed: 0, image: null, seasonId: '' }, payload), [addTo])
+  const updateLineup = useCallback((id, patch) => patchList('lineups', id, patch), [patchList])
+  const deleteLineup = useCallback((id) => removeFrom('lineups', id), [removeFrom])
+  const addBanner = useCallback((payload) => addTo('banners', { type: 'Image', status: 'Active', destinationType: 'Internal page' }, payload), [addTo])
+  const updateBanner = useCallback((id, patch) => patchList('banners', id, patch), [patchList])
+  const deleteBanner = useCallback((id) => removeFrom('banners', id), [removeFrom])
+  const addHelper = useCallback((payload) => addTo('helpers', { visible: true, uses: 1, window: 'First 10s', rule: 'Used once ...' }, payload), [addTo])
+  const updateHelper = useCallback((id, patch) => patchList('helpers', id, patch), [patchList])
+  const addMode = useCallback((payload) => addTo('gameModes', { visible: true, supported: ['Standard Q&A'], variations: 'All standard variations' }, payload), [addTo])
+  const updateMode = useCallback((id, patch) => patchList('gameModes', id, patch), [patchList])
+  const addPunishment = useCallback((payload) => addTo('punishments', { visible: true }, payload), [addTo])
+  const updatePunishment = useCallback((id, patch) => patchList('punishments', id, patch), [patchList])
+  const addPackage = useCallback((payload) => addTo('packages', { label: 'Starter', offer: false, featured: false, active: true }, payload), [addTo])
+  const updatePackage = useCallback((id, patch) => patchList('packages', id, patch), [patchList])
+  const addCoupon = useCallback((payload) => addTo('coupons', {
+    code: '',
+    type: '% Discount',
+    value: '20%',
+    used: 0,
+    limit: 500,
+    expiry: '',
+    audience: 'All users',
+    status: 'Active',
+    usesPerUser: '1 time',
+  }, payload), [addTo])
+  const updateCoupon = useCallback((id, patch) => patchList('coupons', id, patch), [patchList])
+  const deleteCoupon = useCallback((id) => removeFrom('coupons', id), [removeFrom])
+  const updateAppUser = useCallback(async (id, patch) => {
+    commit((prev) => ({
+      ...prev,
+      appUsers: prev.appUsers.map((item) => (item.id === String(id) ? { ...item, ...patch } : item)),
+    }))
+    try {
+      if (patch.status && Object.keys(patch).length === 1) {
+        await playersApi.setStatus(id, patch.status)
+      } else {
+        await usersApi.update(id, patch)
+        if (patch.status) await playersApi.setStatus(id, patch.status)
+      }
+    } catch (error) {
+      setSyncError(error.message)
+      throw error
+    }
+  }, [commit])
+  const deleteAppUser = useCallback((id) => usersApi.remove(id).then(() => {
+    commit((prev) => ({ ...prev, appUsers: prev.appUsers.filter((item) => item.id !== String(id)) }))
+  }), [commit])
+  const addTicketMessage = useCallback(async (ticketId, message) => {
+    commit((prev) => ({
+      ...prev,
+      tickets: prev.tickets.map((item) => (
+        item.id === String(ticketId) ? { ...item, messages: [...(item.messages || []), message] } : item
+      )),
+    }))
+    try {
+      await ticketsApi.reply(ticketId, message.text)
+    } catch (error) {
+      setSyncError(error.message)
+      throw error
+    }
+  }, [commit])
+  const updateTicket = useCallback((id, patch) => patchList('tickets', id, patch), [patchList])
+  const addNotification = useCallback(async (payload) => {
+    const body = {
+      title: payload.title,
+      body: payload.body,
+      audience: payload.audience || 'All users',
+      delivery: payload.delivery === 'schedule' || payload.delivery === 'Schedule' ? 'schedule' : 'now',
+      startDate: payload.startDate || undefined,
+    }
+    try {
+      const created = await notificationsApi.create(body)
+      commit((prev) => ({ ...prev, notifications: [created, ...prev.notifications] }))
+      return created
+    } catch (error) {
+      setSyncError(error.message)
+      throw error
+    }
+  }, [commit])
+  const addAdmin = useCallback((payload) => addTo('admins', { role: 'Admin' }, payload), [addTo])
+  const updateAdmin = useCallback((id, patch) => patchList('admins', id, patch), [patchList])
+  const deleteAdmin = useCallback((id) => removeFrom('admins', id), [removeFrom])
+  const addRole = useCallback((payload) => addTo('roles', { permissions: {} }, payload), [addTo])
+  const addActivity = useCallback((payload) => addTo('activity', { admin: 'Admin', action: 'Created', date: 'Now', details: '' }, payload), [addTo])
+  const addTopic = useCallback((payload) => addTo('topics', { title: '', duration: '0:00', uploaded: 'Today', visible: true, video: null }, payload), [addTo])
+  const updateTopic = useCallback((id, patch) => patchList('topics', id, patch), [patchList])
+  const deleteTopic = useCallback((id) => removeFrom('topics', id), [removeFrom])
+  const updateSettings = useCallback(async (patch) => {
+    commit((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } }))
+    try {
+      const saved = await settingsApi.update(patch)
+      commit((prev) => ({ ...prev, settings: { ...prev.settings, ...saved } }))
+    } catch (error) {
+      setSyncError(error.message)
+      throw error
+    }
+  }, [commit])
+  const markInboxRead = useCallback(async (id) => {
+    commit((prev) => ({
+      ...prev,
+      inbox: prev.inbox.map((item) => (item.id === String(id) ? { ...item, read: true } : item)),
+      unreadCount: Math.max(0, prev.unreadCount - 1),
+    }))
+    await inboxApi.markRead(id)
+  }, [commit])
+  const markInboxAllRead = useCallback(async () => {
+    commit((prev) => ({
+      ...prev,
+      inbox: prev.inbox.map((item) => ({ ...item, read: true })),
+      unreadCount: 0,
+    }))
+    await inboxApi.markAllRead()
+  }, [commit])
+
+  const value = useMemo(
+    () => ({
+      ...store,
+      hydrating,
+      syncError,
+      source,
+      reload,
+      addCategory,
+      updateCategory,
+      addGame,
+      updateGame,
+      deleteGame,
+      addChallenge,
+      updateChallenge,
+      deleteChallenge,
+      addMedia,
+      addSeason,
+      updateSeason,
+      deleteSeason,
+      addLineup,
+      updateLineup,
+      deleteLineup,
+      addBanner,
+      updateBanner,
+      deleteBanner,
+      addHelper,
+      updateHelper,
+      addMode,
+      updateMode,
+      addPunishment,
+      updatePunishment,
+      addPackage,
+      updatePackage,
+      addCoupon,
+      updateCoupon,
+      deleteCoupon,
+      updateAppUser,
+      deleteAppUser,
+      addTicketMessage,
+      updateTicket,
+      addNotification,
+      addAdmin,
+      updateAdmin,
+      deleteAdmin,
+      addRole,
+      addActivity,
+      addTopic,
+      updateTopic,
+      deleteTopic,
+      updateSettings,
+      markInboxRead,
+      markInboxAllRead,
+    }),
+    [
+      store, hydrating, syncError, source, reload, addCategory, updateCategory, addGame, updateGame, deleteGame, addChallenge, updateChallenge, deleteChallenge, addMedia, addSeason, updateSeason, deleteSeason, addLineup, updateLineup, deleteLineup, addBanner, updateBanner, deleteBanner, addHelper, updateHelper, addMode, updateMode, addPunishment, updatePunishment, addPackage, updatePackage, addCoupon, updateCoupon, deleteCoupon, updateAppUser, deleteAppUser, addTicketMessage, updateTicket, addNotification, addAdmin, updateAdmin, deleteAdmin, addRole, addActivity, addTopic, updateTopic, deleteTopic, updateSettings, markInboxRead, markInboxAllRead,
+    ],
+  )
+
+  return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>
+}
+
+export function useContent() {
+  const context = useContext(ContentContext)
+  if (!context) throw new Error('useContent must be used inside ContentProvider')
+  return context
+}

@@ -1,0 +1,134 @@
+import { useMemo, useState } from 'react'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Button } from '@/components/ui/Button'
+import { Dropzone } from '@/components/ui/Dropzone'
+import { TextArea, TextField } from '@/components/ui/Fields'
+import { TagSelect } from '@/components/ui/TagSelect'
+import { Toggle } from '@/components/ui/Toggle'
+import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
+import { useContent } from '@/features/content/context/ContentContext'
+import { paths } from '@/app/router/paths'
+
+const emptyForm = {
+  name: '',
+  description: '',
+  startDate: '',
+  endDate: '',
+  image: null,
+  games: [],
+  lineups: [],
+  linkedChallenges: [],
+  active: false,
+}
+
+export function SeasonFormPage() {
+  const { seasonId } = useParams()
+  const isEdit = Boolean(seasonId)
+  const navigate = useNavigate()
+  const { seasons, games, challenges, addSeason, updateSeason, deleteSeason } = useContent()
+  const existing = seasons.find((item) => item.id === seasonId)
+  const [form, setForm] = useState(() => ({ ...emptyForm, ...(existing || {}), linkedChallenges: existing?.linkedChallenges || [] }))
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const canSave = useMemo(() => form.name.trim(), [form])
+
+  if (isEdit && !existing) return <Navigate to={paths.seasons} replace />
+
+  function update(patch) {
+    setForm((prev) => ({ ...prev, ...patch }))
+  }
+
+  function handleSave(event) {
+    event.preventDefault()
+    if (!canSave) return
+    const payload = { ...form, name: form.name.trim() }
+    if (isEdit) updateSeason(seasonId, payload)
+    else addSeason(payload)
+    navigate(paths.seasons)
+  }
+
+  return (
+    <form className="game-form" onSubmit={handleSave}>
+      <section>
+        <h3>Season Details</h3>
+        <TextField placeholder="Season Name" value={form.name} onChange={(event) => update({ name: event.target.value })} />
+        <label className="field-label">Description (optional)</label>
+        <TextArea rows={4} placeholder="Brief description of the game" value={form.description} onChange={(event) => update({ description: event.target.value })} />
+      </section>
+
+      <section>
+        <div className="form-grid">
+          <div>
+            <label className="field-label">Start Date</label>
+            <TextField type="date" value={form.startDate} onChange={(event) => update({ startDate: event.target.value })} />
+          </div>
+          <div>
+            <label className="field-label">End Date</label>
+            <TextField type="date" value={form.endDate} onChange={(event) => update({ endDate: event.target.value })} />
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h3>Season Image</h3>
+        <Dropzone value={form.image} onChange={(image) => update({ image })} />
+      </section>
+
+      <section>
+        <h3>Linked Content</h3>
+        <label className="field-label">Games</label>
+        <TagSelect
+          placeholder="Search and select games..."
+          options={games.map((item) => item.name)}
+          value={form.games}
+          onChange={(next) => update({ games: next })}
+        />
+        <label className="field-label">Official Lineups</label>
+        <TagSelect
+          placeholder="Search and select lineups..."
+          options={['World Cup Trivia Pack', 'Ramadan Pack', 'Sports Pack']}
+          value={form.lineups}
+          onChange={(next) => update({ lineups: next })}
+        />
+        <label className="field-label">Challenges</label>
+        <TagSelect
+          placeholder="Search and select challenges..."
+          options={challenges.map((item) => item.title)}
+          value={form.linkedChallenges}
+          onChange={(next) => update({ linkedChallenges: next })}
+        />
+      </section>
+
+      <div className="form-footer">
+        <div>
+          <p className="field-label">Status</p>
+          <Toggle checked={form.active} onChange={(active) => update({ active })} label="Active — visible to users in the app" />
+        </div>
+        <div className="form-actions">
+          {isEdit ? (
+            <Button variant="danger-ghost" type="button" onClick={() => setDeleteOpen(true)}>
+              Delete
+            </Button>
+          ) : null}
+          <Button variant="ghost" type="button" onClick={() => navigate(paths.seasons)}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={!canSave}>
+            {isEdit ? 'Save' : 'Save Season'}
+          </Button>
+        </div>
+      </div>
+
+      <DeleteGameModal
+        open={deleteOpen}
+        title="Delete Season?"
+        message={`This will permanently delete '${form.name}'. This action cannot be undone.`}
+        confirmLabel="Delete Season"
+        onCancel={() => setDeleteOpen(false)}
+        onConfirm={() => {
+          deleteSeason(seasonId)
+          navigate(paths.seasons)
+        }}
+      />
+    </form>
+  )
+}

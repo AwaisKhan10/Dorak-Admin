@@ -1,0 +1,124 @@
+import { useMemo, useState } from 'react'
+import { MoreVertical, Pencil, Plus, Search } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
+import { Modal } from '@/components/ui/Modal'
+import { TextArea } from '@/components/ui/Fields'
+import { Toggle } from '@/components/ui/Toggle'
+import { useContent } from '@/features/content/context/ContentContext'
+
+const filters = [
+  { id: 'all', label: 'All' },
+  { id: 'active', label: 'Active' },
+  { id: 'hidden', label: 'Hidden' },
+]
+
+export function PunishmentsPage() {
+  const { punishments, addPunishment, updatePunishment } = useContent()
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState('active')
+  const [open, setOpen] = useState(false)
+  const [editing, setEditing] = useState(null)
+  const [form, setForm] = useState({ text: '', visible: true })
+
+  const rows = useMemo(() => {
+    return punishments.filter((item) => {
+      const matchesQuery = item.text.toLowerCase().includes(query.toLowerCase())
+      const matchesFilter = filter === 'all' || (filter === 'active' ? item.visible : !item.visible)
+      return matchesQuery && matchesFilter
+    })
+  }, [filter, punishments, query])
+
+  function openAdd() {
+    setEditing(null)
+    setForm({ text: '', visible: true })
+    setOpen(true)
+  }
+
+  function openEdit(item) {
+    setEditing(item)
+    setForm({ text: item.text, visible: item.visible })
+    setOpen(true)
+  }
+
+  function save() {
+    const payload = { text: form.text.trim(), visible: form.visible }
+    if (editing) updatePunishment(editing.id, payload)
+    else addPunishment(payload)
+    setOpen(false)
+  }
+
+  return (
+    <div className="page">
+      <div className="toolbar">
+        <label className="search-field">
+          <Search size={18} />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search punishments..." />
+        </label>
+        <div className="filter-pills">
+          {filters.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={filter === item.id ? 'pill is-selected' : 'pill'}
+              onClick={() => setFilter(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <Button onClick={openAdd}>
+          <Plus size={16} /> Add Punishment
+        </Button>
+      </div>
+
+      <section className="table-card card">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Punishment Text</th>
+              <th>Visible</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((item, index) => (
+              <tr key={item.id}>
+                <td>{index + 1}</td>
+                <td><strong>{item.text}</strong></td>
+                <td>
+                  <Toggle tone="success" checked={item.visible} onChange={(visible) => updatePunishment(item.id, { visible })} />
+                </td>
+                <td>
+                  <div className="icon-row">
+                    <button className="icon-btn ghost" onClick={() => openEdit(item)} aria-label="Edit"><Pencil size={16} /></button>
+                    <button className="icon-btn ghost" aria-label="More"><MoreVertical size={16} /></button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <Modal open={open} onClose={() => setOpen(false)} className="form-modal">
+        <h2>{editing ? 'Edit Punishment' : 'Add Punishments'}</h2>
+        <p className="modal-copy">Will be randomly assigned to the losing team when Punishment mode is active.</p>
+        <label className="field-label">Punishment Text</label>
+        <TextArea
+          rows={4}
+          placeholder="e.g. The losing team must speak in a funny accent for the next 10 minutes"
+          value={form.text}
+          onChange={(event) => setForm({ ...form, text: event.target.value })}
+        />
+        <div className="form-footer" style={{ marginTop: 16 }}>
+          <Toggle checked={form.visible} onChange={(visible) => setForm({ ...form, visible })} label="Active — included in random selection" />
+        </div>
+        <Button className="btn-pill" onClick={save} disabled={!form.text.trim()} style={{ marginTop: 16 }}>
+          Save Punishment
+        </Button>
+        <button type="button" className="modal-x" onClick={() => setOpen(false)} aria-label="Close">×</button>
+      </Modal>
+    </div>
+  )
+}

@@ -1,0 +1,104 @@
+import { useMemo, useState } from 'react'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Button } from '@/components/ui/Button'
+import { Dropzone } from '@/components/ui/Dropzone'
+import { SelectField, TextArea, TextField } from '@/components/ui/Fields'
+import { TagSelect } from '@/components/ui/TagSelect'
+import { Toggle } from '@/components/ui/Toggle'
+import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
+import { useContent } from '@/features/content/context/ContentContext'
+import { paths } from '@/app/router/paths'
+
+const emptyForm = {
+  name: '',
+  description: '',
+  seasonId: '',
+  image: null,
+  games: [],
+  active: true,
+}
+
+export function LineupFormPage() {
+  const { lineupId } = useParams()
+  const isEdit = Boolean(lineupId)
+  const navigate = useNavigate()
+  const { lineups, seasons, games, addLineup, updateLineup, deleteLineup } = useContent()
+  const existing = lineups.find((item) => item.id === lineupId)
+  const [form, setForm] = useState(() => ({ ...emptyForm, ...(existing || {}), games: existing?.games || [] }))
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const canSave = useMemo(() => form.name.trim(), [form])
+
+  if (isEdit && !existing) return <Navigate to={paths.lineups} replace />
+
+  function update(patch) {
+    setForm((prev) => ({ ...prev, ...patch }))
+  }
+
+  function handleSave(event) {
+    event.preventDefault()
+    if (!canSave) return
+    const payload = { ...form, name: form.name.trim() }
+    if (isEdit) updateLineup(lineupId, payload)
+    else addLineup(payload)
+    navigate(paths.lineups)
+  }
+
+  return (
+    <form className="game-form" onSubmit={handleSave}>
+      <section>
+        <h3>Lineup Details</h3>
+        <TextField placeholder="Lineup Name" value={form.name} onChange={(event) => update({ name: event.target.value })} />
+        <label className="field-label">Description (optional)</label>
+        <TextArea rows={4} placeholder="Brief description of the game" value={form.description} onChange={(event) => update({ description: event.target.value })} />
+        <label className="field-label">Season (optional)</label>
+        <SelectField value={form.seasonId} onChange={(event) => update({ seasonId: event.target.value })}>
+          <option value="">No season — standalone lineup</option>
+          {seasons.map((season) => (
+            <option key={season.id} value={season.id}>{season.name}</option>
+          ))}
+        </SelectField>
+      </section>
+
+      <section>
+        <h3>Cover Image</h3>
+        <Dropzone value={form.image} onChange={(image) => update({ image })} />
+      </section>
+
+      <section>
+        <label className="field-label">Games</label>
+        <TagSelect
+          placeholder="Search and select games..."
+          options={games.map((item) => item.name)}
+          value={form.games}
+          onChange={(next) => update({ games: next })}
+        />
+      </section>
+
+      <div className="form-footer">
+        <div>
+          <p className="field-label">Status</p>
+          <Toggle checked={form.active} onChange={(active) => update({ active })} label="Active — visible to users in the app" />
+        </div>
+        <div className="form-actions">
+          {isEdit ? (
+            <Button variant="danger-ghost" type="button" onClick={() => setDeleteOpen(true)}>Delete</Button>
+          ) : null}
+          <Button variant="ghost" type="button" onClick={() => navigate(paths.lineups)}>Cancel</Button>
+          <Button type="submit" disabled={!canSave}>{isEdit ? 'Save' : 'Save Lineup'}</Button>
+        </div>
+      </div>
+
+      <DeleteGameModal
+        open={deleteOpen}
+        title="Delete Lineup?"
+        message={`This will permanently delete '${form.name}'. This action cannot be undone.`}
+        confirmLabel="Delete Lineup"
+        onCancel={() => setDeleteOpen(false)}
+        onConfirm={() => {
+          deleteLineup(lineupId)
+          navigate(paths.lineups)
+        }}
+      />
+    </form>
+  )
+}

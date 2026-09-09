@@ -1,0 +1,140 @@
+import { useMemo, useState } from 'react'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Button } from '@/components/ui/Button'
+import { Dropzone } from '@/components/ui/Dropzone'
+import { SelectField, TextArea, TextField } from '@/components/ui/Fields'
+import { Toggle } from '@/components/ui/Toggle'
+import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
+import { useContent } from '@/features/content/context/ContentContext'
+import { paths } from '@/app/router/paths'
+
+const emptyForm = {
+  name: '',
+  categoryId: '',
+  description: '',
+  image: null,
+  active: false,
+}
+
+export function GameFormPage() {
+  const { gameId } = useParams()
+  const isEdit = Boolean(gameId)
+  const navigate = useNavigate()
+  const { categories, games, addGame, updateGame, deleteGame } = useContent()
+  const existing = games.find((game) => game.id === gameId)
+  const [form, setForm] = useState(() =>
+    existing
+      ? {
+          name: existing.name,
+          categoryId: existing.categoryId,
+          description: existing.description || '',
+          image: existing.image,
+          active: existing.active,
+        }
+      : emptyForm,
+  )
+  const [deleteOpen, setDeleteOpen] = useState(false)
+
+  const canSave = useMemo(() => form.name.trim() && form.categoryId, [form])
+
+  if (isEdit && !existing) {
+    return <Navigate to={paths.categories} replace />
+  }
+
+  function update(patch) {
+    setForm((prev) => ({ ...prev, ...patch }))
+  }
+
+  function handleSave(event) {
+    event.preventDefault()
+    if (!canSave) return
+    const payload = {
+      name: form.name.trim(),
+      categoryId: form.categoryId,
+      description: form.description.trim(),
+      image: form.image,
+      active: form.active,
+    }
+    if (isEdit) updateGame(gameId, payload)
+    else addGame(payload)
+    navigate(paths.categories)
+  }
+
+  function handleDelete() {
+    deleteGame(gameId)
+    navigate(paths.categories)
+  }
+
+  return (
+    <form className="game-form" onSubmit={handleSave}>
+      <section>
+        <h3>Game Details</h3>
+        <div className="form-grid">
+          <TextField
+            placeholder="Game Details"
+            value={form.name}
+            onChange={(event) => update({ name: event.target.value })}
+          />
+          <SelectField
+            value={form.categoryId}
+            onChange={(event) => update({ categoryId: event.target.value })}
+          >
+            <option value="">Select category</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </SelectField>
+        </div>
+      </section>
+
+      <section>
+        <h3>
+          Description <span>(optional)</span>
+        </h3>
+        <TextArea
+          rows={5}
+          placeholder="Brief description of the game"
+          value={form.description}
+          onChange={(event) => update({ description: event.target.value })}
+        />
+      </section>
+
+      <section>
+        <h3>Game Image</h3>
+        <Dropzone value={form.image} onChange={(image) => update({ image })} />
+      </section>
+
+      <section>
+        <h3>Status</h3>
+        <Toggle
+          checked={form.active}
+          onChange={(active) => update({ active })}
+          label="Active — visible to users in the app"
+        />
+      </section>
+
+      <div className="form-actions">
+        {isEdit ? (
+          <Button variant="danger-ghost" type="button" onClick={() => setDeleteOpen(true)}>
+            Delete
+          </Button>
+        ) : null}
+        <Button variant="ghost" type="button" onClick={() => navigate(paths.categories)}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={!canSave}>
+          Save Game
+        </Button>
+      </div>
+
+      <DeleteGameModal
+        open={deleteOpen}
+        gameName={form.name || existing?.name || 'this game'}
+        onCancel={() => setDeleteOpen(false)}
+        onConfirm={handleDelete}
+      />
+    </form>
+  )
+}
