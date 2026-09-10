@@ -117,6 +117,10 @@ button {
   box-shadow: var(--shadow);
 }
 
+.auth-form .field-password .field {
+  padding-right: 52px;
+}
+
 .auth-form .field:focus {
   outline: 2px solid var(--purple);
 }
@@ -578,6 +582,39 @@ button {
   background-repeat: no-repeat;
   background-position: right 16px center;
   padding-right: 40px;
+}
+
+.field-password {
+  position: relative;
+  width: 100%;
+}
+
+.field-password .field {
+  padding-right: 48px;
+}
+
+.field-password-toggle {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--grey);
+  cursor: pointer;
+}
+
+.field-password-toggle:hover,
+.field-password-toggle:focus-visible {
+  color: var(--ink);
+  outline: none;
 }
 
 .dropzone {
