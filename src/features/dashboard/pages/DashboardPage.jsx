@@ -18,20 +18,18 @@ export function DashboardPage() {
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([
+    Promise.allSettled([
       dashboardApi.stats(),
       dashboardApi.activity(8),
       dashboardApi.topGames(),
-    ])
-      .then(([nextStats, nextActivity, nextGames]) => {
-        if (cancelled) return
-        setStats(nextStats)
-        setActivity(nextActivity)
-        setPlayedGames(nextGames)
-      })
-      .catch((err) => {
-        if (!cancelled) setError(err.message)
-      })
+    ]).then(([statsResult, activityResult, gamesResult]) => {
+      if (cancelled) return
+      if (statsResult.status === 'fulfilled') setStats(statsResult.value)
+      if (activityResult.status === 'fulfilled') setActivity(activityResult.value)
+      if (gamesResult.status === 'fulfilled') setPlayedGames(gamesResult.value)
+      const failed = [statsResult, activityResult, gamesResult].find((result) => result.status === 'rejected')
+      if (failed) setError(failed.reason?.message || 'Dashboard request failed')
+    })
     return () => {
       cancelled = true
     }

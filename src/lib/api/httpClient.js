@@ -73,7 +73,17 @@ async function request(path, options = {}, retry = true) {
   }
   if (token) headers.Authorization = `Bearer ${token}`
 
-  const response = await fetch(`${env.apiUrl}${urlPath}`, { ...rest, headers })
+  let response
+  try {
+    response = await fetch(`${env.apiUrl}${urlPath}`, { ...rest, headers })
+  } catch (error) {
+    const reason = error?.message || 'Failed to fetch'
+    throw new Error(
+      reason === 'Failed to fetch'
+        ? `Cannot reach ${env.apiUrl}. Backend is down, blocked by CORS, or failed to start.`
+        : reason,
+    )
+  }
 
   if (response.status === 401 && retry && token && path !== endpoints.auth.refresh) {
     try {
