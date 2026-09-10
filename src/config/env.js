@@ -3,7 +3,7 @@ function read(name, fallback = '') {
 }
 
 export const env = {
-  apiUrl: read('VITE_API_URL', 'https://dorak-backend.vercel.app/api'),
+  apiUrl: read('VITE_API_URL', import.meta.env.DEV ? '/api' : 'https://dorak-backend.vercel.app/api'),
   appName: read('VITE_APP_NAME', 'Dorak Admin'),
   firebase: {
     apiKey: read('VITE_FIREBASE_API_KEY'),

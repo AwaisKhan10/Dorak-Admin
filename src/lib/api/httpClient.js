@@ -12,6 +12,10 @@ const SKIP_AUTH = new Set([
   endpoints.health,
 ])
 
+function apiOrigin() {
+  return env.apiUrl.startsWith('http') ? env.apiUrl : 'https://dorak-backend.vercel.app/api'
+}
+
 let refreshPromise = null
 
 function withQuery(path, query) {
@@ -80,7 +84,7 @@ async function request(path, options = {}, retry = true) {
     const reason = error?.message || 'Failed to fetch'
     throw new Error(
       reason === 'Failed to fetch'
-        ? `Cannot reach ${env.apiUrl}. Backend is down, blocked by CORS, or failed to start.`
+        ? `Cannot reach ${apiOrigin()}. Backend is down, blocked by CORS, or failed to start.`
         : reason,
     )
   }

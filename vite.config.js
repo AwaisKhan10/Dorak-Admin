@@ -19,6 +19,17 @@ export default defineConfig({
       '/api': {
         target: 'https://dorak-backend.vercel.app',
         changeOrigin: true,
+        secure: true,
+      },
+    },
+  },
+  preview: {
+    port: 4173,
+    proxy: {
+      '/api': {
+        target: 'https://dorak-backend.vercel.app',
+        changeOrigin: true,
+        secure: true,
       },
     },
   },
