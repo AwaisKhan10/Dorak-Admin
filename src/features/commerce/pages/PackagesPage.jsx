@@ -5,6 +5,7 @@ import { Modal } from '@/components/ui/Modal'
 import { TextField } from '@/components/ui/Fields'
 import { Toggle } from '@/components/ui/Toggle'
 import { useContent } from '@/features/content/context/ContentContext'
+import { usePersist } from '@/hooks/usePersist'
 
 const emptyPackage = {
   label: 'Bundle',
@@ -21,6 +22,7 @@ export function PackagesPage() {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyPackage)
+  const [saving, persist] = usePersist()
 
   function openAdd() {
     setEditing(null)
@@ -42,7 +44,7 @@ export function PackagesPage() {
     setOpen(true)
   }
 
-  function save() {
+  async function save() {
     const payload = {
       label: form.label.trim() || 'Starter',
       rounds: Number(form.rounds) || 0,
@@ -52,9 +54,10 @@ export function PackagesPage() {
       featured: form.featured,
       active: form.active,
     }
-    if (editing) updatePackage(editing.id, payload)
-    else addPackage(payload)
-    setOpen(false)
+    await persist(
+      () => (editing ? updatePackage(editing.id, payload) : addPackage(payload)),
+      () => setOpen(false),
+    )
   }
 
   return (
@@ -110,7 +113,7 @@ export function PackagesPage() {
           <Toggle checked={form.featured} onChange={(featured) => setForm({ ...form, featured })} label="Featured (highlighted in app)" />
           <Toggle checked={form.active} onChange={(active) => setForm({ ...form, active })} label="Active — visible to users" />
         </div>
-        <Button className="btn-pill" onClick={save} style={{ marginTop: 16 }}>Save Package</Button>
+        <Button className="btn-pill" onClick={save} disabled={saving} style={{ marginTop: 16 }}>{saving ? 'Saving...' : 'Save Package'}</Button>
         <button type="button" className="modal-x" onClick={() => setOpen(false)} aria-label="Close">×</button>
       </Modal>
     </div>

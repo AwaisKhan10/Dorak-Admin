@@ -6,6 +6,7 @@ import { TextField } from '@/components/ui/Fields'
 import { PillGroup } from '@/components/ui/PillGroup'
 import { Toggle } from '@/components/ui/Toggle'
 import { useContent } from '@/features/content/context/ContentContext'
+import { usePersist } from '@/hooks/usePersist'
 
 const variationOptions = ['All variations', 'Standard Q&A', 'True or False', 'Multiple Choice', 'Situations']
 
@@ -14,6 +15,7 @@ export function GameModesPage() {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState({ name: '', description: '', supported: 'Standard Q&A', visible: false })
+  const [saving, persist] = usePersist()
 
   function openEdit(item) {
     setEditing(item)
@@ -32,7 +34,7 @@ export function GameModesPage() {
     setOpen(true)
   }
 
-  function save() {
+  async function save() {
     const payload = {
       name: form.name.trim(),
       description: form.description,
@@ -40,9 +42,10 @@ export function GameModesPage() {
       variations: form.supported === 'All variations' ? 'All standard variations' : form.supported,
       visible: form.visible,
     }
-    if (editing) updateMode(editing.id, payload)
-    else addMode(payload)
-    setOpen(false)
+    await persist(
+      () => (editing ? updateMode(editing.id, payload) : addMode(payload)),
+      () => setOpen(false),
+    )
   }
 
   return (
@@ -97,8 +100,8 @@ export function GameModesPage() {
         <PillGroup options={variationOptions} value={form.supported} onChange={(supported) => setForm({ ...form, supported })} />
         <label className="field-label">Visible to users</label>
         <Toggle checked={form.visible} onChange={(visible) => setForm({ ...form, visible })} />
-        <Button className="btn-pill" onClick={save} disabled={!form.name.trim()} style={{ marginTop: 16 }}>
-          Save Changes
+        <Button className="btn-pill" onClick={save} disabled={!form.name.trim() || saving} style={{ marginTop: 16 }}>
+          {saving ? 'Saving...' : 'Save Changes'}
         </Button>
         <button type="button" className="modal-x" onClick={() => setOpen(false)} aria-label="Close">×</button>
       </Modal>

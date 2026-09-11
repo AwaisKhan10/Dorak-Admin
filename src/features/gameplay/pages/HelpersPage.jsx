@@ -5,6 +5,7 @@ import { Modal } from '@/components/ui/Modal'
 import { SelectField, TextField } from '@/components/ui/Fields'
 import { Toggle } from '@/components/ui/Toggle'
 import { useContent } from '@/features/content/context/ContentContext'
+import { usePersist } from '@/hooks/usePersist'
 
 const emptyHelper = {
   name: '',
@@ -19,6 +20,7 @@ export function HelpersPage() {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyHelper)
+  const [saving, persist] = usePersist()
 
   function openAdd() {
     setEditing(null)
@@ -38,7 +40,7 @@ export function HelpersPage() {
     setOpen(true)
   }
 
-  function save() {
+  async function save() {
     const payload = {
       name: form.name.trim(),
       description: form.description,
@@ -47,9 +49,10 @@ export function HelpersPage() {
       visible: form.visible,
       rule: 'Used once ...',
     }
-    if (editing) updateHelper(editing.id, payload)
-    else addHelper(payload)
-    setOpen(false)
+    await persist(
+      () => (editing ? updateHelper(editing.id, payload) : addHelper(payload)),
+      () => setOpen(false),
+    )
   }
 
   return (
@@ -118,8 +121,8 @@ export function HelpersPage() {
         </div>
         <label className="field-label">Visible to users</label>
         <Toggle checked={form.visible} onChange={(visible) => setForm({ ...form, visible })} />
-        <Button className="btn-pill" onClick={save} disabled={!form.name.trim()} style={{ marginTop: 16 }}>
-          Save Changes
+        <Button className="btn-pill" onClick={save} disabled={!form.name.trim() || saving} style={{ marginTop: 16 }}>
+          {saving ? 'Saving...' : 'Save Changes'}
         </Button>
         <button type="button" className="modal-x" onClick={() => setOpen(false)} aria-label="Close">×</button>
       </Modal>

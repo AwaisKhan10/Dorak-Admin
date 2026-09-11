@@ -6,6 +6,7 @@ import { SelectField, TextField } from '@/components/ui/Fields'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
+import { usePersist } from '@/hooks/usePersist'
 
 const emptyForm = {
   name: '',
@@ -26,6 +27,7 @@ export function BannerFormPage() {
   const existing = banners.find((item) => item.id === bannerId)
   const [form, setForm] = useState(() => ({ ...emptyForm, ...(existing || {}) }))
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [saving, persist] = usePersist()
   const canSave = useMemo(() => form.name.trim(), [form])
 
   if (isEdit && !existing) return <Navigate to={paths.banners} replace />
@@ -34,13 +36,14 @@ export function BannerFormPage() {
     setForm((prev) => ({ ...prev, ...patch }))
   }
 
-  function handleSave(event) {
+  async function handleSave(event) {
     event.preventDefault()
-    if (!canSave) return
+    if (!canSave || saving) return
     const payload = { ...form, name: form.name.trim() }
-    if (isEdit) updateBanner(bannerId, payload)
-    else addBanner(payload)
-    navigate(paths.banners)
+    await persist(
+      () => (isEdit ? updateBanner(bannerId, payload) : addBanner(payload)),
+      () => navigate(paths.banners),
+    )
   }
 
   return (
@@ -84,7 +87,7 @@ export function BannerFormPage() {
           <Button variant="danger-ghost" type="button" onClick={() => setDeleteOpen(true)}>Delete</Button>
         ) : null}
         <Button variant="ghost" type="button" onClick={() => navigate(paths.banners)}>Cancel</Button>
-        <Button type="submit" disabled={!canSave}>Save Banner</Button>
+        <Button type="submit" disabled={!canSave || saving}>{saving ? 'Saving...' : 'Save Banner'}</Button>
       </div>
       <DeleteGameModal
         open={deleteOpen}

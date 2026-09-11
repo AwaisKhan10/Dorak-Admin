@@ -2,6 +2,8 @@ import { env } from '@/config/env'
 import { endpoints } from '@/config/endpoints'
 import { getRefreshToken, getToken, persistAuth, setToken } from '@/lib/api/session'
 import { pickTokens, unwrapData } from '@/lib/api/unwrap'
+import { requestPriority, scheduleRequest, sleep } from '@/lib/api/queue'
+import { friendlyApiError, isBusyError } from '@/lib/errors/appError'
 
 const SKIP_AUTH = new Set([
   endpoints.auth.login,
@@ -11,6 +13,8 @@ const SKIP_AUTH = new Set([
   endpoints.auth.resetPassword,
   endpoints.health,
 ])
+
+const POOL_RETRIES = 5
 
 function apiOrigin() {
   return env.backendUrl || 'https://dorak-backend.vercel.app/api'
@@ -66,7 +70,7 @@ async function refreshAccessToken() {
   return refreshPromise
 }
 
-async function request(path, options = {}, retry = true) {
+async function execute(path, options = {}, retry = true) {
   const { query, skipAuth, ...rest } = options
   const urlPath = withQuery(path, query)
   const headers = { ...(rest.headers || {}) }
@@ -92,7 +96,7 @@ async function request(path, options = {}, retry = true) {
   if (response.status === 401 && retry && token && path !== endpoints.auth.refresh) {
     try {
       await refreshAccessToken()
-      return request(path, options, false)
+      return execute(path, options, false)
     } catch {
       setToken(null)
     }
@@ -112,6 +116,25 @@ async function request(path, options = {}, retry = true) {
     throw new Error(message)
   }
   return payload
+}
+
+async function request(path, options = {}, retry = true) {
+  const priority = requestPriority(options.method)
+  let lastError
+  for (let attempt = 0; attempt < POOL_RETRIES; attempt += 1) {
+    try {
+      return await scheduleRequest(priority, () => execute(path, options, retry))
+    } catch (error) {
+      lastError = error
+      const message = error?.message || ''
+      const canRetry = isBusyError(message) || message.includes('Failed to fetch') || message.includes('Cannot reach')
+      if (!canRetry || attempt === POOL_RETRIES - 1) {
+        throw new Error(friendlyApiError(message))
+      }
+      await sleep(700 * 2 ** attempt)
+    }
+  }
+  throw new Error(friendlyApiError(lastError?.message))
 }
 
 export const httpClient = {

@@ -8,6 +8,7 @@ import { Toggle } from '@/components/ui/Toggle'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
+import { usePersist } from '@/hooks/usePersist'
 
 const emptyForm = {
   name: '',
@@ -29,6 +30,7 @@ export function SeasonFormPage() {
   const existing = seasons.find((item) => item.id === seasonId)
   const [form, setForm] = useState(() => ({ ...emptyForm, ...(existing || {}), linkedChallenges: existing?.linkedChallenges || [] }))
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [saving, persist] = usePersist()
   const canSave = useMemo(() => form.name.trim(), [form])
 
   if (isEdit && !existing) return <Navigate to={paths.seasons} replace />
@@ -37,13 +39,14 @@ export function SeasonFormPage() {
     setForm((prev) => ({ ...prev, ...patch }))
   }
 
-  function handleSave(event) {
+  async function handleSave(event) {
     event.preventDefault()
-    if (!canSave) return
+    if (!canSave || saving) return
     const payload = { ...form, name: form.name.trim() }
-    if (isEdit) updateSeason(seasonId, payload)
-    else addSeason(payload)
-    navigate(paths.seasons)
+    await persist(
+      () => (isEdit ? updateSeason(seasonId, payload) : addSeason(payload)),
+      () => navigate(paths.seasons),
+    )
   }
 
   return (
@@ -112,8 +115,8 @@ export function SeasonFormPage() {
           <Button variant="ghost" type="button" onClick={() => navigate(paths.seasons)}>
             Cancel
           </Button>
-          <Button type="submit" disabled={!canSave}>
-            {isEdit ? 'Save' : 'Save Season'}
+          <Button type="submit" disabled={!canSave || saving}>
+            {saving ? 'Saving...' : isEdit ? 'Save' : 'Save Season'}
           </Button>
         </div>
       </div>

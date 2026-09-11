@@ -9,6 +9,17 @@ const AUTH_MESSAGES = {
   'auth/missing-email': 'Email is required.',
 }
 
+export function isBusyError(message = '') {
+  return /EMAXCONNSESSION|max clients reached|failed to initialize|pool_size|too many clients/i.test(String(message))
+}
+
+export function friendlyApiError(message, fallback = 'Something went wrong') {
+  if (isBusyError(message)) {
+    return 'Server is busy. Please wait a few seconds and try again.'
+  }
+  return message || fallback
+}
+
 export function toAppError(error, fallback = 'Something went wrong') {
   const code = error?.code || ''
   const message = AUTH_MESSAGES[code] || error?.message || fallback

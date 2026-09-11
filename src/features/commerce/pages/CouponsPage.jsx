@@ -6,6 +6,7 @@ import { Modal } from '@/components/ui/Modal'
 import { SelectField, TextField } from '@/components/ui/Fields'
 import { useContent } from '@/features/content/context/ContentContext'
 import { formatLongDate } from '@/lib/utils/csv'
+import { usePersist } from '@/hooks/usePersist'
 
 const emptyCoupon = {
   code: '',
@@ -24,6 +25,7 @@ export function CouponsPage() {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyCoupon)
+  const [saving, persist] = usePersist()
 
   const rows = useMemo(() => {
     return coupons.filter((item) => {
@@ -53,7 +55,7 @@ export function CouponsPage() {
     setOpen(true)
   }
 
-  function save() {
+  async function save() {
     const payload = {
       code: form.code.trim().toUpperCase(),
       type: form.type,
@@ -65,9 +67,10 @@ export function CouponsPage() {
       status: 'Active',
       used: editing?.used || 0,
     }
-    if (editing) updateCoupon(editing.id, payload)
-    else addCoupon(payload)
-    setOpen(false)
+    await persist(
+      () => (editing ? updateCoupon(editing.id, payload) : addCoupon(payload)),
+      () => setOpen(false),
+    )
   }
 
   return (
@@ -153,8 +156,8 @@ export function CouponsPage() {
           <option>New users</option>
           <option>Returning users</option>
         </SelectField>
-        <Button className="btn-pill" onClick={save} disabled={!form.code.trim()} style={{ marginTop: 16 }}>
-          {editing ? 'Save Coupon' : 'Create Coupon'}
+        <Button className="btn-pill" onClick={save} disabled={!form.code.trim() || saving} style={{ marginTop: 16 }}>
+          {saving ? 'Saving...' : editing ? 'Save Coupon' : 'Create Coupon'}
         </Button>
         <button type="button" className="modal-x" onClick={() => setOpen(false)} aria-label="Close">×</button>
       </Modal>

@@ -5,6 +5,7 @@ import { Modal } from '@/components/ui/Modal'
 import { TextArea } from '@/components/ui/Fields'
 import { Toggle } from '@/components/ui/Toggle'
 import { useContent } from '@/features/content/context/ContentContext'
+import { usePersist } from '@/hooks/usePersist'
 
 const filters = [
   { id: 'all', label: 'All' },
@@ -19,6 +20,7 @@ export function PunishmentsPage() {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState({ text: '', visible: true })
+  const [saving, persist] = usePersist()
 
   const rows = useMemo(() => {
     return punishments.filter((item) => {
@@ -40,11 +42,12 @@ export function PunishmentsPage() {
     setOpen(true)
   }
 
-  function save() {
+  async function save() {
     const payload = { text: form.text.trim(), visible: form.visible }
-    if (editing) updatePunishment(editing.id, payload)
-    else addPunishment(payload)
-    setOpen(false)
+    await persist(
+      () => (editing ? updatePunishment(editing.id, payload) : addPunishment(payload)),
+      () => setOpen(false),
+    )
   }
 
   return (
@@ -114,8 +117,8 @@ export function PunishmentsPage() {
         <div className="form-footer" style={{ marginTop: 16 }}>
           <Toggle checked={form.visible} onChange={(visible) => setForm({ ...form, visible })} label="Active — included in random selection" />
         </div>
-        <Button className="btn-pill" onClick={save} disabled={!form.text.trim()} style={{ marginTop: 16 }}>
-          Save Punishment
+        <Button className="btn-pill" onClick={save} disabled={!form.text.trim() || saving} style={{ marginTop: 16 }}>
+          {saving ? 'Saving...' : 'Save Punishment'}
         </Button>
         <button type="button" className="modal-x" onClick={() => setOpen(false)} aria-label="Close">×</button>
       </Modal>

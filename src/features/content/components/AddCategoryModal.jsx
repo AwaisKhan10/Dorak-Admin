@@ -3,17 +3,23 @@ import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/Fields'
 import { useContent } from '@/features/content/context/ContentContext'
+import { usePersist } from '@/hooks/usePersist'
 
 export function AddCategoryModal({ open, onClose }) {
   const { addCategory } = useContent()
   const [name, setName] = useState('')
+  const [saving, persist] = usePersist()
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
-    if (!name.trim()) return
-    addCategory({ name: name.trim() })
-    setName('')
-    onClose()
+    if (!name.trim() || saving) return
+    await persist(
+      () => addCategory({ name: name.trim() }),
+      () => {
+        setName('')
+        onClose()
+      },
+    )
   }
 
   return (
@@ -27,10 +33,12 @@ export function AddCategoryModal({ open, onClose }) {
           required
         />
         <div className="form-actions">
-          <Button variant="ghost" type="button" onClick={onClose}>
+          <Button variant="ghost" type="button" onClick={onClose} disabled={saving}>
             Cancel
           </Button>
-          <Button type="submit">Save Category</Button>
+          <Button type="submit" disabled={saving}>
+            {saving ? 'Saving...' : 'Save Category'}
+          </Button>
         </div>
       </form>
     </Modal>

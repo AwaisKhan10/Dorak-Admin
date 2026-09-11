@@ -7,6 +7,7 @@ import { Toggle } from '@/components/ui/Toggle'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
+import { usePersist } from '@/hooks/usePersist'
 
 const emptyForm = {
   name: '',
@@ -34,6 +35,7 @@ export function GameFormPage() {
       : emptyForm,
   )
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [saving, persist] = usePersist()
 
   const canSave = useMemo(() => form.name.trim() && form.categoryId, [form])
 
@@ -45,9 +47,9 @@ export function GameFormPage() {
     setForm((prev) => ({ ...prev, ...patch }))
   }
 
-  function handleSave(event) {
+  async function handleSave(event) {
     event.preventDefault()
-    if (!canSave) return
+    if (!canSave || saving) return
     const payload = {
       name: form.name.trim(),
       categoryId: form.categoryId,
@@ -55,9 +57,10 @@ export function GameFormPage() {
       image: form.image,
       active: form.active,
     }
-    if (isEdit) updateGame(gameId, payload)
-    else addGame(payload)
-    navigate(paths.categories)
+    await persist(
+      () => (isEdit ? updateGame(gameId, payload) : addGame(payload)),
+      () => navigate(paths.categories),
+    )
   }
 
   function handleDelete() {
@@ -124,8 +127,8 @@ export function GameFormPage() {
         <Button variant="ghost" type="button" onClick={() => navigate(paths.categories)}>
           Cancel
         </Button>
-        <Button type="submit" disabled={!canSave}>
-          Save Game
+        <Button type="submit" disabled={!canSave || saving}>
+          {saving ? 'Saving...' : 'Save Game'}
         </Button>
       </div>
 

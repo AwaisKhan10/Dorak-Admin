@@ -8,6 +8,7 @@ import { Toggle } from '@/components/ui/Toggle'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
+import { usePersist } from '@/hooks/usePersist'
 
 const emptyForm = {
   name: '',
@@ -26,6 +27,7 @@ export function LineupFormPage() {
   const existing = lineups.find((item) => item.id === lineupId)
   const [form, setForm] = useState(() => ({ ...emptyForm, ...(existing || {}), games: existing?.games || [] }))
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [saving, persist] = usePersist()
   const canSave = useMemo(() => form.name.trim(), [form])
 
   if (isEdit && !existing) return <Navigate to={paths.lineups} replace />
@@ -34,13 +36,14 @@ export function LineupFormPage() {
     setForm((prev) => ({ ...prev, ...patch }))
   }
 
-  function handleSave(event) {
+  async function handleSave(event) {
     event.preventDefault()
-    if (!canSave) return
+    if (!canSave || saving) return
     const payload = { ...form, name: form.name.trim() }
-    if (isEdit) updateLineup(lineupId, payload)
-    else addLineup(payload)
-    navigate(paths.lineups)
+    await persist(
+      () => (isEdit ? updateLineup(lineupId, payload) : addLineup(payload)),
+      () => navigate(paths.lineups),
+    )
   }
 
   return (
@@ -84,7 +87,7 @@ export function LineupFormPage() {
             <Button variant="danger-ghost" type="button" onClick={() => setDeleteOpen(true)}>Delete</Button>
           ) : null}
           <Button variant="ghost" type="button" onClick={() => navigate(paths.lineups)}>Cancel</Button>
-          <Button type="submit" disabled={!canSave}>{isEdit ? 'Save' : 'Save Lineup'}</Button>
+          <Button type="submit" disabled={!canSave || saving}>{saving ? 'Saving...' : isEdit ? 'Save' : 'Save Lineup'}</Button>
         </div>
       </div>
 

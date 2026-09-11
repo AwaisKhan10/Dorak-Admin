@@ -9,6 +9,7 @@ import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { createId, layoutForGame } from '@/features/content/data/store'
 import { paths } from '@/app/router/paths'
+import { usePersist } from '@/hooks/usePersist'
 
 function emptyForm() {
   return {
@@ -70,6 +71,7 @@ export function ChallengeFormPage() {
   const existing = challenges.find((item) => item.id === challengeId)
   const [form, setForm] = useState(() => formFromExisting(existing))
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [saving, persist] = usePersist()
 
   const selectedGame = games.find((game) => game.id === form.gameId)
   const layout = layoutForGame(selectedGame?.name)
@@ -83,17 +85,18 @@ export function ChallengeFormPage() {
     setForm((prev) => ({ ...prev, ...patch }))
   }
 
-  function handleSave(event) {
+  async function handleSave(event) {
     event.preventDefault()
-    if (!canSave) return
+    if (!canSave || saving) return
     const payload = {
       ...form,
       title: form.title || form.answer || form.characterName || form.question || 'New challenge',
       variationCount: Array.isArray(form.variations) ? form.variations.length : form.variations || 1,
     }
-    if (isEdit) updateChallenge(challengeId, payload)
-    else addChallenge(payload)
-    navigate(paths.challenges)
+    await persist(
+      () => (isEdit ? updateChallenge(challengeId, payload) : addChallenge(payload)),
+      () => navigate(paths.challenges),
+    )
   }
 
   return (
@@ -150,8 +153,8 @@ export function ChallengeFormPage() {
           <Button variant="ghost" type="button" onClick={() => navigate(paths.challenges)}>
             Cancel
           </Button>
-          <Button type="submit" disabled={!canSave}>
-            Save Challenge
+          <Button type="submit" disabled={!canSave || saving}>
+            {saving ? 'Saving...' : 'Save Challenge'}
           </Button>
         </div>
       </div>

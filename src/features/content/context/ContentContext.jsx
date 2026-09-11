@@ -3,6 +3,7 @@ import { useAuth } from '@/features/auth/context/AuthContext'
 import { createBlankStore } from '@/features/content/data/store'
 import { loadAdminWorkspace } from '@/services/admin/loadStore'
 import { inboxApi, mediaApi, notificationsApi, playersApi, resources, settingsApi, ticketsApi, usersApi } from '@/services/admin'
+import { friendlyApiError, isBusyError } from '@/lib/errors/appError'
 
 const ContentContext = createContext(null)
 
@@ -17,12 +18,15 @@ export function ContentProvider({ children }) {
     setHydrating(true)
     setSyncError('')
     try {
-      const { store: next, errors } = await loadAdminWorkspace()
-      setStore(next)
-      setSource('api')
-      if (errors.length) setSyncError(errors.slice(0, 2).join(' · '))
+      await loadAdminWorkspace((partial, errors) => {
+        setStore(partial)
+        setHydrating(false)
+        setSource('api')
+        const visible = errors.filter((item) => !isBusyError(item))
+        setSyncError(visible.slice(0, 2).join(' · '))
+      })
     } catch (error) {
-      setSyncError(error.message || 'Unable to load admin data')
+      setSyncError(friendlyApiError(error.message, 'Unable to load admin data'))
     } finally {
       setHydrating(false)
     }
@@ -41,7 +45,7 @@ export function ContentProvider({ children }) {
       } catch {
         // Keep last count.
       }
-    }, 30000)
+    }, 60000)
     return () => clearInterval(timer)
   }, [isAuthenticated, reload])
 
@@ -52,10 +56,11 @@ export function ContentProvider({ children }) {
   const addTo = useCallback(async (key, defaults, payload) => {
     try {
       const created = await resources[key].create({ ...defaults, ...payload })
+      setSyncError('')
       commit((prev) => ({ ...prev, [key]: [created, ...(prev[key] || [])] }))
       return created
     } catch (error) {
-      setSyncError(error.message)
+      setSyncError(friendlyApiError(error.message))
       throw error
     }
   }, [commit])
@@ -74,7 +79,7 @@ export function ContentProvider({ children }) {
         }))
       }
     } catch (error) {
-      setSyncError(error.message)
+      setSyncError(friendlyApiError(error.message))
       throw error
     }
   }, [commit])
@@ -89,7 +94,7 @@ export function ContentProvider({ children }) {
       await resources[key].remove(id)
     } catch (error) {
       commit((prev) => ({ ...prev, [key]: snapshot }))
-      setSyncError(error.message)
+      setSyncError(friendlyApiError(error.message))
       throw error
     }
   }, [commit])
@@ -114,7 +119,7 @@ export function ContentProvider({ children }) {
       commit((prev) => ({ ...prev, media: [...uploaded, ...prev.media] }))
       return uploaded
     } catch (error) {
-      setSyncError(error.message)
+      setSyncError(friendlyApiError(error.message))
       throw error
     }
   }, [commit])
@@ -161,7 +166,7 @@ export function ContentProvider({ children }) {
         if (patch.status) await playersApi.setStatus(id, patch.status)
       }
     } catch (error) {
-      setSyncError(error.message)
+      setSyncError(friendlyApiError(error.message))
       throw error
     }
   }, [commit])
@@ -178,7 +183,7 @@ export function ContentProvider({ children }) {
     try {
       await ticketsApi.reply(ticketId, message.text)
     } catch (error) {
-      setSyncError(error.message)
+      setSyncError(friendlyApiError(error.message))
       throw error
     }
   }, [commit])
@@ -196,7 +201,7 @@ export function ContentProvider({ children }) {
       commit((prev) => ({ ...prev, notifications: [created, ...prev.notifications] }))
       return created
     } catch (error) {
-      setSyncError(error.message)
+      setSyncError(friendlyApiError(error.message))
       throw error
     }
   }, [commit])
@@ -214,7 +219,7 @@ export function ContentProvider({ children }) {
       const saved = await settingsApi.update(patch)
       commit((prev) => ({ ...prev, settings: { ...prev.settings, ...saved } }))
     } catch (error) {
-      setSyncError(error.message)
+      setSyncError(friendlyApiError(error.message))
       throw error
     }
   }, [commit])
