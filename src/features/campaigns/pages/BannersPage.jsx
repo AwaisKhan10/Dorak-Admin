@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { MoreVertical, Pencil, Plus } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { MoreMenu } from '@/components/ui/MoreMenu'
+import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
 
@@ -21,9 +23,10 @@ function formatRange(start, end) {
 }
 
 export function BannersPage() {
-  const { banners } = useContent()
+  const { banners, deleteBanner } = useContent()
   const navigate = useNavigate()
   const [filter, setFilter] = useState('all')
+  const [confirm, setConfirm] = useState(null)
 
   const rows = useMemo(() => {
     if (filter === 'all') return banners
@@ -77,7 +80,12 @@ export function BannersPage() {
                     <button className="icon-btn ghost" onClick={() => navigate(paths.editBanner(item.id))} aria-label="Edit">
                       <Pencil size={16} />
                     </button>
-                    <button className="icon-btn ghost" aria-label="More"><MoreVertical size={16} /></button>
+                    <MoreMenu
+                      items={[
+                        { label: 'Edit', icon: <Pencil size={14} />, onClick: () => navigate(paths.editBanner(item.id)) },
+                        { label: 'Delete', icon: <Trash2 size={14} />, danger: true, onClick: () => setConfirm(item) },
+                      ]}
+                    />
                   </div>
                 </td>
               </tr>
@@ -85,6 +93,18 @@ export function BannersPage() {
           </tbody>
         </table>
       </section>
+      <DeleteGameModal
+        open={Boolean(confirm)}
+        gameName={confirm?.name}
+        title="Delete Banner?"
+        message={`This will permanently delete '${confirm?.name || 'this banner'}'.`}
+        confirmLabel="Delete Banner"
+        onCancel={() => setConfirm(null)}
+        onConfirm={async () => {
+          await deleteBanner(confirm.id)
+          setConfirm(null)
+        }}
+      />
     </div>
   )
 }

@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { MoreVertical, Pencil, Plus, Search } from 'lucide-react'
+import { Eye, EyeOff, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { MoreMenu } from '@/components/ui/MoreMenu'
+import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
 
@@ -12,10 +14,11 @@ const filters = [
 ]
 
 export function SeasonsPage() {
-  const { seasons } = useContent()
+  const { seasons, updateSeason, deleteSeason } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')
+  const [confirm, setConfirm] = useState(null)
 
   const rows = useMemo(() => {
     return seasons.filter((item) => {
@@ -83,9 +86,13 @@ export function SeasonsPage() {
                     <button className="icon-btn ghost" onClick={() => navigate(paths.editSeason(item.id))} aria-label="Edit">
                       <Pencil size={16} />
                     </button>
-                    <button className="icon-btn ghost" aria-label="More">
-                      <MoreVertical size={16} />
-                    </button>
+                    <MoreMenu
+                      items={[
+                        { label: 'Edit', icon: <Pencil size={14} />, onClick: () => navigate(paths.editSeason(item.id)) },
+                        { label: item.active ? 'Hide' : 'Show', icon: item.active ? <EyeOff size={14} /> : <Eye size={14} />, onClick: () => updateSeason(item.id, { active: !item.active }) },
+                        { label: 'Delete', icon: <Trash2 size={14} />, danger: true, onClick: () => setConfirm(item) },
+                      ]}
+                    />
                   </div>
                 </td>
               </tr>
@@ -93,6 +100,18 @@ export function SeasonsPage() {
           </tbody>
         </table>
       </section>
+      <DeleteGameModal
+        open={Boolean(confirm)}
+        gameName={confirm?.name}
+        title="Delete Season?"
+        message={`This will permanently delete '${confirm?.name || 'this season'}'.`}
+        confirmLabel="Delete Season"
+        onCancel={() => setConfirm(null)}
+        onConfirm={async () => {
+          await deleteSeason(confirm.id)
+          setConfirm(null)
+        }}
+      />
     </div>
   )
 }

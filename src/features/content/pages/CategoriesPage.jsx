@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronDown, MoreVertical, Pencil, Plus, Search } from 'lucide-react'
+import { ChevronDown, Pencil, Plus, Search, Trash2, Eye, EyeOff } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Toggle } from '@/components/ui/Toggle'
 import { WavyDivider } from '@/components/ui/WavyDivider'
+import { MoreMenu } from '@/components/ui/MoreMenu'
+import { Spinner, InlineSpinner } from '@/components/ui/Spinner'
 import { AddCategoryModal } from '@/features/content/components/AddCategoryModal'
+import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
 
@@ -20,12 +23,14 @@ function thumb(name, image) {
 }
 
 export function CategoriesPage() {
-  const { categories, games, updateCategory, updateGame } = useContent()
+  const { categories, games, hydrating, updateCategory, updateGame, deleteCategory, deleteGame } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')
   const [openIds, setOpenIds] = useState({})
   const [addOpen, setAddOpen] = useState(false)
+  const [editingCategory, setEditingCategory] = useState(null)
+  const [confirm, setConfirm] = useState(null)
 
   const visibleCategories = useMemo(() => {
     return categories.filter((category) => {
@@ -46,6 +51,17 @@ export function CategoriesPage() {
 
   function toggleOpen(id) {
     setOpenIds((prev) => ({ ...prev, [id]: !prev[id] }))
+  }
+
+  async function handleConfirm() {
+    if (!confirm) return
+    if (confirm.kind === 'game') await deleteGame(confirm.item.id)
+    if (confirm.kind === 'category') await deleteCategory(confirm.item.id)
+    setConfirm(null)
+  }
+
+  if (hydrating && !categories.length && !games.length) {
+    return <Spinner label="Loading categories..." />
   }
 
   return (
@@ -74,7 +90,7 @@ export function CategoriesPage() {
         </div>
 
         <div className="toolbar-actions">
-          <Button onClick={() => setAddOpen(true)}>
+          <Button onClick={() => { setEditingCategory(null); setAddOpen(true) }}>
             <Plus size={16} /> Add Category
           </Button>
           <Button onClick={() => navigate(paths.addGame)}>
@@ -85,20 +101,34 @@ export function CategoriesPage() {
 
       <div className="list-stack">
         {visibleGames.map((game) => (
-          <article key={game.id} className="list-row">
+          <article key={game.id} className={game.pending ? 'list-row is-pending' : 'list-row'}>
             {thumb(game.name, game.image)}
             <strong>{game.name}</strong>
+            {game.pending ? <InlineSpinner /> : null}
             <div className="row-actions">
               <Toggle checked={game.active} onChange={(active) => updateGame(game.id, { active })} />
               <span className={game.active ? 'status-badge is-active' : 'status-badge is-hidden'}>
                 {game.active ? 'Active' : 'Hidden'}
               </span>
-              <button className="icon-btn" onClick={() => navigate(paths.editGame(game.id))} aria-label="Edit">
+              <button type="button" className="icon-btn" onClick={() => navigate(paths.editGame(game.id))} aria-label="Edit">
                 <Pencil size={16} />
               </button>
-              <button className="icon-btn" aria-label="More">
-                <MoreVertical size={16} />
-              </button>
+              <MoreMenu
+                items={[
+                  { label: 'Edit', icon: <Pencil size={14} />, onClick: () => navigate(paths.editGame(game.id)) },
+                  {
+                    label: game.active ? 'Hide' : 'Show',
+                    icon: game.active ? <EyeOff size={14} /> : <Eye size={14} />,
+                    onClick: () => updateGame(game.id, { active: !game.active }),
+                  },
+                  {
+                    label: 'Delete',
+                    icon: <Trash2 size={14} />,
+                    danger: true,
+                    onClick: () => setConfirm({ kind: 'game', item: game }),
+                  },
+                ]}
+              />
             </div>
           </article>
         ))}
@@ -112,9 +142,10 @@ export function CategoriesPage() {
           const expanded = openIds[category.id]
           return (
             <div key={category.id}>
-              <article className="list-row">
+              <article className={category.pending ? 'list-row is-pending' : 'list-row'}>
                 {thumb(category.name, category.image)}
                 <strong>{category.name}</strong>
+                {category.pending ? <InlineSpinner /> : null}
                 <div className="row-actions">
                   <Toggle
                     checked={category.active}
@@ -127,9 +158,22 @@ export function CategoriesPage() {
                   <span className={category.active ? 'status-badge is-active' : 'status-badge is-hidden'}>
                     {category.active ? 'Active' : 'Hidden'}
                   </span>
-                  <button className="icon-btn" aria-label="More">
-                    <MoreVertical size={16} />
-                  </button>
+                  <MoreMenu
+                    items={[
+                      { label: 'Edit', icon: <Pencil size={14} />, onClick: () => { setEditingCategory(category); setAddOpen(true) } },
+                      {
+                        label: category.active ? 'Hide' : 'Show',
+                        icon: category.active ? <EyeOff size={14} /> : <Eye size={14} />,
+                        onClick: () => updateCategory(category.id, { active: !category.active }),
+                      },
+                      {
+                        label: 'Delete',
+                        icon: <Trash2 size={14} />,
+                        danger: true,
+                        onClick: () => setConfirm({ kind: 'category', item: category }),
+                      },
+                    ]}
+                  />
                 </div>
               </article>
               {expanded
@@ -143,12 +187,24 @@ export function CategoriesPage() {
                           onChange={(active) => updateGame(game.id, { active })}
                         />
                         <button
+                          type="button"
                           className="icon-btn"
                           onClick={() => navigate(paths.editGame(game.id))}
                           aria-label="Edit"
                         >
                           <Pencil size={16} />
                         </button>
+                        <MoreMenu
+                          items={[
+                            { label: 'Edit', icon: <Pencil size={14} />, onClick: () => navigate(paths.editGame(game.id)) },
+                            {
+                              label: 'Delete',
+                              icon: <Trash2 size={14} />,
+                              danger: true,
+                              onClick: () => setConfirm({ kind: 'game', item: game }),
+                            },
+                          ]}
+                        />
                       </div>
                     </article>
                   ))
@@ -158,7 +214,27 @@ export function CategoriesPage() {
         })}
       </div>
 
-      <AddCategoryModal open={addOpen} onClose={() => setAddOpen(false)} />
+      <AddCategoryModal
+        open={addOpen}
+        category={editingCategory}
+        onClose={() => {
+          setAddOpen(false)
+          setEditingCategory(null)
+        }}
+      />
+      <DeleteGameModal
+        open={Boolean(confirm)}
+        gameName={confirm?.item?.name}
+        title={confirm?.kind === 'category' ? 'Delete Category?' : 'Delete Game?'}
+        message={
+          confirm?.kind === 'category'
+            ? `This will delete '${confirm?.item?.name}'. Games in this category will not be removed.`
+            : undefined
+        }
+        confirmLabel={confirm?.kind === 'category' ? 'Delete Category' : 'Delete Game'}
+        onCancel={() => setConfirm(null)}
+        onConfirm={handleConfirm}
+      />
     </div>
   )
 }

@@ -11,6 +11,7 @@ export function ContentProvider({ children }) {
   const { isAuthenticated } = useAuth()
   const [store, setStore] = useState(() => createBlankStore())
   const [hydrating, setHydrating] = useState(false)
+  const [ready, setReady] = useState(false)
   const [syncError, setSyncError] = useState('')
   const [source, setSource] = useState('api')
 
@@ -20,6 +21,7 @@ export function ContentProvider({ children }) {
     try {
       await loadAdminWorkspace((partial, errors) => {
         setStore(partial)
+        setReady(true)
         setHydrating(false)
         setSource('api')
         const visible = errors.filter((item) => !isBusyError(item))
@@ -35,6 +37,7 @@ export function ContentProvider({ children }) {
   useEffect(() => {
     if (!isAuthenticated) {
       setStore(createBlankStore())
+      setReady(false)
       return undefined
     }
     reload()
@@ -54,12 +57,22 @@ export function ContentProvider({ children }) {
   }, [])
 
   const addTo = useCallback(async (key, defaults, payload) => {
+    const tempId = `temp-${Date.now()}`
+    const optimistic = { id: tempId, pending: true, ...defaults, ...payload }
+    commit((prev) => ({ ...prev, [key]: [optimistic, ...(prev[key] || [])] }))
     try {
       const created = await resources[key].create({ ...defaults, ...payload })
       setSyncError('')
-      commit((prev) => ({ ...prev, [key]: [created, ...(prev[key] || [])] }))
+      commit((prev) => ({
+        ...prev,
+        [key]: [created, ...(prev[key] || []).filter((item) => item.id !== tempId)],
+      }))
       return created
     } catch (error) {
+      commit((prev) => ({
+        ...prev,
+        [key]: (prev[key] || []).filter((item) => item.id !== tempId),
+      }))
       setSyncError(friendlyApiError(error.message))
       throw error
     }
@@ -101,6 +114,7 @@ export function ContentProvider({ children }) {
 
   const addCategory = useCallback((payload) => addTo('categories', { active: true, image: null }, payload), [addTo])
   const updateCategory = useCallback((id, patch) => patchList('categories', id, patch), [patchList])
+  const deleteCategory = useCallback((id) => removeFrom('categories', id), [removeFrom])
   const addGame = useCallback((payload) => addTo('games', { active: true, image: null, description: '' }, payload), [addTo])
   const updateGame = useCallback((id, patch) => patchList('games', id, patch), [patchList])
   const deleteGame = useCallback((id) => removeFrom('games', id), [removeFrom])
@@ -134,12 +148,16 @@ export function ContentProvider({ children }) {
   const deleteBanner = useCallback((id) => removeFrom('banners', id), [removeFrom])
   const addHelper = useCallback((payload) => addTo('helpers', { visible: true, uses: 1, window: 'First 10s', rule: 'Used once ...' }, payload), [addTo])
   const updateHelper = useCallback((id, patch) => patchList('helpers', id, patch), [patchList])
+  const deleteHelper = useCallback((id) => removeFrom('helpers', id), [removeFrom])
   const addMode = useCallback((payload) => addTo('gameModes', { visible: true, supported: ['Standard Q&A'], variations: 'All standard variations' }, payload), [addTo])
   const updateMode = useCallback((id, patch) => patchList('gameModes', id, patch), [patchList])
+  const deleteMode = useCallback((id) => removeFrom('gameModes', id), [removeFrom])
   const addPunishment = useCallback((payload) => addTo('punishments', { visible: true }, payload), [addTo])
   const updatePunishment = useCallback((id, patch) => patchList('punishments', id, patch), [patchList])
+  const deletePunishment = useCallback((id) => removeFrom('punishments', id), [removeFrom])
   const addPackage = useCallback((payload) => addTo('packages', { label: 'Starter', offer: false, featured: false, active: true }, payload), [addTo])
   const updatePackage = useCallback((id, patch) => patchList('packages', id, patch), [patchList])
+  const deletePackage = useCallback((id) => removeFrom('packages', id), [removeFrom])
   const addCoupon = useCallback((payload) => addTo('coupons', {
     code: '',
     type: '% Discount',
@@ -196,15 +214,28 @@ export function ContentProvider({ children }) {
       delivery: payload.delivery === 'schedule' || payload.delivery === 'Schedule' ? 'schedule' : 'now',
       startDate: payload.startDate || undefined,
     }
+    const tempId = `temp-${Date.now()}`
+    commit((prev) => ({
+      ...prev,
+      notifications: [{ id: tempId, pending: true, status: 'Sending', ...payload, ...body }, ...prev.notifications],
+    }))
     try {
       const created = await notificationsApi.create(body)
-      commit((prev) => ({ ...prev, notifications: [created, ...prev.notifications] }))
+      commit((prev) => ({
+        ...prev,
+        notifications: [created, ...prev.notifications.filter((item) => item.id !== tempId)],
+      }))
       return created
     } catch (error) {
+      commit((prev) => ({
+        ...prev,
+        notifications: prev.notifications.filter((item) => item.id !== tempId),
+      }))
       setSyncError(friendlyApiError(error.message))
       throw error
     }
   }, [commit])
+  const deleteNotification = useCallback((id) => removeFrom('notifications', id), [removeFrom])
   const addAdmin = useCallback((payload) => addTo('admins', { role: 'Admin' }, payload), [addTo])
   const updateAdmin = useCallback((id, patch) => patchList('admins', id, patch), [patchList])
   const deleteAdmin = useCallback((id) => removeFrom('admins', id), [removeFrom])
@@ -244,11 +275,13 @@ export function ContentProvider({ children }) {
     () => ({
       ...store,
       hydrating,
+      ready,
       syncError,
       source,
       reload,
       addCategory,
       updateCategory,
+      deleteCategory,
       addGame,
       updateGame,
       deleteGame,
@@ -267,12 +300,16 @@ export function ContentProvider({ children }) {
       deleteBanner,
       addHelper,
       updateHelper,
+      deleteHelper,
       addMode,
       updateMode,
+      deleteMode,
       addPunishment,
       updatePunishment,
+      deletePunishment,
       addPackage,
       updatePackage,
+      deletePackage,
       addCoupon,
       updateCoupon,
       deleteCoupon,
@@ -281,6 +318,7 @@ export function ContentProvider({ children }) {
       addTicketMessage,
       updateTicket,
       addNotification,
+      deleteNotification,
       addAdmin,
       updateAdmin,
       deleteAdmin,
@@ -294,7 +332,7 @@ export function ContentProvider({ children }) {
       markInboxAllRead,
     }),
     [
-      store, hydrating, syncError, source, reload, addCategory, updateCategory, addGame, updateGame, deleteGame, addChallenge, updateChallenge, deleteChallenge, addMedia, addSeason, updateSeason, deleteSeason, addLineup, updateLineup, deleteLineup, addBanner, updateBanner, deleteBanner, addHelper, updateHelper, addMode, updateMode, addPunishment, updatePunishment, addPackage, updatePackage, addCoupon, updateCoupon, deleteCoupon, updateAppUser, deleteAppUser, addTicketMessage, updateTicket, addNotification, addAdmin, updateAdmin, deleteAdmin, addRole, addActivity, addTopic, updateTopic, deleteTopic, updateSettings, markInboxRead, markInboxAllRead,
+      store, hydrating, ready, syncError, source, reload, addCategory, updateCategory, deleteCategory, addGame, updateGame, deleteGame, addChallenge, updateChallenge, deleteChallenge, addMedia, addSeason, updateSeason, deleteSeason, addLineup, updateLineup, deleteLineup, addBanner, updateBanner, deleteBanner, addHelper, updateHelper, deleteHelper, addMode, updateMode, deleteMode, addPunishment, updatePunishment, deletePunishment, addPackage, updatePackage, deletePackage, addCoupon, updateCoupon, deleteCoupon, updateAppUser, deleteAppUser, addTicketMessage, updateTicket, addNotification, deleteNotification, addAdmin, updateAdmin, deleteAdmin, addRole, addActivity, addTopic, updateTopic, deleteTopic, updateSettings, markInboxRead, markInboxAllRead,
     ],
   )
 

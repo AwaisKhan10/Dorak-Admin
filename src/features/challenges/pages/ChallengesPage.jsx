@@ -1,19 +1,22 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { MoreVertical, Pencil, Plus, Search } from 'lucide-react'
+import { Eye, EyeOff, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { SelectField } from '@/components/ui/Fields'
+import { MoreMenu } from '@/components/ui/MoreMenu'
+import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
 
 export function ChallengesPage() {
-  const { challenges, categories, games, seasons, updateChallenge } = useContent()
+  const { challenges, categories, games, seasons, updateChallenge, deleteChallenge } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [categoryId, setCategoryId] = useState('')
   const [gameId, setGameId] = useState('')
   const [difficulty, setDifficulty] = useState('')
   const [status, setStatus] = useState('')
+  const [confirm, setConfirm] = useState(null)
 
   const rows = useMemo(() => {
     return challenges.filter((item) => {
@@ -114,9 +117,13 @@ export function ChallengesPage() {
                       <button className="icon-btn ghost" onClick={() => navigate(paths.editChallenge(item.id))} aria-label="Edit">
                         <Pencil size={16} />
                       </button>
-                      <button className="icon-btn ghost" aria-label="More">
-                        <MoreVertical size={16} />
-                      </button>
+                      <MoreMenu
+                        items={[
+                          { label: 'Edit', icon: <Pencil size={14} />, onClick: () => navigate(paths.editChallenge(item.id)) },
+                          { label: item.active ? 'Hide' : 'Show', icon: item.active ? <EyeOff size={14} /> : <Eye size={14} />, onClick: () => updateChallenge(item.id, { active: !item.active }) },
+                          { label: 'Delete', icon: <Trash2 size={14} />, danger: true, onClick: () => setConfirm(item) },
+                        ]}
+                      />
                     </div>
                   </td>
                 </tr>
@@ -125,6 +132,18 @@ export function ChallengesPage() {
           </tbody>
         </table>
       </section>
+      <DeleteGameModal
+        open={Boolean(confirm)}
+        gameName={confirm?.title}
+        title="Delete Challenge?"
+        message={`This will permanently delete '${confirm?.title || 'this challenge'}'.`}
+        confirmLabel="Delete Challenge"
+        onCancel={() => setConfirm(null)}
+        onConfirm={async () => {
+          await deleteChallenge(confirm.id)
+          setConfirm(null)
+        }}
+      />
     </div>
   )
 }

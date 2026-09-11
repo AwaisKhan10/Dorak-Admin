@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { MoreVertical, Pencil, Plus, Search } from 'lucide-react'
+import { Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { FilterPills } from '@/components/ui/FilterPills'
 import { Modal } from '@/components/ui/Modal'
@@ -7,6 +7,8 @@ import { SelectField, TextField } from '@/components/ui/Fields'
 import { useContent } from '@/features/content/context/ContentContext'
 import { formatLongDate } from '@/lib/utils/csv'
 import { usePersist } from '@/hooks/usePersist'
+import { MoreMenu } from '@/components/ui/MoreMenu'
+import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 
 const emptyCoupon = {
   code: '',
@@ -19,13 +21,14 @@ const emptyCoupon = {
 }
 
 export function CouponsPage() {
-  const { coupons, addCoupon, updateCoupon } = useContent()
+  const { coupons, addCoupon, updateCoupon, deleteCoupon } = useContent()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('All')
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyCoupon)
   const [saving, persist] = usePersist()
+  const [confirm, setConfirm] = useState(null)
 
   const rows = useMemo(() => {
     return coupons.filter((item) => {
@@ -117,9 +120,12 @@ export function CouponsPage() {
                     <button className="icon-btn ghost" onClick={() => openEdit(item)} aria-label="Edit">
                       <Pencil size={16} />
                     </button>
-                    <button className="icon-btn ghost" aria-label="More">
-                      <MoreVertical size={16} />
-                    </button>
+                    <MoreMenu
+                      items={[
+                        { label: 'Edit', icon: <Pencil size={14} />, onClick: () => openEdit(item) },
+                        { label: 'Delete', icon: <Trash2 size={14} />, danger: true, onClick: () => setConfirm(item) },
+                      ]}
+                    />
                   </div>
                 </td>
               </tr>
@@ -161,6 +167,18 @@ export function CouponsPage() {
         </Button>
         <button type="button" className="modal-x" onClick={() => setOpen(false)} aria-label="Close">×</button>
       </Modal>
+      <DeleteGameModal
+        open={Boolean(confirm)}
+        gameName={confirm?.code}
+        title="Delete Coupon?"
+        message={`This will permanently delete coupon '${confirm?.code || ''}'.`}
+        confirmLabel="Delete Coupon"
+        onCancel={() => setConfirm(null)}
+        onConfirm={async () => {
+          await deleteCoupon(confirm.id)
+          setConfirm(null)
+        }}
+      />
     </div>
   )
 }

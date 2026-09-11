@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react'
-import { MoreVertical, Pencil, Plus, Search } from 'lucide-react'
+import { Eye, EyeOff, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { TextArea } from '@/components/ui/Fields'
 import { Toggle } from '@/components/ui/Toggle'
+import { MoreMenu } from '@/components/ui/MoreMenu'
+import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { usePersist } from '@/hooks/usePersist'
 
@@ -14,13 +16,14 @@ const filters = [
 ]
 
 export function PunishmentsPage() {
-  const { punishments, addPunishment, updatePunishment } = useContent()
+  const { punishments, addPunishment, updatePunishment, deletePunishment } = useContent()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('active')
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState({ text: '', visible: true })
   const [saving, persist] = usePersist()
+  const [confirm, setConfirm] = useState(null)
 
   const rows = useMemo(() => {
     return punishments.filter((item) => {
@@ -95,7 +98,13 @@ export function PunishmentsPage() {
                 <td>
                   <div className="icon-row">
                     <button className="icon-btn ghost" onClick={() => openEdit(item)} aria-label="Edit"><Pencil size={16} /></button>
-                    <button className="icon-btn ghost" aria-label="More"><MoreVertical size={16} /></button>
+                    <MoreMenu
+                      items={[
+                        { label: 'Edit', icon: <Pencil size={14} />, onClick: () => openEdit(item) },
+                        { label: item.visible ? 'Hide' : 'Show', icon: item.visible ? <EyeOff size={14} /> : <Eye size={14} />, onClick: () => updatePunishment(item.id, { visible: !item.visible }) },
+                        { label: 'Delete', icon: <Trash2 size={14} />, danger: true, onClick: () => setConfirm(item) },
+                      ]}
+                    />
                   </div>
                 </td>
               </tr>
@@ -122,6 +131,18 @@ export function PunishmentsPage() {
         </Button>
         <button type="button" className="modal-x" onClick={() => setOpen(false)} aria-label="Close">×</button>
       </Modal>
+      <DeleteGameModal
+        open={Boolean(confirm)}
+        gameName={confirm?.text}
+        title="Delete Punishment?"
+        message={`This will permanently delete this punishment.`}
+        confirmLabel="Delete Punishment"
+        onCancel={() => setConfirm(null)}
+        onConfirm={async () => {
+          await deletePunishment(confirm.id)
+          setConfirm(null)
+        }}
+      />
     </div>
   )
 }

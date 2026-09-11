@@ -1,17 +1,20 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Calendar, MoreVertical, Pencil, Search } from 'lucide-react'
+import { Ban, Calendar, Eye, Pencil, Search, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { FilterPills } from '@/components/ui/FilterPills'
 import { useContent } from '@/features/content/context/ContentContext'
 import { downloadCsv } from '@/lib/utils/csv'
 import { paths } from '@/app/router/paths'
+import { MoreMenu } from '@/components/ui/MoreMenu'
+import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 
 export function UsersPage() {
-  const { appUsers } = useContent()
+  const { appUsers, updateAppUser, deleteAppUser } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('All')
+  const [confirm, setConfirm] = useState(null)
 
   const rows = useMemo(() => {
     return appUsers.filter((item) => {
@@ -69,9 +72,17 @@ export function UsersPage() {
                     <button className="icon-btn ghost" onClick={() => navigate(paths.userDetail(item.id))} aria-label="Edit">
                       <Pencil size={16} />
                     </button>
-                    <button className="icon-btn ghost" aria-label="More">
-                      <MoreVertical size={16} />
-                    </button>
+                    <MoreMenu
+                      items={[
+                        { label: 'View', icon: <Eye size={14} />, onClick: () => navigate(paths.userDetail(item.id)) },
+                        {
+                          label: item.status === 'Active' ? 'Suspend' : 'Activate',
+                          icon: <Ban size={14} />,
+                          onClick: () => updateAppUser(item.id, { status: item.status === 'Active' ? 'Suspended' : 'Active' }),
+                        },
+                        { label: 'Delete', icon: <Trash2 size={14} />, danger: true, onClick: () => setConfirm(item) },
+                      ]}
+                    />
                   </div>
                 </td>
               </tr>
@@ -79,6 +90,18 @@ export function UsersPage() {
           </tbody>
         </table>
       </section>
+      <DeleteGameModal
+        open={Boolean(confirm)}
+        gameName={confirm?.name}
+        title="Delete User?"
+        message={`This will permanently delete '${confirm?.name || 'this user'}'.`}
+        confirmLabel="Delete User"
+        onCancel={() => setConfirm(null)}
+        onConfirm={async () => {
+          await deleteAppUser(confirm.id)
+          setConfirm(null)
+        }}
+      />
     </div>
   )
 }

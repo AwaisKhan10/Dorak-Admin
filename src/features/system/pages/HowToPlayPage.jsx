@@ -1,19 +1,22 @@
 import { useState } from 'react'
-import { MoreVertical, Pencil, Plus } from 'lucide-react'
+import { Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Dropzone } from '@/components/ui/Dropzone'
 import { Modal } from '@/components/ui/Modal'
 import { TextField } from '@/components/ui/Fields'
 import { Toggle } from '@/components/ui/Toggle'
 import { useContent } from '@/features/content/context/ContentContext'
+import { MoreMenu } from '@/components/ui/MoreMenu'
+import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 
 const emptyTopic = { title: '', video: null, visible: true }
 
 export function HowToPlayPage() {
-  const { topics, addTopic, updateTopic } = useContent()
+  const { topics, addTopic, updateTopic, deleteTopic } = useContent()
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyTopic)
+  const [confirm, setConfirm] = useState(null)
 
   function openAdd() {
     setEditing(null)
@@ -73,9 +76,13 @@ export function HowToPlayPage() {
                     <button className="icon-btn ghost" onClick={() => openEdit(item)} aria-label="Edit">
                       <Pencil size={16} />
                     </button>
-                    <button className="icon-btn ghost" aria-label="More">
-                      <MoreVertical size={16} />
-                    </button>
+                    <MoreMenu
+                      items={[
+                        { label: 'Edit', icon: <Pencil size={14} />, onClick: () => openEdit(item) },
+                        { label: item.visible ? 'Hide' : 'Show', icon: item.visible ? <EyeOff size={14} /> : <Eye size={14} />, onClick: () => updateTopic(item.id, { visible: !item.visible }) },
+                        { label: 'Delete', icon: <Trash2 size={14} />, danger: true, onClick: () => setConfirm(item) },
+                      ]}
+                    />
                   </div>
                 </td>
               </tr>
@@ -108,6 +115,18 @@ export function HowToPlayPage() {
         <Button className="btn-pill" onClick={save} style={{ marginTop: 16 }}>Save Topic</Button>
         <button type="button" className="modal-x" onClick={() => setOpen(false)} aria-label="Close">×</button>
       </Modal>
+      <DeleteGameModal
+        open={Boolean(confirm)}
+        gameName={confirm?.title}
+        title="Delete Topic?"
+        message={`This will permanently delete '${confirm?.title || 'this topic'}'.`}
+        confirmLabel="Delete Topic"
+        onCancel={() => setConfirm(null)}
+        onConfirm={async () => {
+          await deleteTopic(confirm.id)
+          setConfirm(null)
+        }}
+      />
     </div>
   )
 }

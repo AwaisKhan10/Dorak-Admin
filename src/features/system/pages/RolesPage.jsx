@@ -1,23 +1,26 @@
 import { useState } from 'react'
-import { Check, MoreVertical, Pencil } from 'lucide-react'
+import { Check, Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { SelectField, TextField } from '@/components/ui/Fields'
 import { Toggle } from '@/components/ui/Toggle'
 import { useContent } from '@/features/content/context/ContentContext'
 import { permissionSections } from '@/features/content/data/store'
+import { MoreMenu } from '@/components/ui/MoreMenu'
+import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 
 const roles = ['Super Admin', 'Admin', 'Content', 'Support', 'Reports']
 
 const emptyAdmin = { name: '', email: '', password: '', role: 'Admin' }
 
 export function RolesPage() {
-  const { admins, addAdmin, addRole, roles: apiRoles } = useContent()
+  const { admins, addAdmin, addRole, deleteAdmin, roles: apiRoles } = useContent()
   const [roleOpen, setRoleOpen] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
   const [roleName, setRoleName] = useState('')
   const [perms, setPerms] = useState(() => Object.fromEntries(permissionSections.map((item) => [item, false])))
   const [admin, setAdmin] = useState(emptyAdmin)
+  const [confirm, setConfirm] = useState(null)
 
   async function saveRole() {
     if (!roleName.trim()) return
@@ -71,7 +74,11 @@ export function RolesPage() {
                 <td>
                   <div className="icon-row">
                     <button className="icon-btn ghost" aria-label="Edit"><Pencil size={16} /></button>
-                    <button className="icon-btn ghost" aria-label="More"><MoreVertical size={16} /></button>
+                    <MoreMenu
+                      items={[
+                        { label: 'Delete', icon: <Trash2 size={14} />, danger: true, onClick: () => setConfirm(item) },
+                      ]}
+                    />
                   </div>
                 </td>
               </tr>
@@ -138,6 +145,18 @@ export function RolesPage() {
         <Button className="btn-pill" onClick={saveAdmin} style={{ marginTop: 16 }}>Save Admin</Button>
         <button type="button" className="modal-x" onClick={() => setAdminOpen(false)} aria-label="Close">×</button>
       </Modal>
+      <DeleteGameModal
+        open={Boolean(confirm)}
+        gameName={confirm?.name}
+        title="Remove Admin?"
+        message={`This will remove '${confirm?.name || 'this admin'}' from the staff list.`}
+        confirmLabel="Remove Admin"
+        onCancel={() => setConfirm(null)}
+        onConfirm={async () => {
+          await deleteAdmin(confirm.id)
+          setConfirm(null)
+        }}
+      />
     </div>
   )
 }

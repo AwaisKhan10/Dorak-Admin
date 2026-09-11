@@ -58,16 +58,17 @@ export function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [override, setOverride] = useState(null)
   const { pathname } = useLocation()
-  const { hydrating, syncError } = useContent()
+  const { hydrating, ready, syncError } = useContent()
   const meta = { ...pageMeta(pathname), ...override }
 
-  if (hydrating) return <BootScreen label="Loading admin data..." />
+  if (!ready) return <BootScreen label="Loading admin data..." />
 
   return (
     <PageHeaderContext.Provider value={setOverride}>
       <div className="admin-shell">
         <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
         <div className="admin-main">
+          {hydrating ? <div className="top-loader" /> : null}
           <Header
             title={meta.title}
             backTo={meta.backTo}

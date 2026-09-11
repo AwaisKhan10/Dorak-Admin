@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { MoreVertical, Pencil, Plus, Search } from 'lucide-react'
+import { Eye, EyeOff, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { MoreMenu } from '@/components/ui/MoreMenu'
+import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
 
@@ -12,10 +14,11 @@ const filters = [
 ]
 
 export function LineupsPage() {
-  const { lineups, seasons } = useContent()
+  const { lineups, seasons, updateLineup, deleteLineup } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('active')
+  const [confirm, setConfirm] = useState(null)
 
   const rows = useMemo(() => {
     return lineups.filter((item) => {
@@ -78,7 +81,13 @@ export function LineupsPage() {
                       <button className="icon-btn ghost" onClick={() => navigate(paths.editLineup(item.id))} aria-label="Edit">
                         <Pencil size={16} />
                       </button>
-                      <button className="icon-btn ghost" aria-label="More"><MoreVertical size={16} /></button>
+                      <MoreMenu
+                        items={[
+                          { label: 'Edit', icon: <Pencil size={14} />, onClick: () => navigate(paths.editLineup(item.id)) },
+                          { label: item.active ? 'Hide' : 'Show', icon: item.active ? <EyeOff size={14} /> : <Eye size={14} />, onClick: () => updateLineup(item.id, { active: !item.active }) },
+                          { label: 'Delete', icon: <Trash2 size={14} />, danger: true, onClick: () => setConfirm(item) },
+                        ]}
+                      />
                     </div>
                   </td>
                 </tr>
@@ -87,6 +96,18 @@ export function LineupsPage() {
           </tbody>
         </table>
       </section>
+      <DeleteGameModal
+        open={Boolean(confirm)}
+        gameName={confirm?.name}
+        title="Delete Lineup?"
+        message={`This will permanently delete '${confirm?.name || 'this lineup'}'.`}
+        confirmLabel="Delete Lineup"
+        onCancel={() => setConfirm(null)}
+        onConfirm={async () => {
+          await deleteLineup(confirm.id)
+          setConfirm(null)
+        }}
+      />
     </div>
   )
 }

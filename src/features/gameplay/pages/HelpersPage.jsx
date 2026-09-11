@@ -1,9 +1,11 @@
 import { useState } from 'react'
-import { MoreVertical, Pencil, Plus } from 'lucide-react'
+import { Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { SelectField, TextField } from '@/components/ui/Fields'
 import { Toggle } from '@/components/ui/Toggle'
+import { MoreMenu } from '@/components/ui/MoreMenu'
+import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { usePersist } from '@/hooks/usePersist'
 
@@ -16,11 +18,12 @@ const emptyHelper = {
 }
 
 export function HelpersPage() {
-  const { helpers, addHelper, updateHelper } = useContent()
+  const { helpers, addHelper, updateHelper, deleteHelper } = useContent()
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyHelper)
   const [saving, persist] = usePersist()
+  const [confirm, setConfirm] = useState(null)
 
   function openAdd() {
     setEditing(null)
@@ -89,7 +92,13 @@ export function HelpersPage() {
                 <td>
                   <div className="icon-row">
                     <button className="icon-btn ghost" onClick={() => openEdit(item)} aria-label="Edit"><Pencil size={16} /></button>
-                    <button className="icon-btn ghost" aria-label="More"><MoreVertical size={16} /></button>
+                    <MoreMenu
+                      items={[
+                        { label: 'Edit', icon: <Pencil size={14} />, onClick: () => openEdit(item) },
+                        { label: item.visible ? 'Hide' : 'Show', icon: item.visible ? <EyeOff size={14} /> : <Eye size={14} />, onClick: () => updateHelper(item.id, { visible: !item.visible }) },
+                        { label: 'Delete', icon: <Trash2 size={14} />, danger: true, onClick: () => setConfirm(item) },
+                      ]}
+                    />
                   </div>
                 </td>
               </tr>
@@ -126,6 +135,18 @@ export function HelpersPage() {
         </Button>
         <button type="button" className="modal-x" onClick={() => setOpen(false)} aria-label="Close">×</button>
       </Modal>
+      <DeleteGameModal
+        open={Boolean(confirm)}
+        gameName={confirm?.name}
+        title="Delete Helper?"
+        message={`This will permanently delete '${confirm?.name || 'this helper'}'.`}
+        confirmLabel="Delete Helper"
+        onCancel={() => setConfirm(null)}
+        onConfirm={async () => {
+          await deleteHelper(confirm.id)
+          setConfirm(null)
+        }}
+      />
     </div>
   )
 }

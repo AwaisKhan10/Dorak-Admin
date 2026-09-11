@@ -1,21 +1,24 @@
 import { useState } from 'react'
-import { MoreVertical, Pencil, Plus } from 'lucide-react'
+import { Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { TextField } from '@/components/ui/Fields'
 import { PillGroup } from '@/components/ui/PillGroup'
 import { Toggle } from '@/components/ui/Toggle'
+import { MoreMenu } from '@/components/ui/MoreMenu'
+import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { usePersist } from '@/hooks/usePersist'
 
 const variationOptions = ['All variations', 'Standard Q&A', 'True or False', 'Multiple Choice', 'Situations']
 
 export function GameModesPage() {
-  const { gameModes, addMode, updateMode } = useContent()
+  const { gameModes, addMode, updateMode, deleteMode } = useContent()
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState({ name: '', description: '', supported: 'Standard Q&A', visible: false })
   const [saving, persist] = usePersist()
+  const [confirm, setConfirm] = useState(null)
 
   function openEdit(item) {
     setEditing(item)
@@ -80,7 +83,13 @@ export function GameModesPage() {
                 <td>
                   <div className="icon-row">
                     <button className="icon-btn ghost" onClick={() => openEdit(item)} aria-label="Edit"><Pencil size={16} /></button>
-                    <button className="icon-btn ghost" aria-label="More"><MoreVertical size={16} /></button>
+                    <MoreMenu
+                      items={[
+                        { label: 'Edit', icon: <Pencil size={14} />, onClick: () => openEdit(item) },
+                        { label: item.visible ? 'Hide' : 'Show', icon: item.visible ? <EyeOff size={14} /> : <Eye size={14} />, onClick: () => updateMode(item.id, { visible: !item.visible }) },
+                        { label: 'Delete', icon: <Trash2 size={14} />, danger: true, onClick: () => setConfirm(item) },
+                      ]}
+                    />
                   </div>
                 </td>
               </tr>
@@ -105,6 +114,18 @@ export function GameModesPage() {
         </Button>
         <button type="button" className="modal-x" onClick={() => setOpen(false)} aria-label="Close">×</button>
       </Modal>
+      <DeleteGameModal
+        open={Boolean(confirm)}
+        gameName={confirm?.name}
+        title="Delete Game Mode?"
+        message={`This will permanently delete '${confirm?.name || 'this mode'}'.`}
+        confirmLabel="Delete Mode"
+        onCancel={() => setConfirm(null)}
+        onConfirm={async () => {
+          await deleteMode(confirm.id)
+          setConfirm(null)
+        }}
+      />
     </div>
   )
 }

@@ -1,15 +1,18 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Link2, MoreVertical, Plus } from 'lucide-react'
+import { Eye, Link2, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { FilterPills } from '@/components/ui/FilterPills'
 import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
+import { MoreMenu } from '@/components/ui/MoreMenu'
+import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 
 export function NotificationsPage() {
-  const { notifications } = useContent()
+  const { notifications, deleteNotification } = useContent()
   const navigate = useNavigate()
   const [filter, setFilter] = useState('All')
+  const [confirm, setConfirm] = useState(null)
 
   const rows = useMemo(() => {
     return notifications.filter((item) => filter === 'All' || item.status === filter.replace('Drafts', 'Draft'))
@@ -47,7 +50,12 @@ export function NotificationsPage() {
                 <td onClick={(event) => event.stopPropagation()}>
                   <div className="icon-row">
                     <button className="icon-btn ghost" aria-label="Copy link"><Link2 size={16} /></button>
-                    <button className="icon-btn ghost" aria-label="More"><MoreVertical size={16} /></button>
+                    <MoreMenu
+                      items={[
+                        { label: 'View', icon: <Eye size={14} />, onClick: () => navigate(paths.notificationDetail(item.id)) },
+                        { label: 'Delete', icon: <Trash2 size={14} />, danger: true, onClick: () => setConfirm(item) },
+                      ]}
+                    />
                   </div>
                 </td>
               </tr>
@@ -55,6 +63,18 @@ export function NotificationsPage() {
           </tbody>
         </table>
       </section>
+      <DeleteGameModal
+        open={Boolean(confirm)}
+        gameName={confirm?.title}
+        title="Delete Notification?"
+        message={`This will permanently delete '${confirm?.title || 'this notification'}'.`}
+        confirmLabel="Delete"
+        onCancel={() => setConfirm(null)}
+        onConfirm={async () => {
+          await deleteNotification(confirm.id)
+          setConfirm(null)
+        }}
+      />
     </div>
   )
 }
