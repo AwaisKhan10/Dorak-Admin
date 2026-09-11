@@ -158,10 +158,23 @@ export function mapTopGame(item, index) {
 }
 
 export function mapChartSeries(raw) {
-  const list = Array.isArray(raw) ? raw : raw?.points || raw?.series || raw?.items || []
-  return list.map((item, index) => ({
-    label: item.label || item.date || item.name || String(index + 1),
-    value: Number(item.value ?? item.amount ?? item.revenue ?? 0),
+  if (raw == null) return []
+  if (Array.isArray(raw.labels) && Array.isArray(raw.values)) {
+    return raw.labels.map((label, index) => ({
+      label,
+      value: Number(raw.values[index] ?? 0),
+      date: raw.dates?.[index] || raw.labels[index],
+    }))
+  }
+  const nested = Array.isArray(raw)
+    ? raw
+    : [raw.points, raw.series, raw.items, raw.chart, raw.revenue].find(Array.isArray)
+  if (!Array.isArray(nested)) return []
+  return nested.map((item, index) => ({
+    label: item.label || item.date || item.name || item.day || String(index + 1),
+    value: Number(item.value ?? item.amount ?? item.revenue ?? item.sessions ?? 0),
+    date: item.date || item.day || item.at || item.createdAt,
+    at: item.at || item.createdAt || item.date,
   }))
 }
 

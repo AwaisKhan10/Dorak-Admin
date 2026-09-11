@@ -72,11 +72,14 @@ export const inboxApi = {
   unregisterDevice: (body) => httpClient.post(endpoints.inboxUnregister, body),
 }
 export const dashboardApi = {
-  overview: async () => unwrapData(await httpClient.get(endpoints.dashboard)) || {},
-  stats: async () => mapStats(unwrapData(await httpClient.get(endpoints.dashboardStats)) || {}),
-  revenue: async (range = '30d') => mapChartSeries(unwrapData(await httpClient.get(endpoints.dashboardRevenue, { range }))),
+  overview: async (query) => unwrapData(await httpClient.get(endpoints.dashboard, query)) || {},
+  stats: async (query) => mapStats(unwrapData(await httpClient.get(endpoints.dashboardStats, query)) || {}),
+  revenue: async (query = '30d') => {
+    const params = typeof query === 'string' ? { range: query } : query
+    return mapChartSeries(unwrapData(await httpClient.get(endpoints.dashboardRevenue, params)))
+  },
   activity: async (limit = 20) => unwrapList(await httpClient.get(endpoints.dashboardActivity, { limit })).map(mapDashboardActivity),
-  topGames: async () => unwrapList(await httpClient.get(endpoints.topGames)).map(mapTopGame),
+  topGames: async (query) => unwrapList(await httpClient.get(endpoints.topGames, query)).map(mapTopGame),
   reports: async () => unwrapData(await httpClient.get(endpoints.reports)) || {},
   reportsSummary: async () => unwrapData(await httpClient.get(endpoints.reportsSummary)) || {},
   matches: async (query) => unwrapList(await httpClient.get(endpoints.matches, query)),

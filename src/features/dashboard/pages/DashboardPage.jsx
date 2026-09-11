@@ -4,32 +4,37 @@ import { StatCard } from '@/features/dashboard/components/StatCard'
 import { RevenueChart } from '@/features/dashboard/components/RevenueChart'
 import { ActivityList } from '@/features/dashboard/components/ActivityList'
 import { PlayedGamesTable } from '@/features/dashboard/components/PlayedGamesTable'
-import { chartRanges, gamePeriods } from '@/features/dashboard/data/mock'
-import { dashboardApi } from '@/services/admin'
+import {
+  chartRanges,
+  fillBuckets,
+  gamePeriodQuery,
+  gamePeriods,
+  gamesFromMatches,
+  rangeQuery,
+  seriesFromTransactions,
+} from '@/features/dashboard/lib/filters'
+import { dashboardApi, gamesApi, transactionsApi } from '@/services/admin'
 
 export function DashboardPage() {
   const [chartRange, setChartRange] = useState('30d')
   const [gamePeriod, setGamePeriod] = useState('week')
   const [stats, setStats] = useState([])
-  const [series, setSeries] = useState([])
+  const [series, setSeries] = useState(() => fillBuckets('30d'))
   const [activity, setActivity] = useState([])
   const [playedGames, setPlayedGames] = useState([])
   const [error, setError] = useState('')
+  const [chartLoading, setChartLoading] = useState(false)
+  const [gamesLoading, setGamesLoading] = useState(false)
 
   useEffect(() => {
     let cancelled = false
-    Promise.allSettled([
-      dashboardApi.stats(),
-      dashboardApi.activity(8),
-      dashboardApi.topGames(),
-    ]).then(([statsResult, activityResult, gamesResult]) => {
-      if (cancelled) return
-      if (statsResult.status === 'fulfilled') setStats(statsResult.value)
-      if (activityResult.status === 'fulfilled') setActivity(activityResult.value)
-      if (gamesResult.status === 'fulfilled') setPlayedGames(gamesResult.value)
-      const failed = [statsResult, activityResult, gamesResult].find((result) => result.status === 'rejected')
-      if (failed) setError(failed.reason?.message || 'Dashboard request failed')
-    })
+    dashboardApi.activity(8)
+      .then((items) => {
+        if (!cancelled) setActivity(items)
+      })
+      .catch(() => {
+        if (!cancelled) setActivity([])
+      })
     return () => {
       cancelled = true
     }
@@ -37,17 +42,61 @@ export function DashboardPage() {
 
   useEffect(() => {
     let cancelled = false
-    dashboardApi.revenue(chartRange)
-      .then((points) => {
-        if (!cancelled) setSeries(points)
-      })
-      .catch((err) => {
-        if (!cancelled) setError(err.message)
-      })
+    const query = rangeQuery(chartRange)
+    setChartLoading(true)
+    Promise.allSettled([
+      dashboardApi.stats(query),
+      dashboardApi.revenue(query),
+      transactionsApi.list({ limit: 200, from: query.from, to: query.to, range: chartRange }),
+    ]).then(async ([statsResult, revenueResult, txResult]) => {
+      if (cancelled) return
+      if (statsResult.status === 'fulfilled') setStats(statsResult.value)
+      const apiSeries = revenueResult.status === 'fulfilled' ? revenueResult.value : []
+      const transactions = txResult.status === 'fulfilled' ? txResult.value : []
+      const hasApiValues = apiSeries.some((point) => Number(point.value) > 0)
+      if (hasApiValues) {
+        setSeries(fillBuckets(chartRange, apiSeries))
+      } else if (transactions.length) {
+        setSeries(seriesFromTransactions(chartRange, transactions))
+      } else {
+        setSeries(fillBuckets(chartRange, apiSeries))
+      }
+      const failed = [statsResult, revenueResult].find((result) => result.status === 'rejected')
+      setError(failed && !hasApiValues ? failed.reason?.message || 'Dashboard request failed' : '')
+    }).finally(() => {
+      if (!cancelled) setChartLoading(false)
+    })
     return () => {
       cancelled = true
     }
   }, [chartRange])
+
+  useEffect(() => {
+    let cancelled = false
+    const query = gamePeriodQuery(gamePeriod)
+    setGamesLoading(true)
+    Promise.allSettled([
+      dashboardApi.topGames(query),
+      dashboardApi.matches({ limit: 200, ...query }),
+      gamesApi.list({ limit: 100 }),
+    ]).then(([gamesResult, matchesResult, catalogResult]) => {
+      if (cancelled) return
+      const apiGames = gamesResult.status === 'fulfilled' ? gamesResult.value : []
+      const matches = matchesResult.status === 'fulfilled' ? matchesResult.value : []
+      const catalog = catalogResult.status === 'fulfilled' ? catalogResult.value : []
+      const fromMatches = gamesFromMatches(gamePeriod, matches, catalog)
+      if (fromMatches.length && (gamePeriod !== 'all' || !apiGames.length)) {
+        setPlayedGames(fromMatches)
+        return
+      }
+      setPlayedGames(apiGames.length ? apiGames : fromMatches)
+    }).finally(() => {
+      if (!cancelled) setGamesLoading(false)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [gamePeriod])
 
   return (
     <div className="dashboard">
@@ -75,7 +124,7 @@ export function DashboardPage() {
               ))}
             </div>
           </div>
-          <RevenueChart data={series} />
+          {chartLoading ? <p className="empty-copy">Updating chart...</p> : <RevenueChart data={series} />}
         </Card>
 
         <Card className="activity-card">
@@ -102,7 +151,7 @@ export function DashboardPage() {
             ))}
           </div>
         </div>
-        <PlayedGamesTable rows={playedGames} />
+        {gamesLoading ? <p className="empty-copy">Updating games...</p> : <PlayedGamesTable rows={playedGames} />}
       </Card>
     </div>
   )

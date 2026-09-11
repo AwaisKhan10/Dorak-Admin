@@ -14,7 +14,7 @@ export function PlayedGamesTable({ rows }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
+          {rows.length ? rows.map((row) => (
             <tr key={row.id}>
               <td>{row.rank}</td>
               <td>{row.game}</td>
@@ -26,7 +26,11 @@ export function PlayedGamesTable({ rows }) {
                 </span>
               </td>
             </tr>
-          ))}
+          )) : (
+            <tr>
+              <td colSpan={5} className="empty-copy">No games played in this period.</td>
+            </tr>
+          )}
         </tbody>
       </table>
     </div>

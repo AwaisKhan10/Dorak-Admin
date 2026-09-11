@@ -11,6 +11,9 @@ export function unwrapList(payload) {
   if (Array.isArray(data?.rows)) return data.rows
   if (Array.isArray(data?.results)) return data.results
   if (Array.isArray(data?.notifications)) return data.notifications
+  if (Array.isArray(data?.games)) return data.games
+  if (Array.isArray(data?.topGames)) return data.topGames
+  if (Array.isArray(data?.matches)) return data.matches
   return []
 }
 
