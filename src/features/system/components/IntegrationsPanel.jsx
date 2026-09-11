@@ -38,7 +38,7 @@ export function IntegrationsPanel() {
           <dl className="integration-meta">
             <div>
               <dt>Base URL</dt>
-              <dd>{env.apiUrl.startsWith('http') ? env.apiUrl : 'https://dorak-backend.vercel.app/api'}</dd>
+              <dd>{env.backendUrl}</dd>
             </div>
             <div>
               <dt>Signed in</dt>

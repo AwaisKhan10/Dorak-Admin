@@ -13,7 +13,7 @@ const SKIP_AUTH = new Set([
 ])
 
 function apiOrigin() {
-  return env.apiUrl.startsWith('http') ? env.apiUrl : 'https://dorak-backend.vercel.app/api'
+  return env.backendUrl || 'https://dorak-backend.vercel.app/api'
 }
 
 let refreshPromise = null
@@ -131,7 +131,7 @@ export const httpClient = {
 export async function pingApi() {
   try {
     await httpClient.get(endpoints.health)
-    return { ok: true, message: `API reachable at ${env.apiUrl}` }
+    return { ok: true, message: `API reachable at ${env.backendUrl}` }
   } catch (error) {
     return { ok: false, message: error.message || 'API is not reachable' }
   }

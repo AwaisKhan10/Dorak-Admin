@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Opens at `http://localhost:5174`. API: `https://dorak-backend.vercel.app/api`.
+Opens at `http://localhost:5174`. The app calls `/api`; Vite (local) and Vercel (production) proxy that to `https://dorak-backend.vercel.app`.
 
 Login: `admin@dorak.local` / `ChangeMe123!`
 
