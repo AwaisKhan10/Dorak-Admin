@@ -10,12 +10,12 @@ const AUTH_MESSAGES = {
 }
 
 export function isBusyError(message = '') {
-  return /EMAXCONNSESSION|max clients reached|failed to initialize|pool_size|too many clients/i.test(String(message))
+  return /EMAXCONNSESSION|max clients reached|failed to initialize|pool_size|too many clients|database is busy/i.test(String(message))
 }
 
 export function friendlyApiError(message, fallback = 'Something went wrong') {
   if (isBusyError(message)) {
-    return 'Server is busy. Please wait a few seconds and try again.'
+    return 'Database is busy. Wait 10 seconds, then try again. If this keeps happening, the backend Postgres pool is still full.'
   }
   return message || fallback
 }
