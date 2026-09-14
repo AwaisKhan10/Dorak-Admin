@@ -73,6 +73,7 @@ export function CouponsPage() {
     await persist(
       () => (editing ? updateCoupon(editing.id, payload) : addCoupon(payload)),
       () => setOpen(false),
+      { successMessage: editing ? 'Coupon updated' : 'Coupon created successfully' },
     )
   }
 
@@ -162,7 +163,7 @@ export function CouponsPage() {
           <option>New users</option>
           <option>Returning users</option>
         </SelectField>
-        <Button className="btn-pill" onClick={save} disabled={!form.code.trim() || saving} style={{ marginTop: 16 }}>
+        <Button className="btn-pill" onClick={save} loading={saving} disabled={!form.code.trim()} style={{ marginTop: 16 }}>
           {saving ? 'Saving...' : editing ? 'Save Coupon' : 'Create Coupon'}
         </Button>
         <button type="button" className="modal-x" onClick={() => setOpen(false)} aria-label="Close">×</button>

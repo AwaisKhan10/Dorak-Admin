@@ -60,6 +60,7 @@ export function GameFormPage() {
     await persist(
       () => (isEdit ? updateGame(gameId, payload) : addGame(payload)),
       () => navigate(paths.categories),
+      { successMessage: isEdit ? 'Game updated' : 'Game added successfully' },
     )
   }
 
@@ -127,7 +128,7 @@ export function GameFormPage() {
         <Button variant="ghost" type="button" onClick={() => navigate(paths.categories)}>
           Cancel
         </Button>
-        <Button type="submit" disabled={!canSave || saving}>
+        <Button type="submit" loading={saving} disabled={!canSave}>
           {saving ? 'Saving...' : 'Save Game'}
         </Button>
       </div>

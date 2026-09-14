@@ -96,6 +96,7 @@ export function ChallengeFormPage() {
     await persist(
       () => (isEdit ? updateChallenge(challengeId, payload) : addChallenge(payload)),
       () => navigate(paths.challenges),
+      { successMessage: isEdit ? 'Challenge updated' : 'Challenge added successfully' },
     )
   }
 
@@ -153,7 +154,7 @@ export function ChallengeFormPage() {
           <Button variant="ghost" type="button" onClick={() => navigate(paths.challenges)}>
             Cancel
           </Button>
-          <Button type="submit" disabled={!canSave || saving}>
+          <Button type="submit" loading={saving} disabled={!canSave}>
             {saving ? 'Saving...' : 'Save Challenge'}
           </Button>
         </div>

@@ -57,6 +57,7 @@ export function PackagesPage() {
     await persist(
       () => (editing ? updatePackage(editing.id, payload) : addPackage(payload)),
       () => setOpen(false),
+      { successMessage: editing ? 'Package updated' : 'Package added successfully' },
     )
   }
 
@@ -113,7 +114,9 @@ export function PackagesPage() {
           <Toggle checked={form.featured} onChange={(featured) => setForm({ ...form, featured })} label="Featured (highlighted in app)" />
           <Toggle checked={form.active} onChange={(active) => setForm({ ...form, active })} label="Active — visible to users" />
         </div>
-        <Button className="btn-pill" onClick={save} disabled={saving} style={{ marginTop: 16 }}>{saving ? 'Saving...' : 'Save Package'}</Button>
+        <Button className="btn-pill" onClick={save} loading={saving} style={{ marginTop: 16 }}>
+          {saving ? 'Saving...' : 'Save Package'}
+        </Button>
         <button type="button" className="modal-x" onClick={() => setOpen(false)} aria-label="Close">×</button>
       </Modal>
     </div>

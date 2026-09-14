@@ -43,6 +43,7 @@ export function BannerFormPage() {
     await persist(
       () => (isEdit ? updateBanner(bannerId, payload) : addBanner(payload)),
       () => navigate(paths.banners),
+      { successMessage: isEdit ? 'Banner updated' : 'Banner created successfully' },
     )
   }
 
@@ -87,7 +88,9 @@ export function BannerFormPage() {
           <Button variant="danger-ghost" type="button" onClick={() => setDeleteOpen(true)}>Delete</Button>
         ) : null}
         <Button variant="ghost" type="button" onClick={() => navigate(paths.banners)}>Cancel</Button>
-        <Button type="submit" disabled={!canSave || saving}>{saving ? 'Saving...' : 'Save Banner'}</Button>
+        <Button type="submit" loading={saving} disabled={!canSave}>
+          {saving ? 'Saving...' : 'Save Banner'}
+        </Button>
       </div>
       <DeleteGameModal
         open={deleteOpen}

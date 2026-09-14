@@ -43,6 +43,7 @@ export function LineupFormPage() {
     await persist(
       () => (isEdit ? updateLineup(lineupId, payload) : addLineup(payload)),
       () => navigate(paths.lineups),
+      { successMessage: isEdit ? 'Lineup updated' : 'Lineup created successfully' },
     )
   }
 
@@ -87,7 +88,9 @@ export function LineupFormPage() {
             <Button variant="danger-ghost" type="button" onClick={() => setDeleteOpen(true)}>Delete</Button>
           ) : null}
           <Button variant="ghost" type="button" onClick={() => navigate(paths.lineups)}>Cancel</Button>
-          <Button type="submit" disabled={!canSave || saving}>{saving ? 'Saving...' : isEdit ? 'Save' : 'Save Lineup'}</Button>
+          <Button type="submit" loading={saving} disabled={!canSave}>
+            {saving ? 'Saving...' : isEdit ? 'Save' : 'Save Lineup'}
+          </Button>
         </div>
       </div>
 

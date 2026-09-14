@@ -8,6 +8,7 @@ import { useContent } from '@/features/content/context/ContentContext'
 import { permissionSections } from '@/features/content/data/store'
 import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
+import { usePersist } from '@/hooks/usePersist'
 
 const roles = ['Super Admin', 'Admin', 'Content', 'Support', 'Reports']
 
@@ -21,25 +22,37 @@ export function RolesPage() {
   const [perms, setPerms] = useState(() => Object.fromEntries(permissionSections.map((item) => [item, false])))
   const [admin, setAdmin] = useState(emptyAdmin)
   const [confirm, setConfirm] = useState(null)
+  const [savingRole, persistRole] = usePersist()
+  const [savingAdmin, persistAdmin] = usePersist()
 
   async function saveRole() {
-    if (!roleName.trim()) return
-    await addRole({ name: roleName.trim(), permissions: perms })
-    setRoleOpen(false)
-    setRoleName('')
-    setPerms(Object.fromEntries(permissionSections.map((item) => [item, false])))
+    if (!roleName.trim() || savingRole) return
+    await persistRole(
+      () => addRole({ name: roleName.trim(), permissions: perms }),
+      () => {
+        setRoleOpen(false)
+        setRoleName('')
+        setPerms(Object.fromEntries(permissionSections.map((item) => [item, false])))
+      },
+      { successMessage: 'Role created successfully' },
+    )
   }
 
   async function saveAdmin() {
-    if (!admin.name.trim() || !admin.email.trim() || !admin.password.trim()) return
-    await addAdmin({
-      name: admin.name.trim(),
-      email: admin.email.trim(),
-      password: admin.password,
-      role: admin.role,
-    })
-    setAdmin(emptyAdmin)
-    setAdminOpen(false)
+    if (!admin.name.trim() || !admin.email.trim() || !admin.password.trim() || savingAdmin) return
+    await persistAdmin(
+      () => addAdmin({
+        name: admin.name.trim(),
+        email: admin.email.trim(),
+        password: admin.password,
+        role: admin.role,
+      }),
+      () => {
+        setAdmin(emptyAdmin)
+        setAdminOpen(false)
+      },
+      { successMessage: 'Admin added successfully' },
+    )
   }
 
   const roleNames = apiRoles?.length ? apiRoles.map((item) => item.name) : roles
@@ -126,7 +139,9 @@ export function RolesPage() {
             ))}
           </div>
         </div>
-        <Button className="btn-pill" onClick={saveRole} style={{ marginTop: 16 }}>Save Role</Button>
+        <Button className="btn-pill" onClick={saveRole} loading={savingRole} style={{ marginTop: 16 }}>
+          {savingRole ? 'Saving...' : 'Save Role'}
+        </Button>
         <button type="button" className="modal-x" onClick={() => setRoleOpen(false)} aria-label="Close">×</button>
       </Modal>
 
@@ -142,7 +157,9 @@ export function RolesPage() {
         <SelectField value={admin.role} onChange={(event) => setAdmin({ ...admin, role: event.target.value })}>
           {roleNames.map((role) => <option key={role}>{role}</option>)}
         </SelectField>
-        <Button className="btn-pill" onClick={saveAdmin} style={{ marginTop: 16 }}>Save Admin</Button>
+        <Button className="btn-pill" onClick={saveAdmin} loading={savingAdmin} style={{ marginTop: 16 }}>
+          {savingAdmin ? 'Saving...' : 'Save Admin'}
+        </Button>
         <button type="button" className="modal-x" onClick={() => setAdminOpen(false)} aria-label="Close">×</button>
       </Modal>
       <DeleteGameModal

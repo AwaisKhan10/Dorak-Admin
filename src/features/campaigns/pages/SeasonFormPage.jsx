@@ -46,6 +46,7 @@ export function SeasonFormPage() {
     await persist(
       () => (isEdit ? updateSeason(seasonId, payload) : addSeason(payload)),
       () => navigate(paths.seasons),
+      { successMessage: isEdit ? 'Season updated' : 'Season created successfully' },
     )
   }
 
@@ -115,7 +116,7 @@ export function SeasonFormPage() {
           <Button variant="ghost" type="button" onClick={() => navigate(paths.seasons)}>
             Cancel
           </Button>
-          <Button type="submit" disabled={!canSave || saving}>
+          <Button type="submit" loading={saving} disabled={!canSave}>
             {saving ? 'Saving...' : isEdit ? 'Save' : 'Save Season'}
           </Button>
         </div>

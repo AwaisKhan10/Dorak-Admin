@@ -4,6 +4,7 @@ import { SelectField, TextField } from '@/components/ui/Fields'
 import { Toggle } from '@/components/ui/Toggle'
 import { IntegrationsPanel } from '@/features/system/components/IntegrationsPanel'
 import { useContent } from '@/features/content/context/ContentContext'
+import { usePersist } from '@/hooks/usePersist'
 
 const tabs = ['App Settings', 'Session Defaults', 'Legal & Links', 'Integrations']
 const modeNames = ['Dorak', 'True or False', 'Multiple Choice', 'Punishment', 'Situations', 'Golden Question']
@@ -12,9 +13,14 @@ export function SettingsPage() {
   const { settings, updateSettings } = useContent()
   const [tab, setTab] = useState('App Settings')
   const [draft, setDraft] = useState(settings)
+  const [saving, persist] = usePersist()
 
-  function save() {
-    updateSettings(draft)
+  async function save() {
+    await persist(
+      () => updateSettings(draft),
+      undefined,
+      { successMessage: 'Settings saved successfully' },
+    )
   }
 
   function setMode(name, on) {
@@ -81,8 +87,10 @@ export function SettingsPage() {
       <IntegrationsPanel />
 
       <div className="form-actions">
-        <Button variant="ghost" onClick={() => setDraft(settings)}>Cancel</Button>
-        <Button onClick={save}>Save Changes</Button>
+        <Button variant="ghost" onClick={() => setDraft(settings)} disabled={saving}>Cancel</Button>
+        <Button onClick={save} loading={saving}>
+          {saving ? 'Saving...' : 'Save Changes'}
+        </Button>
       </div>
     </div>
   )

@@ -8,6 +8,7 @@ import { Toggle } from '@/components/ui/Toggle'
 import { useContent } from '@/features/content/context/ContentContext'
 import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
+import { usePersist } from '@/hooks/usePersist'
 
 const emptyTopic = { title: '', video: null, visible: true }
 
@@ -17,6 +18,7 @@ export function HowToPlayPage() {
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyTopic)
   const [confirm, setConfirm] = useState(null)
+  const [saving, persist] = usePersist()
 
   function openAdd() {
     setEditing(null)
@@ -30,7 +32,7 @@ export function HowToPlayPage() {
     setOpen(true)
   }
 
-  function save() {
+  async function save() {
     const payload = {
       title: form.title.trim() || 'Game Overview',
       video: form.video,
@@ -38,9 +40,11 @@ export function HowToPlayPage() {
       duration: editing?.duration || '2:14',
       uploaded: editing?.uploaded || 'Aug 1, 2026',
     }
-    if (editing) updateTopic(editing.id, payload)
-    else addTopic(payload)
-    setOpen(false)
+    await persist(
+      () => (editing ? updateTopic(editing.id, payload) : addTopic(payload)),
+      () => setOpen(false),
+      { successMessage: editing ? 'Topic updated' : 'Topic added successfully' },
+    )
   }
 
   return (
@@ -112,7 +116,9 @@ export function HowToPlayPage() {
           onChange={(visible) => setForm({ ...form, visible })}
           label="Visible — shown to users in the app"
         />
-        <Button className="btn-pill" onClick={save} style={{ marginTop: 16 }}>Save Topic</Button>
+        <Button className="btn-pill" onClick={save} loading={saving} style={{ marginTop: 16 }}>
+          {saving ? 'Saving...' : 'Save Topic'}
+        </Button>
         <button type="button" className="modal-x" onClick={() => setOpen(false)} aria-label="Close">×</button>
       </Modal>
       <DeleteGameModal

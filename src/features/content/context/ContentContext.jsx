@@ -4,6 +4,7 @@ import { createBlankStore } from '@/features/content/data/store'
 import { loadAdminWorkspace } from '@/services/admin/loadStore'
 import { inboxApi, mediaApi, notificationsApi, playersApi, resources, settingsApi, ticketsApi, usersApi } from '@/services/admin'
 import { friendlyApiError, isBusyError } from '@/lib/errors/appError'
+import { getToast } from '@/components/ui/Toast'
 
 const ContentContext = createContext(null)
 
@@ -74,6 +75,7 @@ export function ContentProvider({ children }) {
         [key]: (prev[key] || []).filter((item) => item.id !== tempId),
       }))
       setSyncError(friendlyApiError(error.message))
+      getToast().error(friendlyApiError(error.message))
       throw error
     }
   }, [commit])
@@ -93,6 +95,7 @@ export function ContentProvider({ children }) {
       }
     } catch (error) {
       setSyncError(friendlyApiError(error.message))
+      getToast().error(friendlyApiError(error.message))
       throw error
     }
   }, [commit])
@@ -105,9 +108,11 @@ export function ContentProvider({ children }) {
     })
     try {
       await resources[key].remove(id)
+      getToast().success('Deleted successfully')
     } catch (error) {
       commit((prev) => ({ ...prev, [key]: snapshot }))
       setSyncError(friendlyApiError(error.message))
+      getToast().error(friendlyApiError(error.message))
       throw error
     }
   }, [commit])
@@ -131,9 +136,11 @@ export function ContentProvider({ children }) {
         }),
       )
       commit((prev) => ({ ...prev, media: [...uploaded, ...prev.media] }))
+      getToast().success(uploaded.length > 1 ? 'Media uploaded' : 'Media uploaded')
       return uploaded
     } catch (error) {
       setSyncError(friendlyApiError(error.message))
+      getToast().error(friendlyApiError(error.message))
       throw error
     }
   }, [commit])
@@ -232,6 +239,7 @@ export function ContentProvider({ children }) {
         notifications: prev.notifications.filter((item) => item.id !== tempId),
       }))
       setSyncError(friendlyApiError(error.message))
+      getToast().error(friendlyApiError(error.message))
       throw error
     }
   }, [commit])
@@ -251,6 +259,7 @@ export function ContentProvider({ children }) {
       commit((prev) => ({ ...prev, settings: { ...prev.settings, ...saved } }))
     } catch (error) {
       setSyncError(friendlyApiError(error.message))
+      getToast().error(friendlyApiError(error.message))
       throw error
     }
   }, [commit])

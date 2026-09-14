@@ -24,6 +24,7 @@ export function AddCategoryModal({ open, onClose, category = null }) {
         setName('')
         onClose()
       },
+      { successMessage: isEdit ? 'Category updated' : 'Category added successfully' },
     )
   }
 
@@ -41,7 +42,7 @@ export function AddCategoryModal({ open, onClose, category = null }) {
           <Button variant="ghost" type="button" onClick={onClose} disabled={saving}>
             Cancel
           </Button>
-          <Button type="submit" disabled={saving}>
+          <Button type="submit" loading={saving}>
             {saving ? 'Saving...' : isEdit ? 'Save Changes' : 'Save Category'}
           </Button>
         </div>

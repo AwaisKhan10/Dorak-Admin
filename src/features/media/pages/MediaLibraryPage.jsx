@@ -115,7 +115,7 @@ export function UploadMediaModal({ open, onClose }) {
         ))}
       </div>
       {error ? <p className="form-error">{error}</p> : null}
-      <Button className="btn-pill" disabled={!queue.length || uploading} onClick={uploadAll}>
+      <Button className="btn-pill" loading={uploading} disabled={!queue.length} onClick={uploadAll}>
         {uploading ? 'Uploading...' : 'Upload All'}
       </Button>
       <button type="button" className="modal-x" onClick={onClose} aria-label="Close">

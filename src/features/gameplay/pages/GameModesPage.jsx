@@ -48,6 +48,7 @@ export function GameModesPage() {
     await persist(
       () => (editing ? updateMode(editing.id, payload) : addMode(payload)),
       () => setOpen(false),
+      { successMessage: editing ? 'Game mode updated' : 'Game mode added successfully' },
     )
   }
 
@@ -109,7 +110,7 @@ export function GameModesPage() {
         <PillGroup options={variationOptions} value={form.supported} onChange={(supported) => setForm({ ...form, supported })} />
         <label className="field-label">Visible to users</label>
         <Toggle checked={form.visible} onChange={(visible) => setForm({ ...form, visible })} />
-        <Button className="btn-pill" onClick={save} disabled={!form.name.trim() || saving} style={{ marginTop: 16 }}>
+        <Button className="btn-pill" onClick={save} loading={saving} disabled={!form.name.trim()} style={{ marginTop: 16 }}>
           {saving ? 'Saving...' : 'Save Changes'}
         </Button>
         <button type="button" className="modal-x" onClick={() => setOpen(false)} aria-label="Close">×</button>

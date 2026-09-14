@@ -50,6 +50,7 @@ export function PunishmentsPage() {
     await persist(
       () => (editing ? updatePunishment(editing.id, payload) : addPunishment(payload)),
       () => setOpen(false),
+      { successMessage: editing ? 'Punishment updated' : 'Punishment added successfully' },
     )
   }
 
@@ -126,7 +127,7 @@ export function PunishmentsPage() {
         <div className="form-footer" style={{ marginTop: 16 }}>
           <Toggle checked={form.visible} onChange={(visible) => setForm({ ...form, visible })} label="Active — included in random selection" />
         </div>
-        <Button className="btn-pill" onClick={save} disabled={!form.text.trim() || saving} style={{ marginTop: 16 }}>
+        <Button className="btn-pill" onClick={save} loading={saving} disabled={!form.text.trim()} style={{ marginTop: 16 }}>
           {saving ? 'Saving...' : 'Save Punishment'}
         </Button>
         <button type="button" className="modal-x" onClick={() => setOpen(false)} aria-label="Close">×</button>
