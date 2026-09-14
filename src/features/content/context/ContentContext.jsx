@@ -8,6 +8,18 @@ import { getToast } from '@/components/ui/Toast'
 
 const ContentContext = createContext(null)
 
+function isPushDeliveryFailed(row) {
+  const match = String(row?.delivered ?? '').match(/(\d+)\s*\/\s*(\d+)/)
+  if (match) {
+    const delivered = Number(match[1])
+    const targeted = Number(match[2])
+    return targeted > 0 && delivered === 0
+  }
+  const delivered = Number(row?.deliveredCount)
+  const targeted = Number(row?.targeted ?? row?.targetCount)
+  return Number.isFinite(targeted) && targeted > 0 && delivered === 0
+}
+
 export function ContentProvider({ children }) {
   const { isAuthenticated } = useAuth()
   const [store, setStore] = useState(() => createBlankStore())
@@ -232,6 +244,12 @@ export function ContentProvider({ children }) {
         ...prev,
         notifications: [created, ...prev.notifications.filter((item) => item.id !== tempId)],
       }))
+      // Admin "Sent" = API accepted. Delivered 0/N means system push (FCM/APNs) failed.
+      if (body.delivery === 'now' && isPushDeliveryFailed(created)) {
+        getToast().error(
+          'Notification saved, but system push delivered 0 devices. Open the Dorak app on each Android phone, allow notifications, and stay logged in so FCM tokens register.',
+        )
+      }
       return created
     } catch (error) {
       commit((prev) => ({

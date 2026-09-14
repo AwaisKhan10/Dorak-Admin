@@ -27,6 +27,10 @@ export function NotificationsPage() {
         </Button>
       </div>
 
+      <p className="page-hint" style={{ margin: '0 0 12px', color: 'var(--muted, #6b7280)', fontSize: 13 }}>
+        “Sent” = admin API accepted. Outside-app Android push needs each phone logged in with notification permission + FCM token registered. <strong>0 / 1</strong> means push failed for that target — both devices only get tray alerts if both tokens are registered.
+      </p>
+
       <section className="table-card card">
         <table className="data-table">
           <thead>

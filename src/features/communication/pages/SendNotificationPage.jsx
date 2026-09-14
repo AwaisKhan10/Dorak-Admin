@@ -32,7 +32,10 @@ export function SendNotificationPage() {
       }),
       () => navigate(paths.notifications),
       {
-        successMessage: sendNow ? 'Notification sent successfully' : 'Notification scheduled successfully',
+        // ContentContext already warns when Delivered is 0/N (system push failed).
+        successMessage: sendNow
+          ? 'Notification created — system push only reaches devices with a valid FCM token'
+          : 'Notification scheduled successfully',
       },
     )
   }
