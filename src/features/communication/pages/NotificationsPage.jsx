@@ -28,7 +28,7 @@ export function NotificationsPage() {
       </div>
 
       <p className="page-hint" style={{ margin: '0 0 12px', color: 'var(--muted, #6b7280)', fontSize: 13 }}>
-        “Sent” = admin API accepted. Outside-app Android push needs each phone logged in with notification permission + FCM token registered. <strong>0 / 1</strong> means push failed for that target — both devices only get tray alerts if both tokens are registered.
+        “Sent” = admin API accepted (inbox row). Outside-app Android push needs each phone logged in with Allow notifications + FCM token registered. List column like <strong>0 / 1</strong> = push failed — that is why you see the warning toast.
       </p>
 
       <section className="table-card card">

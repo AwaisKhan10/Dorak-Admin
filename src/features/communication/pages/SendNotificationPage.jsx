@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { PillGroup } from '@/components/ui/PillGroup'
 import { SelectField, TextArea, TextField } from '@/components/ui/Fields'
-import { useContent } from '@/features/content/context/ContentContext'
+import { isPushDeliveryFailed, useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
 import { usePersist } from '@/hooks/usePersist'
+import { getToast } from '@/components/ui/Toast'
 
 export function SendNotificationPage() {
   const { addNotification } = useContent()
@@ -23,20 +24,28 @@ export function SendNotificationPage() {
   async function send() {
     const sendNow = form.delivery === 'Send now'
     await persist(
-      () => addNotification({
-        title: form.title.trim() || '🎉 Summer Sale – 20% off all packages!',
-        body: form.body.trim() || 'Tap to get your discount before it ends. Use code SUMMER24 at checkout.',
-        audience: form.audience,
-        delivery: sendNow ? 'now' : 'schedule',
-        startDate: form.startDate,
-      }),
-      () => navigate(paths.notifications),
-      {
-        // ContentContext already warns when Delivered is 0/N (system push failed).
-        successMessage: sendNow
-          ? 'Notification created — system push only reaches devices with a valid FCM token'
-          : 'Notification scheduled successfully',
+      async () => {
+        const created = await addNotification({
+          title: form.title.trim() || '🎉 Summer Sale – 20% off all packages!',
+          body: form.body.trim() || 'Tap to get your discount before it ends. Use code SUMMER24 at checkout.',
+          audience: form.audience,
+          delivery: sendNow ? 'now' : 'schedule',
+          startDate: form.startDate,
+        })
+        if (sendNow && isPushDeliveryFailed(created)) {
+          getToast().error(
+            `Inbox saved, but phone push is ${created.delivered || '0 / 0'}. Open Dorak on each Android phone → Allow notifications → stay logged in until log shows "FCM device registered". Then send again.`,
+          )
+          return
+        }
+        getToast().success(
+          sendNow
+            ? `Notification sent (${created.delivered || 'ok'})`
+            : 'Notification scheduled successfully',
+        )
       },
+      () => navigate(paths.notifications),
+      { successMessage: null },
     )
   }
 
