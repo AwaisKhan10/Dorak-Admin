@@ -12,8 +12,11 @@ function isPushDeliveryFailed(row) {
   const match = String(row?.delivered ?? '').match(/(\d+)\s*\/\s*(\d+)/)
   if (match) {
     const delivered = Number(match[1])
-    const targeted = Number(match[2])
-    return targeted > 0 && delivered === 0
+    const devices = Number(match[2])
+    // Devices existed but none delivered
+    if (devices > 0 && delivered === 0) return true
+    // No FCM tokens registered for any active player
+    if (devices === 0 && Number(row?.targeted ?? 0) > 0) return true
   }
   const delivered = Number(row?.deliveredCount)
   const targeted = Number(row?.targeted ?? row?.targetCount)
