@@ -3,10 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { PillGroup } from '@/components/ui/PillGroup'
 import { SelectField, TextArea, TextField } from '@/components/ui/Fields'
-import { isPushDeliveryFailed, useContent } from '@/features/content/context/ContentContext'
+import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
 import { usePersist } from '@/hooks/usePersist'
 import { getToast } from '@/components/ui/Toast'
+import { toastForPushResult } from '@/features/communication/lib/pushResultToast'
+import { FirebasePushBanner } from '@/features/communication/components/FirebasePushBanner'
 
 export function SendNotificationPage() {
   const { addNotification } = useContent()
@@ -20,41 +22,45 @@ export function SendNotificationPage() {
     startDate: '',
     endDate: '',
   })
+  const [lastResult, setLastResult] = useState(null)
 
   async function send() {
     const sendNow = form.delivery === 'Send now'
+    const title = form.title.trim() || 'Summer Sale — 20% off'
+    const body = form.body.trim() || 'Open the store and grab your pack.'
     await persist(
       async () => {
         const created = await addNotification({
-          title: form.title.trim() || '🎉 Summer Sale – 20% off all packages!',
-          body: form.body.trim() || 'Tap to get your discount before it ends. Use code SUMMER24 at checkout.',
+          title,
+          body,
           audience: form.audience,
           delivery: sendNow ? 'now' : 'schedule',
-          startDate: form.startDate,
+          startDate: sendNow ? undefined : form.startDate,
+          endDate: sendNow ? undefined : form.endDate,
         })
-        if (sendNow && isPushDeliveryFailed(created)) {
-          getToast().error(
-            `Inbox saved, but phone push is ${created.delivered || '0 / 0'}. Open Dorak on each Android phone → Allow notifications → stay logged in until log shows "FCM device registered". Then send again.`,
-          )
+        setLastResult(created)
+        if (sendNow) {
+          const toast = toastForPushResult(created)
+          if (toast.tone === 'success') getToast().success(toast.message)
+          else getToast().error(toast.message)
           return
         }
-        getToast().success(
-          sendNow
-            ? `Notification sent (${created.delivered || 'ok'})`
-            : 'Notification scheduled successfully',
-        )
+        getToast().success('Notification scheduled successfully')
       },
       () => navigate(paths.notifications),
       { successMessage: null },
     )
   }
 
-  const previewTitle = form.title.trim() || '🎉 Summer Sale — 20% off all packages!'
-  const previewBody = form.body.trim() || 'Tap to get your discount before it ends. Use code SUMMER24 at checkout.'
+  const previewTitle = form.title.trim() || 'Summer Sale — 20% off'
+  const previewBody = form.body.trim() || 'Open the store and grab your pack.'
+  const push = lastResult?.pushResult
 
   return (
     <div className="notify-layout">
       <div className="notify-form">
+        <FirebasePushBanner />
+
         <section>
           <h3>Content</h3>
           <label className="field-label">Title</label>
@@ -70,10 +76,6 @@ export function SendNotificationPage() {
             <option>New users</option>
             <option>Active users</option>
           </SelectField>
-          <div className="reach-row">
-            <span>Estimated reach</span>
-            <strong>2,847 users</strong>
-          </div>
         </section>
 
         <section>
@@ -90,8 +92,27 @@ export function SendNotificationPage() {
                 <TextField type="date" value={form.endDate} onChange={(event) => setForm({ ...form, endDate: event.target.value })} disabled={saving} />
               </div>
             </div>
-          ) : null}
+          ) : (
+            <p style={{ marginTop: 10, fontSize: 13, color: 'var(--muted, #6b7280)' }}>
+              Send now uses <code>delivery: &quot;now&quot;</code> for immediate FCM. Status Sent ≠ tray success — check Delivered / pushResult.
+            </p>
+          )}
         </section>
+
+        {lastResult ? (
+          <section style={{ fontSize: 13 }}>
+            <h3>Last send result</h3>
+            <p><strong>Delivered:</strong> {lastResult.delivered}</p>
+            <p><strong>Failed:</strong> {lastResult.failed}</p>
+            <p><strong>Status:</strong> {lastResult.status}</p>
+            {push ? (
+              <p>
+                <strong>pushResult:</strong> sent={push.sent} failed={push.failed} tokens={push.tokens} reason={push.reason}
+                {Array.isArray(push.errors) && push.errors.length ? ` · errors: ${push.errors.join('; ')}` : ''}
+              </p>
+            ) : null}
+          </section>
+        ) : null}
 
         <div className="form-actions">
           <Button variant="ghost" onClick={() => navigate(paths.notifications)} disabled={saving}>Cancel</Button>
