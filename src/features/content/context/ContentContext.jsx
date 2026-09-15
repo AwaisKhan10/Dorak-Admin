@@ -6,23 +6,6 @@ import { inboxApi, mediaApi, notificationsApi, playersApi, resources, settingsAp
 import { friendlyApiError, isBusyError } from '@/lib/errors/appError'
 import { getToast } from '@/components/ui/Toast'
 
-function isPushDeliveryFailed(row) {
-  const match = String(row?.delivered ?? '').match(/(\d+)\s*\/\s*(\d+)/)
-  if (match) {
-    const delivered = Number(match[1])
-    const devices = Number(match[2])
-    // Devices existed but none delivered
-    if (devices > 0 && delivered === 0) return true
-    // No FCM tokens registered for any active player
-    if (devices === 0 && Number(row?.targeted ?? 0) > 0) return true
-  }
-  const delivered = Number(row?.deliveredCount)
-  const targeted = Number(row?.targeted ?? row?.targetCount)
-  return Number.isFinite(targeted) && targeted > 0 && delivered === 0
-}
-
-export { isPushDeliveryFailed }
-
 const ContentContext = createContext(null)
 
 export function ContentProvider({ children }) {
@@ -231,13 +214,17 @@ export function ContentProvider({ children }) {
   }, [commit])
   const updateTicket = useCallback((id, patch) => patchList('tickets', id, patch), [patchList])
   const addNotification = useCallback(async (payload) => {
+    const schedule = payload.delivery === 'schedule' || payload.delivery === 'Schedule'
     const body = {
       title: payload.title,
       body: payload.body,
       audience: payload.audience || 'All users',
-      delivery: payload.delivery === 'schedule' || payload.delivery === 'Schedule' ? 'schedule' : 'now',
-      startDate: payload.startDate || undefined,
+      // Default must be "now" so tray push runs; only schedule when user picked it.
+      delivery: schedule ? 'schedule' : 'now',
     }
+    if (schedule && payload.startDate) body.startDate = payload.startDate
+    if (schedule && payload.endDate) body.endDate = payload.endDate
+
     const tempId = `temp-${Date.now()}`
     commit((prev) => ({
       ...prev,
@@ -249,16 +236,17 @@ export function ContentProvider({ children }) {
         ...prev,
         notifications: [created, ...prev.notifications.filter((item) => item.id !== tempId)],
       }))
-      // Admin "Sent" = API accepted. Delivered 0/N means system push (FCM) failed.
-      // Toast is shown by the Send page so we don't double-snackbar.
+      // Toast is owned by SendNotificationPage (pushResult-aware).
       return created
     } catch (error) {
       commit((prev) => ({
         ...prev,
         notifications: prev.notifications.filter((item) => item.id !== tempId),
       }))
-      setSyncError(friendlyApiError(error.message))
-      getToast().error(friendlyApiError(error.message))
+      // Prefer backend message; do not invent pool-busy for push failures.
+      const message = error?.message || 'Failed to create notification'
+      setSyncError(message)
+      getToast().error(message)
       throw error
     }
   }, [commit])

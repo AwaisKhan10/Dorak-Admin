@@ -7,6 +7,7 @@ import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
 import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
+import { FirebasePushBanner } from '@/features/communication/components/FirebasePushBanner'
 
 export function NotificationsPage() {
   const { notifications, deleteNotification } = useContent()
@@ -20,6 +21,8 @@ export function NotificationsPage() {
 
   return (
     <div className="page">
+      <FirebasePushBanner />
+
       <div className="toolbar">
         <FilterPills options={['All', 'Sent', 'Scheduled', 'Drafts']} value={filter} onChange={setFilter} />
         <Button onClick={() => navigate(paths.sendNotification)}>
@@ -28,7 +31,7 @@ export function NotificationsPage() {
       </div>
 
       <p className="page-hint" style={{ margin: '0 0 12px', color: 'var(--muted, #6b7280)', fontSize: 13 }}>
-        “Sent” = admin API accepted (inbox row). Outside-app Android push needs each phone logged in with Allow notifications + FCM token registered. List column like <strong>0 / 1</strong> = push failed — that is why you see the warning toast.
+        <strong>Sent</strong> = accepted + inbox created. Tray push success = Delivered first number &gt; 0 (e.g. <strong>1 / 1</strong>). Delivered is FCM successes / device tokens from the API.
       </p>
 
       <section className="table-card card">
@@ -39,6 +42,7 @@ export function NotificationsPage() {
               <th>Audience</th>
               <th>Sent / Scheduled</th>
               <th>Delivered</th>
+              <th>Failed</th>
               <th>Status</th>
               <th>Actions</th>
             </tr>
@@ -50,6 +54,7 @@ export function NotificationsPage() {
                 <td><strong>{item.audience}</strong></td>
                 <td><strong>{item.sent}</strong></td>
                 <td><strong>{item.delivered}</strong></td>
+                <td><strong>{item.failed}</strong></td>
                 <td className={item.status === 'Sent' ? 'status-green' : 'status-muted'}>{item.status}</td>
                 <td onClick={(event) => event.stopPropagation()}>
                   <div className="icon-row">

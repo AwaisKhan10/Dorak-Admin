@@ -71,18 +71,23 @@ export function mapTicketMessage(item) {
 
 export function mapBroadcast(item) {
   const row = withId(item)
-  const delivered = row.delivered ?? `${row.deliveredCount ?? 0} / ${row.targeted ?? row.targetCount ?? 0}`
+  // Prefer API delivered string as-is (e.g. "1 / 1" = FCM successes / tokens).
+  const delivered =
+    row.delivered != null && String(row.delivered).trim() !== ''
+      ? String(row.delivered)
+      : `${row.deliveredCount ?? 0} / ${row.tokens ?? row.targeted ?? row.targetCount ?? 0}`
   return {
     ...row,
     title: row.title || '',
     body: row.body || row.message || '',
     audience: row.audience || 'All users',
     sent: row.sent || formatDateTime(row.sentAt || row.createdAt) || 'Scheduled',
-    delivered: String(delivered),
+    delivered,
     targeted: String(row.targeted ?? row.targetCount ?? '0'),
     opened: String(row.opened ?? row.openedCount ?? '0'),
     failed: String(row.failed ?? row.failedCount ?? '0'),
     status: row.status || (row.delivery === 'now' ? 'Sent' : 'Scheduled'),
+    pushResult: row.pushResult || null,
   }
 }
 
