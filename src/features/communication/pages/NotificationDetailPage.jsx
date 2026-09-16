@@ -4,6 +4,8 @@ import { useContent } from '@/features/content/context/ContentContext'
 import { usePageHeader } from '@/components/layout/pageHeader'
 import { paths } from '@/app/router/paths'
 import { FirebasePushBanner } from '@/features/communication/components/FirebasePushBanner'
+import { formatPushErrors } from '@/features/communication/lib/pushResultToast'
+import { diagnoseTrayPush } from '@/features/communication/lib/deliveryDiagnosis'
 
 export function NotificationDetailPage() {
   const { notificationId } = useParams()
@@ -17,10 +19,28 @@ export function NotificationDetailPage() {
   const delivered = String(note.delivered || '0 / 0')
   const sentAt = String(note.sent || '').replace('•', '-')
   const push = note.pushResult
+  const pushErrors = formatPushErrors(push?.errors)
+  const tray = diagnoseTrayPush(note)
 
   return (
     <div className="page">
       <FirebasePushBanner />
+
+      {tray.tone !== 'ok' ? (
+        <div
+          role="status"
+          style={{
+            marginBottom: 12,
+            padding: '10px 14px',
+            borderRadius: 10,
+            background: tray.tone === 'error' ? '#fee2e2' : '#fef3c7',
+            border: `1px solid ${tray.tone === 'error' ? '#ef4444' : '#f59e0b'}`,
+            fontSize: 13,
+          }}
+        >
+          <strong>{tray.label}:</strong> {tray.hint}
+        </div>
+      ) : null}
 
       <div className="stat-row">
         <StatCard label="Targeted" value={note.targeted} hideTrend />
@@ -45,6 +65,7 @@ export function NotificationDetailPage() {
                 <span>pushResult</span>
                 <strong>
                   sent={push.sent} failed={push.failed} tokens={push.tokens} reason={push.reason}
+                  {pushErrors ? ` · errors: ${pushErrors}` : ''}
                 </strong>
               </div>
             ) : null}

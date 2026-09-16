@@ -2,6 +2,19 @@
  * Maps backend pushResult.reason to an honest user-facing toast.
  * @see postman/ADMIN-NOTIFICATIONS-INTEGRATION.md
  */
+export function formatPushErrors(errors) {
+  if (!Array.isArray(errors) || errors.length === 0) return ''
+
+  return errors
+    .map((error) => {
+      if (typeof error === 'string') return error
+      if (!error || typeof error !== 'object') return String(error || '')
+      return error.code && error.message ? `${error.code}: ${error.message}` : error.message || error.code || JSON.stringify(error)
+    })
+    .filter(Boolean)
+    .join('; ')
+}
+
 export function toastForPushResult(broadcast) {
   const delivered = String(broadcast?.delivered ?? '0 / 0')
   const reason = broadcast?.pushResult?.reason
@@ -10,9 +23,8 @@ export function toastForPushResult(broadcast) {
     return { tone: 'success', message: `Sent. Push delivered: ${delivered}` }
   }
   if (reason === 'firebase_unavailable') {
-    const detail = Array.isArray(broadcast?.pushResult?.errors) && broadcast.pushResult.errors[0]
-      ? ` (${broadcast.pushResult.errors[0].message || broadcast.pushResult.errors[0].code || ''})`
-      : ''
+    const error = formatPushErrors(broadcast?.pushResult?.errors)
+    const detail = error ? ` (${error})` : ''
     return {
       tone: 'error',
       message: `Saved to inbox, but server Firebase is not ready (push skipped)${detail}. Check /api/health`,
@@ -25,15 +37,19 @@ export function toastForPushResult(broadcast) {
     }
   }
   if (reason === 'all_tokens_failed') {
+    const error = formatPushErrors(broadcast?.pushResult?.errors)
     return {
       tone: 'error',
-      message: `Saved to inbox, but FCM rejected tokens (${delivered}). Player should re-open app.`,
+      message: `Saved to inbox, but FCM rejected tokens (${delivered}). Player should re-open app.${error ? ` ${error}` : ''}`,
     }
   }
   if (reason) {
+    const looksLikeBackendCrash = /cannot read|null|undefined|getMessaging/i.test(String(reason))
     return {
       tone: 'error',
-      message: `Saved. Delivered ${delivered}. reason=${reason}`,
+      message: looksLikeBackendCrash
+        ? `Saved to inbox, but server FCM crashed: ${reason}. Backend must fix Firebase messaging init (health can show ready while send still fails).`
+        : `Saved. Delivered ${delivered}. reason=${reason}`,
     }
   }
 
