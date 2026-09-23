@@ -22,7 +22,7 @@ const emptyCoupon = {
 }
 
 export function CouponsPage() {
-  const { coupons, addCoupon, updateCoupon, deleteCoupon, hydrating, isResourceLoading, isLoaded } = useContent()
+  const { coupons, addCoupon, updateCoupon, deleteCoupon, isResourceLoading, isLoaded } = useContent()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('All')
   const [open, setOpen] = useState(false)

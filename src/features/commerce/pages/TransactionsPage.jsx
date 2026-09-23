@@ -16,7 +16,7 @@ const typeMap = {
 }
 
 export function TransactionsPage() {
-  const { transactions, hydrating, isResourceLoading, isLoaded } = useContent()
+  const { transactions, isResourceLoading, isLoaded } = useContent()
   const [query, setQuery] = useState('')
   const [type, setType] = useState('All Types')
 

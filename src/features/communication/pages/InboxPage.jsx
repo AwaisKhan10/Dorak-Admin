@@ -3,7 +3,7 @@ import { useContent } from '@/features/content/context/ContentContext'
 import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 export function InboxPage() {
-  const { inbox, unreadCount, markInboxRead, markInboxAllRead, hydrating, isResourceLoading, isLoaded } = useContent()
+  const { inbox, unreadCount, markInboxRead, markInboxAllRead, isResourceLoading, isLoaded } = useContent()
 
   return (
     <PageDataGate loading={isResourceLoading('inbox', inbox)} hasData={ inbox.length > 0 || isLoaded('inbox') } columns={3} rows={6}>

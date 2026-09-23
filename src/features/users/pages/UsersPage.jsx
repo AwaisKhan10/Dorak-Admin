@@ -11,7 +11,7 @@ import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 export function UsersPage() {
-  const { appUsers, updateAppUser, deleteAppUser, hydrating, isResourceLoading, isLoaded } = useContent()
+  const { appUsers, updateAppUser, deleteAppUser, isResourceLoading, isLoaded } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('All')

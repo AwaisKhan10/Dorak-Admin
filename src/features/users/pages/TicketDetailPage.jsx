@@ -4,23 +4,27 @@ import { Button } from '@/components/ui/Button'
 import { SelectField, TextArea } from '@/components/ui/Fields'
 import { useContent } from '@/features/content/context/ContentContext'
 import { usePageHeader } from '@/components/layout/pageHeader'
+import { DetailShimmer } from '@/components/ui/Shimmer'
 import { paths } from '@/app/router/paths'
 
 export function TicketDetailPage() {
   const { ticketId } = useParams()
   const navigate = useNavigate()
-  const { tickets, appUsers, addTicketMessage, updateTicket } = useContent()
+  const { tickets, appUsers, addTicketMessage, updateTicket, isResourceLoading, isLoaded } = useContent()
   const ticket = tickets.find((item) => item.id === ticketId)
   const user = appUsers.find((item) => item.id === ticket?.userId) || appUsers[0]
   const [reply, setReply] = useState('')
   const [status, setStatus] = useState(ticket?.status || 'New')
+  const ticketsLoading = isResourceLoading('tickets', tickets)
 
   usePageHeader({
     title: ticket ? `#${ticket.id} · ${ticket.subject}` : 'Ticket',
     backTo: paths.tickets,
   })
 
-  if (!ticket) return <Navigate to={paths.tickets} replace />
+  if (!ticket && ticketsLoading) return <DetailShimmer cards={2} />
+  if (!ticket && isLoaded('tickets')) return <Navigate to={paths.tickets} replace />
+  if (!ticket) return <DetailShimmer cards={2} />
 
   function send() {
     if (!reply.trim()) return

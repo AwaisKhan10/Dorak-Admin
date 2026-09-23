@@ -2,6 +2,7 @@ import { Navigate, useParams } from 'react-router-dom'
 import { StatCard } from '@/features/dashboard/components/StatCard'
 import { useContent } from '@/features/content/context/ContentContext'
 import { usePageHeader } from '@/components/layout/pageHeader'
+import { DetailShimmer } from '@/components/ui/Shimmer'
 import { paths } from '@/app/router/paths'
 import { FirebasePushBanner } from '@/features/communication/components/FirebasePushBanner'
 import { formatPushErrors } from '@/features/communication/lib/pushResultToast'
@@ -9,12 +10,15 @@ import { diagnoseTrayPush } from '@/features/communication/lib/deliveryDiagnosis
 
 export function NotificationDetailPage() {
   const { notificationId } = useParams()
-  const { notifications } = useContent()
+  const { notifications, isResourceLoading, isLoaded } = useContent()
   const note = notifications.find((item) => item.id === notificationId)
+  const notesLoading = isResourceLoading('notifications', notifications)
 
   usePageHeader({ title: note?.title || 'Notification', backTo: paths.notifications })
 
-  if (!note) return <Navigate to={paths.notifications} replace />
+  if (!note && notesLoading) return <DetailShimmer cards={4} />
+  if (!note && isLoaded('notifications')) return <Navigate to={paths.notifications} replace />
+  if (!note) return <DetailShimmer cards={4} />
 
   const delivered = String(note.delivered || '0 / 0')
   const sentAt = String(note.sent || '').replace('•', '-')

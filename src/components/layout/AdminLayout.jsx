@@ -3,7 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { Header } from '@/components/layout/Header'
 import { PageHeaderContext } from '@/components/layout/pageHeader'
-import { DashboardShimmer, TableShimmer, CategoriesShimmer } from '@/components/ui/Shimmer'
+import { DashboardShimmer, TableShimmer, CategoriesShimmer, CardGridShimmer, FormShimmer, DetailShimmer } from '@/components/ui/Shimmer'
 import { paths } from '@/app/router/paths'
 import { useContent } from '@/features/content/context/ContentContext'
 
@@ -56,8 +56,29 @@ function pageMeta(pathname) {
 
 function InitialPageShimmer({ pathname }) {
   if (pathname === paths.dashboard) return <DashboardShimmer />
+  if (pathname === paths.reports) return <DashboardShimmer />
   if (pathname.startsWith(paths.categories)) return <CategoriesShimmer />
-  if (pathname.startsWith(paths.media)) return <TableShimmer columns={4} rows={8} />
+  if (pathname.startsWith(paths.media)) {
+    return (
+      <div className="page" aria-busy="true">
+        <CardGridShimmer count={8} />
+      </div>
+    )
+  }
+  if (pathname.startsWith(paths.settings)) return <FormShimmer />
+  if (pathname.includes('/edit') || pathname.includes('/users/') || pathname.includes('/tickets/') || pathname.includes('/notifications/')) {
+    return <DetailShimmer />
+  }
+  if (
+    pathname === paths.addGame
+    || pathname === paths.addChallenge
+    || pathname === paths.addSeason
+    || pathname === paths.addLineup
+    || pathname === paths.addBanner
+    || pathname === paths.sendNotification
+  ) {
+    return <FormShimmer />
+  }
   return <TableShimmer columns={5} rows={7} />
 }
 

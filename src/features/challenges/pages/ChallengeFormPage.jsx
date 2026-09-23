@@ -8,6 +8,7 @@ import { ChallengeBody, emptyVariation } from '@/features/challenges/components/
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { createId, layoutForGame } from '@/features/content/data/store'
+import { FormShimmer } from '@/components/ui/Shimmer'
 import { paths } from '@/app/router/paths'
 import { usePersist } from '@/hooks/usePersist'
 
@@ -67,7 +68,7 @@ export function ChallengeFormPage() {
   const { challengeId } = useParams()
   const isEdit = Boolean(challengeId)
   const navigate = useNavigate()
-  const { categories, games, seasons, challenges, addChallenge, updateChallenge, deleteChallenge } = useContent()
+  const { categories, games, seasons, challenges, addChallenge, updateChallenge, deleteChallenge, isResourceLoading, isLoaded } = useContent()
   const existing = challenges.find((item) => item.id === challengeId)
   const [form, setForm] = useState(() => formFromExisting(existing))
   const [deleteOpen, setDeleteOpen] = useState(false)
@@ -79,7 +80,10 @@ export function ChallengeFormPage() {
 
   const canSave = useMemo(() => form.categoryId && form.gameId, [form])
 
-  if (isEdit && !existing) return <Navigate to={paths.challenges} replace />
+  const challengesLoading = isResourceLoading('challenges', challenges)
+  if (isEdit && !existing && challengesLoading) return <FormShimmer />
+  if (isEdit && !existing && isLoaded('challenges')) return <Navigate to={paths.challenges} replace />
+  if (isEdit && !existing) return <FormShimmer />
 
   function update(patch) {
     setForm((prev) => ({ ...prev, ...patch }))

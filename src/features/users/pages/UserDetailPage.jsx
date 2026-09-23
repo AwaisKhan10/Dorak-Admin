@@ -5,6 +5,7 @@ import { Modal } from '@/components/ui/Modal'
 import { TextField } from '@/components/ui/Fields'
 import { useContent } from '@/features/content/context/ContentContext'
 import { usePageHeader } from '@/components/layout/pageHeader'
+import { DetailShimmer } from '@/components/ui/Shimmer'
 import { paths } from '@/app/router/paths'
 
 const recentSessions = [
@@ -21,14 +22,17 @@ const userTickets = [
 export function UserDetailPage() {
   const { userId } = useParams()
   const navigate = useNavigate()
-  const { appUsers, updateAppUser, deleteAppUser } = useContent()
+  const { appUsers, updateAppUser, deleteAppUser, isResourceLoading, isLoaded } = useContent()
   const user = appUsers.find((item) => item.id === userId)
   const [nameOpen, setNameOpen] = useState(false)
   const [name, setName] = useState(user?.name || '')
+  const usersLoading = isResourceLoading('appUsers', appUsers)
 
   usePageHeader({ title: user?.name || 'User', backTo: paths.users })
 
-  if (!user) return <Navigate to={paths.users} replace />
+  if (!user && usersLoading) return <DetailShimmer cards={4} />
+  if (!user && isLoaded('appUsers')) return <Navigate to={paths.users} replace />
+  if (!user) return <DetailShimmer cards={4} />
 
   function saveName() {
     updateAppUser(user.id, { name: name.trim() || user.name })
