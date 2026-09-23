@@ -12,7 +12,7 @@ import { TableShimmer } from '@/components/ui/Shimmer'
 import { DataBody } from '@/components/ui/DataReady'
 
 export function ChallengesPage() {
-  const { challenges, categories, games, seasons, updateChallenge, deleteChallenge, hydrating } = useContent()
+  const { challenges, categories, games, seasons, updateChallenge, deleteChallenge, hydrating, isResourceLoading, isLoaded } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [categoryId, setCategoryId] = useState('')
@@ -35,7 +35,7 @@ export function ChallengesPage() {
     })
   }, [categoryId, challenges, difficulty, gameId, games, query, status])
 
-  if (hydrating && !challenges.length) {
+  if (isResourceLoading('challenges', challenges) && !challenges.length) {
     return <TableShimmer columns={7} rows={7} />
   }
 
@@ -93,7 +93,7 @@ export function ChallengesPage() {
 
       <section className="table-card card">
         <DataBody
-          loading={hydrating}
+          loading={isResourceLoading('challenges', challenges)}
           items={rows}
           emptyIcon={Target}
           emptyTitle="No challenges match your filters"

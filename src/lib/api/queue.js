@@ -1,4 +1,4 @@
-const MAX_INFLIGHT = 1
+const MAX_INFLIGHT = 6
 
 const high = []
 const low = []
@@ -14,17 +14,18 @@ export function scheduleRequest(priority, work) {
 }
 
 function drain() {
-  if (inflight >= MAX_INFLIGHT) return
-  const job = high.shift() || low.shift()
-  if (!job) return
-  inflight += 1
-  Promise.resolve()
-    .then(job.work)
-    .then(job.resolve, job.reject)
-    .finally(() => {
-      inflight -= 1
-      drain()
-    })
+  while (inflight < MAX_INFLIGHT) {
+    const job = high.shift() || low.shift()
+    if (!job) return
+    inflight += 1
+    Promise.resolve()
+      .then(job.work)
+      .then(job.resolve, job.reject)
+      .finally(() => {
+        inflight -= 1
+        drain()
+      })
+  }
 }
 
 export function sleep(ms) {

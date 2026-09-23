@@ -16,7 +16,7 @@ const typeMap = {
 }
 
 export function TransactionsPage() {
-  const { transactions, hydrating } = useContent()
+  const { transactions, hydrating, isResourceLoading, isLoaded } = useContent()
   const [query, setQuery] = useState('')
   const [type, setType] = useState('All Types')
 
@@ -46,7 +46,7 @@ export function TransactionsPage() {
   }
 
   return (
-    <PageDataGate loading={hydrating} hasData={transactions.length > 0 || !hydrating} columns={8} rows={7}>
+    <PageDataGate loading={isResourceLoading('transactions', transactions)} hasData={ transactions.length > 0 || isLoaded('transactions') } columns={8} rows={7}>
     <div className="page">
       <div className="toolbar">
         <Button onClick={exportRows}>
@@ -71,7 +71,7 @@ export function TransactionsPage() {
 
       <section className="table-card card">
           <DataBody
-            loading={hydrating}
+            loading={isResourceLoading('transactions', transactions)}
             items={rows}
             emptyIcon={Receipt}
             emptyTitle="No transactions yet"

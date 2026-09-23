@@ -7,7 +7,7 @@ import { paths } from '@/app/router/paths'
 import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 export function TicketsPage() {
-  const { tickets, hydrating } = useContent()
+  const { tickets, hydrating, isResourceLoading, isLoaded } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('All')
@@ -20,7 +20,7 @@ export function TicketsPage() {
   }, [query, status, tickets])
 
   return (
-    <PageDataGate loading={hydrating} hasData={tickets.length > 0 || !hydrating} columns={6} rows={7}>
+    <PageDataGate loading={isResourceLoading('tickets', tickets)} hasData={ tickets.length > 0 || isLoaded('tickets') } columns={6} rows={7}>
       <div className="page">
         <div className="toolbar">
           <label className="search-field">
@@ -32,7 +32,7 @@ export function TicketsPage() {
 
         <section className="table-card card">
           <DataBody
-            loading={hydrating}
+            loading={isResourceLoading('tickets', tickets)}
             items={rows}
             emptyIcon={LifeBuoy}
             emptyTitle={tickets.length ? 'No tickets match your filters' : 'No support tickets yet'}

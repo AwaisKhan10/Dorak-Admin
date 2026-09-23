@@ -12,7 +12,7 @@ import { diagnoseTrayPush } from '@/features/communication/lib/deliveryDiagnosis
 import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 export function NotificationsPage() {
-  const { notifications, deleteNotification, hydrating } = useContent()
+  const { notifications, deleteNotification, hydrating, isResourceLoading, isLoaded } = useContent()
   const navigate = useNavigate()
   const [filter, setFilter] = useState('All')
   const [confirm, setConfirm] = useState(null)
@@ -22,7 +22,7 @@ export function NotificationsPage() {
   }, [filter, notifications])
 
   return (
-    <PageDataGate loading={hydrating} hasData={notifications.length > 0 || !hydrating} columns={8} rows={7}>
+    <PageDataGate loading={isResourceLoading('notifications', notifications)} hasData={ notifications.length > 0 || isLoaded('notifications') } columns={8} rows={7}>
       <div className="page">
         <FirebasePushBanner />
 
@@ -39,7 +39,7 @@ export function NotificationsPage() {
 
         <section className="table-card card">
           <DataBody
-            loading={hydrating}
+            loading={isResourceLoading('notifications', notifications)}
             items={rows}
             emptyIcon={Bell}
             emptyTitle={notifications.length ? 'No notifications in this filter' : 'No notifications yet'}

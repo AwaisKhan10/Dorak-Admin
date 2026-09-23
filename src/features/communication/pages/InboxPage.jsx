@@ -3,10 +3,10 @@ import { useContent } from '@/features/content/context/ContentContext'
 import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 export function InboxPage() {
-  const { inbox, unreadCount, markInboxRead, markInboxAllRead, hydrating } = useContent()
+  const { inbox, unreadCount, markInboxRead, markInboxAllRead, hydrating, isResourceLoading, isLoaded } = useContent()
 
   return (
-    <PageDataGate loading={hydrating} hasData={inbox.length > 0 || !hydrating} columns={3} rows={6}>
+    <PageDataGate loading={isResourceLoading('inbox', inbox)} hasData={ inbox.length > 0 || isLoaded('inbox') } columns={3} rows={6}>
       <div className="page">
         <div className="toolbar">
           <p className="modal-copy">{unreadCount} unread</p>
@@ -17,7 +17,7 @@ export function InboxPage() {
 
         <section className="table-card card">
           <DataBody
-            loading={hydrating}
+            loading={isResourceLoading('inbox', inbox)}
             items={inbox}
             emptyIcon={Inbox}
             emptyTitle="Inbox is empty"

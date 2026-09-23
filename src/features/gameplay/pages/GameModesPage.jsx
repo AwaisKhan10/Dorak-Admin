@@ -14,7 +14,7 @@ import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 const variationOptions = ['All variations', 'Standard Q&A', 'True or False', 'Multiple Choice', 'Situations']
 
 export function GameModesPage() {
-  const { gameModes, addMode, updateMode, deleteMode, hydrating } = useContent()
+  const { gameModes, addMode, updateMode, deleteMode, hydrating, isResourceLoading, isLoaded } = useContent()
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState({ name: '', description: '', supported: 'Standard Q&A', visible: false })
@@ -54,7 +54,7 @@ export function GameModesPage() {
   }
 
   return (
-    <PageDataGate loading={hydrating} hasData={gameModes.length > 0 || !hydrating} columns={4} rows={5}>
+    <PageDataGate loading={isResourceLoading('gameModes', gameModes)} hasData={ gameModes.length > 0 || isLoaded('gameModes') } columns={4} rows={5}>
     <div className="page">
       <div className="toolbar">
         <Button onClick={openAdd}>
@@ -63,7 +63,7 @@ export function GameModesPage() {
       </div>
       <section className="table-card card">
           <DataBody
-            loading={hydrating}
+            loading={isResourceLoading('gameModes', gameModes)}
             items={gameModes}
             emptyIcon={Layers}
             emptyTitle="No game modes yet"

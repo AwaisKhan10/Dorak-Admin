@@ -6,7 +6,7 @@ import { downloadCsv } from '@/lib/utils/csv'
 import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 export function ActivityLogPage() {
-  const { activity, admins, hydrating } = useContent()
+  const { activity, admins, hydrating, isResourceLoading, isLoaded } = useContent()
   const [admin, setAdmin] = useState('All admins')
   const [action, setAction] = useState('All actions')
 
@@ -19,7 +19,7 @@ export function ActivityLogPage() {
   }, [action, activity, admin])
 
   return (
-    <PageDataGate loading={hydrating} hasData={activity.length > 0 || !hydrating} columns={4} rows={8}>
+    <PageDataGate loading={isResourceLoading('activity', activity)} hasData={ activity.length > 0 || isLoaded('activity') } columns={4} rows={8}>
     <div className="page">
       <div className="toolbar">
         <Button onClick={() => downloadCsv('activity.csv', [
@@ -50,7 +50,7 @@ export function ActivityLogPage() {
 
       <section className="table-card card">
           <DataBody
-            loading={hydrating}
+            loading={isResourceLoading('activity', activity)}
             items={rows}
             emptyIcon={ScrollText}
             emptyTitle="No activity yet"

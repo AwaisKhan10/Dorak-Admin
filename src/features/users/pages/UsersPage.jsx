@@ -11,7 +11,7 @@ import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 export function UsersPage() {
-  const { appUsers, updateAppUser, deleteAppUser, hydrating } = useContent()
+  const { appUsers, updateAppUser, deleteAppUser, hydrating, isResourceLoading, isLoaded } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('All')
@@ -25,7 +25,7 @@ export function UsersPage() {
   }, [appUsers, query, status])
 
   return (
-    <PageDataGate loading={hydrating} hasData={appUsers.length > 0 || !hydrating} columns={8} rows={8}>
+    <PageDataGate loading={isResourceLoading('appUsers', appUsers)} hasData={ appUsers.length > 0 || isLoaded('appUsers') } columns={8} rows={8}>
       <div className="page">
         <div className="toolbar">
           <Button onClick={() => downloadCsv('users.csv', [
@@ -47,7 +47,7 @@ export function UsersPage() {
 
         <section className="table-card card">
           <DataBody
-            loading={hydrating}
+            loading={isResourceLoading('appUsers', appUsers)}
             items={rows}
             emptyIcon={Users}
             emptyTitle={appUsers.length ? 'No users match your filters' : 'No users yet'}

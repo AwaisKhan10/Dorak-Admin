@@ -19,7 +19,7 @@ const emptyPackage = {
 }
 
 export function PackagesPage() {
-  const { packages, addPackage, updatePackage, hydrating } = useContent()
+  const { packages, addPackage, updatePackage, hydrating, isResourceLoading, isLoaded } = useContent()
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyPackage)
@@ -63,7 +63,7 @@ export function PackagesPage() {
   }
 
   return (
-    <PageDataGate loading={hydrating} hasData={packages.length > 0 || !hydrating} columns={5} rows={5}>
+    <PageDataGate loading={isResourceLoading('packages', packages)} hasData={ packages.length > 0 || isLoaded('packages') } columns={5} rows={5}>
     <div className="page">
       <div className="toolbar">
         <Button onClick={openAdd}>
@@ -71,7 +71,7 @@ export function PackagesPage() {
         </Button>
       </div>
       <DataBody
-        loading={hydrating}
+        loading={isResourceLoading('packages', packages)}
         items={packages}
         emptyIcon={Package}
         emptyTitle="No packages yet"

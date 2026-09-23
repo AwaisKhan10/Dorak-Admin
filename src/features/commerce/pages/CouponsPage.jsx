@@ -22,7 +22,7 @@ const emptyCoupon = {
 }
 
 export function CouponsPage() {
-  const { coupons, addCoupon, updateCoupon, deleteCoupon, hydrating } = useContent()
+  const { coupons, addCoupon, updateCoupon, deleteCoupon, hydrating, isResourceLoading, isLoaded } = useContent()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('All')
   const [open, setOpen] = useState(false)
@@ -79,7 +79,7 @@ export function CouponsPage() {
   }
 
   return (
-    <PageDataGate loading={hydrating} hasData={coupons.length > 0 || !hydrating} columns={7} rows={6}>
+    <PageDataGate loading={isResourceLoading('coupons', coupons)} hasData={ coupons.length > 0 || isLoaded('coupons') } columns={7} rows={6}>
     <div className="page">
       <div className="toolbar">
         <label className="search-field">
@@ -94,7 +94,7 @@ export function CouponsPage() {
 
       <section className="table-card card">
           <DataBody
-            loading={hydrating}
+            loading={isResourceLoading('coupons', coupons)}
             items={rows}
             emptyIcon={TicketPercent}
             emptyTitle="No coupons yet"

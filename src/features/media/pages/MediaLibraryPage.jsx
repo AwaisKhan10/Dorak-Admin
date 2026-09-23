@@ -45,7 +45,7 @@ export function MediaCard({ item, selected, onClick }) {
 }
 
 export function UploadMediaModal({ open, onClose }) {
-  const { addMedia } = useContent()
+  const { addMedia, isResourceLoading, isLoaded } = useContent()
   const inputRef = useRef(null)
   const [queue, setQueue] = useState([])
   const [uploading, setUploading] = useState(false)
@@ -183,7 +183,7 @@ export function MediaLibraryPage() {
   )
 
   return (
-    <PageDataGate loading={hydrating} hasData={media.length > 0 || !hydrating} variant="cards" rows={8}>
+    <PageDataGate loading={isResourceLoading('media', media)} hasData={ media.length > 0 || isLoaded('media') } variant="cards" rows={8}>
       <div className="page">
         <div className="toolbar">
           <div className="media-tabs">
@@ -202,7 +202,7 @@ export function MediaLibraryPage() {
           </Button>
         </div>
         <DataBody
-          loading={hydrating}
+          loading={isResourceLoading('media', media)}
           items={rows}
           emptyIcon={ImagePlus}
           emptyTitle={media.length ? 'No media matches your search' : 'Media library is empty'}

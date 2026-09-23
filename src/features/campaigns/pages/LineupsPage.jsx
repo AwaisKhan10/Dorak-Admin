@@ -15,7 +15,7 @@ const filters = [
 ]
 
 export function LineupsPage() {
-  const { lineups, seasons, updateLineup, deleteLineup, hydrating } = useContent()
+  const { lineups, seasons, updateLineup, deleteLineup, hydrating, isResourceLoading, isLoaded } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('active')
@@ -30,7 +30,7 @@ export function LineupsPage() {
   }, [filter, lineups, query])
 
   return (
-    <PageDataGate loading={hydrating} hasData={lineups.length > 0 || !hydrating} columns={5} rows={6}>
+    <PageDataGate loading={isResourceLoading('lineups', lineups)} hasData={ lineups.length > 0 || isLoaded('lineups') } columns={5} rows={6}>
     <div className="page">
       <div className="toolbar">
         <label className="search-field">
@@ -56,7 +56,7 @@ export function LineupsPage() {
 
       <section className="table-card card">
           <DataBody
-            loading={hydrating}
+            loading={isResourceLoading('lineups', lineups)}
             items={rows}
             emptyIcon={LayoutList}
             emptyTitle="No lineups yet"

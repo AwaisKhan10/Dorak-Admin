@@ -24,7 +24,7 @@ function formatRange(start, end) {
 }
 
 export function BannersPage() {
-  const { banners, deleteBanner, hydrating } = useContent()
+  const { banners, deleteBanner, hydrating, isResourceLoading, isLoaded } = useContent()
   const navigate = useNavigate()
   const [filter, setFilter] = useState('all')
   const [confirm, setConfirm] = useState(null)
@@ -35,7 +35,7 @@ export function BannersPage() {
   }, [banners, filter])
 
   return (
-    <PageDataGate loading={hydrating} hasData={banners.length > 0 || !hydrating} columns={5} rows={6}>
+    <PageDataGate loading={isResourceLoading('banners', banners)} hasData={ banners.length > 0 || isLoaded('banners') } columns={5} rows={6}>
     <div className="page">
       <div className="toolbar">
         <div className="filter-pills">
@@ -57,7 +57,7 @@ export function BannersPage() {
 
       <section className="table-card card">
           <DataBody
-            loading={hydrating}
+            loading={isResourceLoading('banners', banners)}
             items={rows}
             emptyIcon={Image}
             emptyTitle="No banners yet"

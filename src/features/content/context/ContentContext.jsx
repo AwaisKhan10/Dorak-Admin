@@ -13,27 +13,52 @@ export function ContentProvider({ children }) {
   const [store, setStore] = useState(() => createBlankStore())
   const [hydrating, setHydrating] = useState(false)
   const [ready, setReady] = useState(false)
+  const [bootPhase, setBootPhase] = useState('idle')
+  const [loadedKeys, setLoadedKeys] = useState(() => ({}))
   const [syncError, setSyncError] = useState('')
   const [source, setSource] = useState('api')
 
   const reload = useCallback(async () => {
     setHydrating(true)
+    setBootPhase('idle')
+    setLoadedKeys({})
     setSyncError('')
     try {
-      await loadAdminWorkspace((partial, errors) => {
+      await loadAdminWorkspace((partial, errors, meta) => {
         setStore(partial)
-        setReady(true)
-        setHydrating(false)
+        if (meta?.ready) setReady(true)
+        if (meta?.phase) setBootPhase(meta.phase)
+        if (meta?.loaded) {
+          setLoadedKeys((prev) => {
+            const next = { ...prev }
+            meta.loaded.forEach((key) => {
+              next[key] = true
+            })
+            return next
+          })
+        }
         setSource('api')
         const visible = errors.filter((item) => !isBusyError(item))
         setSyncError(visible.slice(0, 2).join(' · '))
+        // UI can interact after secondary wave; deferred lists keep per-key loading.
+        if (meta?.phase === 'secondary' || meta?.phase === 'done') setHydrating(false)
       })
     } catch (error) {
       setSyncError(friendlyApiError(error.message, 'Unable to load admin data'))
+      setReady(true)
     } finally {
       setHydrating(false)
+      setBootPhase('done')
     }
   }, [])
+
+  const isLoaded = useCallback((key) => Boolean(loadedKeys[key]), [loadedKeys])
+
+  const isResourceLoading = useCallback((key, items) => {
+    if (Array.isArray(items) && items.length > 0) return false
+    if (loadedKeys[key]) return false
+    return bootPhase !== 'done'
+  }, [bootPhase, loadedKeys])
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -292,6 +317,10 @@ export function ContentProvider({ children }) {
       ...store,
       hydrating,
       ready,
+      bootPhase,
+      loadedKeys,
+      isLoaded,
+      isResourceLoading,
       syncError,
       source,
       reload,
@@ -348,7 +377,7 @@ export function ContentProvider({ children }) {
       markInboxAllRead,
     }),
     [
-      store, hydrating, ready, syncError, source, reload, addCategory, updateCategory, deleteCategory, addGame, updateGame, deleteGame, addChallenge, updateChallenge, deleteChallenge, addMedia, addSeason, updateSeason, deleteSeason, addLineup, updateLineup, deleteLineup, addBanner, updateBanner, deleteBanner, addHelper, updateHelper, deleteHelper, addMode, updateMode, deleteMode, addPunishment, updatePunishment, deletePunishment, addPackage, updatePackage, deletePackage, addCoupon, updateCoupon, deleteCoupon, updateAppUser, deleteAppUser, addTicketMessage, updateTicket, addNotification, deleteNotification, addAdmin, updateAdmin, deleteAdmin, addRole, addActivity, addTopic, updateTopic, deleteTopic, updateSettings, markInboxRead, markInboxAllRead,
+      store, hydrating, ready, bootPhase, loadedKeys, isLoaded, isResourceLoading, syncError, source, reload, addCategory, updateCategory, deleteCategory, addGame, updateGame, deleteGame, addChallenge, updateChallenge, deleteChallenge, addMedia, addSeason, updateSeason, deleteSeason, addLineup, updateLineup, deleteLineup, addBanner, updateBanner, deleteBanner, addHelper, updateHelper, deleteHelper, addMode, updateMode, deleteMode, addPunishment, updatePunishment, deletePunishment, addPackage, updatePackage, deletePackage, addCoupon, updateCoupon, deleteCoupon, updateAppUser, deleteAppUser, addTicketMessage, updateTicket, addNotification, deleteNotification, addAdmin, updateAdmin, deleteAdmin, addRole, addActivity, addTopic, updateTopic, deleteTopic, updateSettings, markInboxRead, markInboxAllRead,
     ],
   )
 

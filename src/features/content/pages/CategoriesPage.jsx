@@ -25,7 +25,7 @@ function thumb(name, image) {
 }
 
 export function CategoriesPage() {
-  const { categories, games, hydrating, updateCategory, updateGame, deleteCategory, deleteGame } = useContent()
+  const { categories, games, hydrating, updateCategory, updateGame, deleteCategory, deleteGame, isResourceLoading, isLoaded } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')
@@ -62,11 +62,11 @@ export function CategoriesPage() {
     setConfirm(null)
   }
 
-  if (hydrating && !categories.length && !games.length) {
+  if ((isResourceLoading('categories', categories) || isResourceLoading('games', games)) && !categories.length && !games.length) {
     return <CategoriesShimmer />
   }
 
-  if (!hydrating && !categories.length && !games.length) {
+  if (isLoaded('categories') && isLoaded('games') && !categories.length && !games.length) {
     return (
       <div className="page">
         <EmptyState

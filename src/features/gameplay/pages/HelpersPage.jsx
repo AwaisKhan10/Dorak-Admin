@@ -19,7 +19,7 @@ const emptyHelper = {
 }
 
 export function HelpersPage() {
-  const { helpers, addHelper, updateHelper, deleteHelper, hydrating } = useContent()
+  const { helpers, addHelper, updateHelper, deleteHelper, hydrating, isResourceLoading, isLoaded } = useContent()
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyHelper)
@@ -61,7 +61,7 @@ export function HelpersPage() {
   }
 
   return (
-    <PageDataGate loading={hydrating} hasData={helpers.length > 0 || !hydrating} columns={5} rows={5}>
+    <PageDataGate loading={isResourceLoading('helpers', helpers)} hasData={ helpers.length > 0 || isLoaded('helpers') } columns={5} rows={5}>
     <div className="page">
       <div className="toolbar">
         <Button onClick={openAdd}>
@@ -70,7 +70,7 @@ export function HelpersPage() {
       </div>
       <section className="table-card card">
           <DataBody
-            loading={hydrating}
+            loading={isResourceLoading('helpers', helpers)}
             items={helpers}
             emptyIcon={Sparkles}
             emptyTitle="No helpers yet"

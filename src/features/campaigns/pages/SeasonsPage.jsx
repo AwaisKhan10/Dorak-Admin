@@ -15,7 +15,7 @@ const filters = [
 ]
 
 export function SeasonsPage() {
-  const { seasons, updateSeason, deleteSeason, hydrating } = useContent()
+  const { seasons, updateSeason, deleteSeason, hydrating, isResourceLoading, isLoaded } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')
@@ -31,7 +31,7 @@ export function SeasonsPage() {
   }, [filter, query, seasons])
 
   return (
-    <PageDataGate loading={hydrating} hasData={seasons.length > 0 || !hydrating} columns={6} rows={6}>
+    <PageDataGate loading={isResourceLoading('seasons', seasons)} hasData={ seasons.length > 0 || isLoaded('seasons') } columns={6} rows={6}>
     <div className="page">
       <div className="toolbar">
         <label className="search-field">
@@ -57,7 +57,7 @@ export function SeasonsPage() {
 
       <section className="table-card card">
           <DataBody
-            loading={hydrating}
+            loading={isResourceLoading('seasons', seasons)}
             items={rows}
             emptyIcon={CalendarRange}
             emptyTitle="No seasons yet"

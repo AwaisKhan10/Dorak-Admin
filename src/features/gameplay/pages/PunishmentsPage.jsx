@@ -17,7 +17,7 @@ const filters = [
 ]
 
 export function PunishmentsPage() {
-  const { punishments, addPunishment, updatePunishment, deletePunishment, hydrating } = useContent()
+  const { punishments, addPunishment, updatePunishment, deletePunishment, hydrating, isResourceLoading, isLoaded } = useContent()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('active')
   const [open, setOpen] = useState(false)
@@ -56,7 +56,7 @@ export function PunishmentsPage() {
   }
 
   return (
-    <PageDataGate loading={hydrating} hasData={punishments.length > 0 || !hydrating} columns={4} rows={5}>
+    <PageDataGate loading={isResourceLoading('punishments', punishments)} hasData={ punishments.length > 0 || isLoaded('punishments') } columns={4} rows={5}>
     <div className="page">
       <div className="toolbar">
         <label className="search-field">
@@ -82,7 +82,7 @@ export function PunishmentsPage() {
 
       <section className="table-card card">
           <DataBody
-            loading={hydrating}
+            loading={isResourceLoading('punishments', punishments)}
             items={punishments}
             emptyIcon={Flame}
             emptyTitle="No punishments yet"
