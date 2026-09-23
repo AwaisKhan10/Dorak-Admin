@@ -1,26 +1,38 @@
 import { useEffect, useState } from 'react'
+import { BarChart3 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { DashboardShimmer } from '@/components/ui/Shimmer'
+import { DataBody } from '@/components/ui/DataReady'
 import { StatCard } from '@/features/dashboard/components/StatCard'
 import { RevenueChart } from '@/features/dashboard/components/RevenueChart'
 import { dashboardApi } from '@/services/admin'
 import { mapChartSeries, mapStats } from '@/services/admin/mappers'
 
-function RankCard({ title, rows }) {
+function RankCard({ title, rows, loading = false }) {
   return (
     <Card>
       <div className="card-head">
         <h3>{title}</h3>
       </div>
-      <ul className="rank-list">
-        {(rows || []).slice(0, 6).map((item, index) => (
-          <li key={`${title}-${item.id || index}`}>
-            <span>{item.name || item.game || item.label || '—'}</span>
-            <strong>{item.sessions ?? item.count ?? item.value ?? 0}</strong>
-          </li>
-        ))}
-      </ul>
+      <DataBody
+        loading={loading}
+        items={rows || []}
+        emptyIcon={BarChart3}
+        emptyTitle="No data yet"
+        emptyDescription={`${title} will appear once enough sessions are recorded.`}
+        shimmerRows={4}
+      >
+        <ul className="rank-list">
+          {(rows || []).slice(0, 6).map((item, index) => (
+            <li key={`${title}-${item.id || index}`}>
+              <span>{item.name || item.game || item.label || '—'}</span>
+              <strong>{item.sessions ?? item.count ?? item.value ?? 0}</strong>
+            </li>
+          ))}
+        </ul>
+      </DataBody>
     </Card>
   )
 }
@@ -94,10 +106,10 @@ export function ReportsPage() {
       </div>
 
       <div className="rank-grid">
-        <RankCard title="Top Games" rows={reports.topGames || reports.games} />
-        <RankCard title="Top Lineups" rows={reports.topLineups || reports.lineups} />
-        <RankCard title="Top Helpers" rows={reports.topHelpers || reports.helpers} />
-        <RankCard title="Top Game Modes" rows={reports.topModes || reports.gameModes} />
+        <RankCard title="Top Games" rows={reports.topGames || reports.games} loading={loading} />
+        <RankCard title="Top Lineups" rows={reports.topLineups || reports.lineups} loading={loading} />
+        <RankCard title="Top Helpers" rows={reports.topHelpers || reports.helpers} loading={loading} />
+        <RankCard title="Top Game Modes" rows={reports.topModes || reports.gameModes} loading={loading} />
       </div>
 
       <div className="dashboard-mid">
@@ -113,12 +125,19 @@ export function ReportsPage() {
         <Card>
           <h3 className="card-title">Most Active Seasons</h3>
           <ul className="summary-list">
-            {(Array.isArray(seasons) ? seasons : []).slice(0, 4).map((item) => (
+            {(Array.isArray(seasons) && seasons.length) ? seasons.slice(0, 4).map((item) => (
               <li key={item.id || item.name}>
                 <span>{item.name}</span>
                 <strong>{item.sessions ?? item.count ?? 0} sessions</strong>
               </li>
-            ))}
+            )) : (
+              <EmptyState
+                icon={BarChart3}
+                title="No season activity"
+                description="Active seasons will appear here once players start sessions."
+                compact
+              />
+            )}
           </ul>
         </Card>
       </div>

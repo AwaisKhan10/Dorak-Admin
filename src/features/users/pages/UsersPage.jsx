@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Ban, Calendar, Eye, Pencil, Search, Trash2 } from 'lucide-react'
+import { Ban, Calendar, Eye, Pencil, Search, Trash2, Users } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { FilterPills } from '@/components/ui/FilterPills'
 import { useContent } from '@/features/content/context/ContentContext'
@@ -8,10 +8,10 @@ import { downloadCsv } from '@/lib/utils/csv'
 import { paths } from '@/app/router/paths'
 import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
-import { PageDataGate } from '@/components/ui/Shimmer'
+import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 export function UsersPage() {
-  const { appUsers, updateAppUser, deleteAppUser, hydrating } = useContent()
+  const { appUsers, updateAppUser, deleteAppUser, hydrating, isResourceLoading, isLoaded } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('All')
@@ -25,86 +25,94 @@ export function UsersPage() {
   }, [appUsers, query, status])
 
   return (
-    <PageDataGate loading={hydrating} hasData={appUsers.length > 0} columns={8} rows={8}>
-    <div className="page">
-      <div className="toolbar">
-        <Button onClick={() => downloadCsv('users.csv', [
-          ['Name', 'Email', 'Phone', 'Rounds', 'Sessions', 'Joined', 'Status'],
-          ...rows.map((item) => [item.name, item.email, item.phone, item.rounds, item.sessions, item.joined, item.status]),
-        ])}
-        >
-          Export CSV
-        </Button>
-        <label className="search-field">
-          <Search size={18} />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by name, phone or email..." />
-        </label>
-        <FilterPills options={['All', 'Active', 'Suspended']} value={status} onChange={setStatus} />
-        <button type="button" className="pill">
-          <Calendar size={16} /> Registration date
-        </button>
-      </div>
+    <PageDataGate loading={isResourceLoading('appUsers', appUsers)} hasData={ appUsers.length > 0 || isLoaded('appUsers') } columns={8} rows={8}>
+      <div className="page">
+        <div className="toolbar">
+          <Button onClick={() => downloadCsv('users.csv', [
+            ['Name', 'Email', 'Phone', 'Rounds', 'Sessions', 'Joined', 'Status'],
+            ...rows.map((item) => [item.name, item.email, item.phone, item.rounds, item.sessions, item.joined, item.status]),
+          ])}
+          >
+            Export CSV
+          </Button>
+          <label className="search-field">
+            <Search size={18} />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by name, phone or email..." />
+          </label>
+          <FilterPills options={['All', 'Active', 'Suspended']} value={status} onChange={setStatus} />
+          <button type="button" className="pill">
+            <Calendar size={16} /> Registration date
+          </button>
+        </div>
 
-      <section className="table-card card">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>User</th>
-              <th>Contact</th>
-              <th>Rounds</th>
-              <th>Sessions</th>
-              <th>Joined</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((item, index) => (
-              <tr key={item.id} className="click-row" onClick={() => navigate(paths.userDetail(item.id))}>
-                <td>{index + 1}</td>
-                <td><strong>{item.name}</strong></td>
-                <td><strong>{item.email}</strong></td>
-                <td><strong>{item.rounds} rounds</strong></td>
-                <td><strong>{item.sessions} sessions</strong></td>
-                <td><strong>{item.joined}</strong></td>
-                <td className={item.status === 'Active' ? 'status-green' : 'status-pink'}>{item.status}</td>
-                <td onClick={(event) => event.stopPropagation()}>
-                  <div className="icon-row">
-                    <button className="icon-btn ghost" onClick={() => navigate(paths.userDetail(item.id))} aria-label="Edit">
-                      <Pencil size={16} />
-                    </button>
-                    <MoreMenu
-                      items={[
-                        { label: 'View', icon: <Eye size={14} />, onClick: () => navigate(paths.userDetail(item.id)) },
-                        {
-                          label: item.status === 'Active' ? 'Suspend' : 'Activate',
-                          icon: <Ban size={14} />,
-                          onClick: () => updateAppUser(item.id, { status: item.status === 'Active' ? 'Suspended' : 'Active' }),
-                        },
-                        { label: 'Delete', icon: <Trash2 size={14} />, danger: true, onClick: () => setConfirm(item) },
-                      ]}
-                    />
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-      <DeleteGameModal
-        open={Boolean(confirm)}
-        gameName={confirm?.name}
-        title="Delete User?"
-        message={`This will permanently delete '${confirm?.name || 'this user'}'.`}
-        confirmLabel="Delete User"
-        onCancel={() => setConfirm(null)}
-        onConfirm={async () => {
-          await deleteAppUser(confirm.id)
-          setConfirm(null)
-        }}
-      />
-    </div>
+        <section className="table-card card">
+          <DataBody
+            loading={isResourceLoading('appUsers', appUsers)}
+            items={rows}
+            emptyIcon={Users}
+            emptyTitle={appUsers.length ? 'No users match your filters' : 'No users yet'}
+            emptyDescription={appUsers.length ? 'Try another search or status filter.' : 'Players will appear here after they sign up in the Dorak app.'}
+          >
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>User</th>
+                  <th>Contact</th>
+                  <th>Rounds</th>
+                  <th>Sessions</th>
+                  <th>Joined</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((item, index) => (
+                  <tr key={item.id} className="click-row" onClick={() => navigate(paths.userDetail(item.id))}>
+                    <td>{index + 1}</td>
+                    <td><strong>{item.name}</strong></td>
+                    <td><strong>{item.email}</strong></td>
+                    <td><strong>{item.rounds} rounds</strong></td>
+                    <td><strong>{item.sessions} sessions</strong></td>
+                    <td><strong>{item.joined}</strong></td>
+                    <td className={item.status === 'Active' ? 'status-green' : 'status-pink'}>{item.status}</td>
+                    <td onClick={(event) => event.stopPropagation()}>
+                      <div className="icon-row">
+                        <button className="icon-btn ghost" onClick={() => navigate(paths.userDetail(item.id))} aria-label="Edit">
+                          <Pencil size={16} />
+                        </button>
+                        <MoreMenu
+                          items={[
+                            { label: 'View', icon: <Eye size={14} />, onClick: () => navigate(paths.userDetail(item.id)) },
+                            {
+                              label: item.status === 'Active' ? 'Suspend' : 'Activate',
+                              icon: <Ban size={14} />,
+                              onClick: () => updateAppUser(item.id, { status: item.status === 'Active' ? 'Suspended' : 'Active' }),
+                            },
+                            { label: 'Delete', icon: <Trash2 size={14} />, danger: true, onClick: () => setConfirm(item) },
+                          ]}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </DataBody>
+        </section>
+        <DeleteGameModal
+          open={Boolean(confirm)}
+          gameName={confirm?.name}
+          title="Delete User?"
+          message={`This will permanently delete '${confirm?.name || 'this user'}'.`}
+          confirmLabel="Delete User"
+          onCancel={() => setConfirm(null)}
+          onConfirm={async () => {
+            await deleteAppUser(confirm.id)
+            setConfirm(null)
+          }}
+        />
+      </div>
     </PageDataGate>
   )
 }

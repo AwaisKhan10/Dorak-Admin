@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Eye, EyeOff, Pencil, Plus, Trash2, Layers} from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { TextField } from '@/components/ui/Fields'
@@ -9,12 +9,12 @@ import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { usePersist } from '@/hooks/usePersist'
-import { PageDataGate } from '@/components/ui/Shimmer'
+import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 const variationOptions = ['All variations', 'Standard Q&A', 'True or False', 'Multiple Choice', 'Situations']
 
 export function GameModesPage() {
-  const { gameModes, addMode, updateMode, deleteMode, hydrating } = useContent()
+  const { gameModes, addMode, updateMode, deleteMode, hydrating, isResourceLoading, isLoaded } = useContent()
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState({ name: '', description: '', supported: 'Standard Q&A', visible: false })
@@ -54,7 +54,7 @@ export function GameModesPage() {
   }
 
   return (
-    <PageDataGate loading={hydrating} hasData={gameModes.length > 0} columns={4} rows={5}>
+    <PageDataGate loading={isResourceLoading('gameModes', gameModes)} hasData={ gameModes.length > 0 || isLoaded('gameModes') } columns={4} rows={5}>
     <div className="page">
       <div className="toolbar">
         <Button onClick={openAdd}>
@@ -62,6 +62,13 @@ export function GameModesPage() {
         </Button>
       </div>
       <section className="table-card card">
+          <DataBody
+            loading={isResourceLoading('gameModes', gameModes)}
+            items={gameModes}
+            emptyIcon={Layers}
+            emptyTitle="No game modes yet"
+            emptyDescription="Define game modes available in Dorak."
+          >
         <table className="data-table">
           <thead>
             <tr>
@@ -99,7 +106,8 @@ export function GameModesPage() {
             ))}
           </tbody>
         </table>
-      </section>
+                </DataBody>
+</section>
 
       <Modal open={open} onClose={() => setOpen(false)} className="form-modal">
         <h2>{editing ? 'Edit Game Mode' : 'Add Game Mode'}</h2>

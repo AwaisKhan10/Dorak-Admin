@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Search, Trash2, TicketPercent} from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { FilterPills } from '@/components/ui/FilterPills'
 import { Modal } from '@/components/ui/Modal'
@@ -9,7 +9,7 @@ import { formatLongDate } from '@/lib/utils/csv'
 import { usePersist } from '@/hooks/usePersist'
 import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
-import { PageDataGate } from '@/components/ui/Shimmer'
+import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 const emptyCoupon = {
   code: '',
@@ -22,7 +22,7 @@ const emptyCoupon = {
 }
 
 export function CouponsPage() {
-  const { coupons, addCoupon, updateCoupon, deleteCoupon, hydrating } = useContent()
+  const { coupons, addCoupon, updateCoupon, deleteCoupon, hydrating, isResourceLoading, isLoaded } = useContent()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('All')
   const [open, setOpen] = useState(false)
@@ -79,7 +79,7 @@ export function CouponsPage() {
   }
 
   return (
-    <PageDataGate loading={hydrating} hasData={coupons.length > 0} columns={7} rows={6}>
+    <PageDataGate loading={isResourceLoading('coupons', coupons)} hasData={ coupons.length > 0 || isLoaded('coupons') } columns={7} rows={6}>
     <div className="page">
       <div className="toolbar">
         <label className="search-field">
@@ -93,6 +93,13 @@ export function CouponsPage() {
       </div>
 
       <section className="table-card card">
+          <DataBody
+            loading={isResourceLoading('coupons', coupons)}
+            items={rows}
+            emptyIcon={TicketPercent}
+            emptyTitle="No coupons yet"
+            emptyDescription="Create promo codes for player discounts."
+          >
         <table className="data-table">
           <thead>
             <tr>
@@ -135,7 +142,8 @@ export function CouponsPage() {
             ))}
           </tbody>
         </table>
-      </section>
+                </DataBody>
+</section>
 
       <Modal open={open} onClose={() => setOpen(false)} className="form-modal">
         <h2>{editing ? 'Edit Coupon' : 'Create Coupon'}</h2>

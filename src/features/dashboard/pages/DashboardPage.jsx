@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
+import { Activity, Gamepad2 } from 'lucide-react'
 import { Card } from '@/components/ui/Card'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { Shimmer, StatCardsShimmer, DashboardShimmer } from '@/components/ui/Shimmer'
+import { DataBody } from '@/components/ui/DataReady'
 import { StatCard } from '@/features/dashboard/components/StatCard'
 import { RevenueChart } from '@/features/dashboard/components/RevenueChart'
 import { ActivityList } from '@/features/dashboard/components/ActivityList'
@@ -26,16 +29,21 @@ export function DashboardPage() {
   const [error, setError] = useState('')
   const [initialLoading, setInitialLoading] = useState(true)
   const [chartLoading, setChartLoading] = useState(false)
+  const [activityLoading, setActivityLoading] = useState(true)
   const [gamesLoading, setGamesLoading] = useState(false)
 
   useEffect(() => {
     let cancelled = false
+    setActivityLoading(true)
     dashboardApi.activity(8)
       .then((items) => {
         if (!cancelled) setActivity(items)
       })
       .catch(() => {
         if (!cancelled) setActivity([])
+      })
+      .finally(() => {
+        if (!cancelled) setActivityLoading(false)
       })
     return () => {
       cancelled = true
@@ -113,10 +121,17 @@ export function DashboardPage() {
       <div className="stat-row">
         {chartLoading && !stats.length ? (
           <StatCardsShimmer count={4} />
-        ) : (
+        ) : stats.length ? (
           stats.map((item) => (
             <StatCard key={item.id} label={item.label} value={item.value} />
           ))
+        ) : (
+          <EmptyState
+            icon={Activity}
+            title="No stats yet"
+            description="Dashboard metrics will show once the API returns data."
+            compact
+          />
         )}
       </div>
 
@@ -145,21 +160,16 @@ export function DashboardPage() {
           <div className="card-head">
             <h3>Recent Activity</h3>
           </div>
-          {!activity.length ? (
-            <div aria-busy="true">
-              {[0, 1, 2, 3].map((index) => (
-                <div key={index} style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 14 }}>
-                  <Shimmer className="shimmer-avatar" />
-                  <div style={{ flex: 1, display: 'grid', gap: 6 }}>
-                    <Shimmer className="shimmer-line shimmer-w-70" />
-                    <Shimmer className="shimmer-line shimmer-w-40" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
+          <DataBody
+            loading={activityLoading}
+            items={activity}
+            emptyIcon={Activity}
+            emptyTitle="No recent activity"
+            emptyDescription="Admin actions and player events will appear here."
+            shimmerRows={4}
+          >
             <ActivityList items={activity} />
-          )}
+          </DataBody>
         </Card>
       </div>
 
@@ -180,19 +190,15 @@ export function DashboardPage() {
             ))}
           </div>
         </div>
-        {gamesLoading && !playedGames.length ? (
-          <div aria-busy="true">
-            {[0, 1, 2, 3, 4].map((index) => (
-              <div key={index} style={{ display: 'flex', gap: 16, marginBottom: 12 }}>
-                <Shimmer className="shimmer-line shimmer-w-40" />
-                <Shimmer className="shimmer-line shimmer-w-20" />
-                <Shimmer className="shimmer-line shimmer-w-20" />
-              </div>
-            ))}
-          </div>
-        ) : (
+        <DataBody
+          loading={gamesLoading}
+          items={playedGames}
+          emptyIcon={Gamepad2}
+          emptyTitle="No played games yet"
+          emptyDescription="Once players start sessions, top games will show in this table."
+        >
           <PlayedGamesTable rows={playedGames} />
-        )}
+        </DataBody>
       </Card>
     </div>
   )

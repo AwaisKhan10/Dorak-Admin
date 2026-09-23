@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronDown, Pencil, Plus, Search, Trash2, Eye, EyeOff } from 'lucide-react'
+import { ChevronDown, Pencil, Plus, Search, Trash2, Eye, EyeOff, FolderOpen} from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Toggle } from '@/components/ui/Toggle'
 import { WavyDivider } from '@/components/ui/WavyDivider'
 import { MoreMenu } from '@/components/ui/MoreMenu'
 import { InlineSpinner } from '@/components/ui/Spinner'
 import { CategoriesShimmer } from '@/components/ui/Shimmer'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { AddCategoryModal } from '@/features/content/components/AddCategoryModal'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
@@ -24,7 +25,7 @@ function thumb(name, image) {
 }
 
 export function CategoriesPage() {
-  const { categories, games, hydrating, updateCategory, updateGame, deleteCategory, deleteGame } = useContent()
+  const { categories, games, hydrating, updateCategory, updateGame, deleteCategory, deleteGame, isResourceLoading, isLoaded } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')
@@ -61,8 +62,30 @@ export function CategoriesPage() {
     setConfirm(null)
   }
 
-  if (hydrating && !categories.length && !games.length) {
+  if ((isResourceLoading('categories', categories) || isResourceLoading('games', games)) && !categories.length && !games.length) {
     return <CategoriesShimmer />
+  }
+
+  if (isLoaded('categories') && isLoaded('games') && !categories.length && !games.length) {
+    return (
+      <div className="page">
+        <EmptyState
+          icon={FolderOpen}
+          title="No categories or games yet"
+          description="Create a category first, then add games under it."
+          action={(
+            <Button onClick={() => setAddOpen(true)}>
+              <Plus size={16} /> Add Category
+            </Button>
+          )}
+        />
+        <AddCategoryModal
+          open={addOpen}
+          category={null}
+          onClose={() => setAddOpen(false)}
+        />
+      </div>
+    )
   }
 
   return (

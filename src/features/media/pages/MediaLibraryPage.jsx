@@ -1,10 +1,10 @@
 import { useMemo, useRef, useState } from 'react'
-import { Plus, Search } from 'lucide-react'
+import { ImagePlus, Plus, Search } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { createId } from '@/features/content/data/store'
-import { PageDataGate } from '@/components/ui/Shimmer'
+import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 function formatFileSize(bytes) {
   return `${Math.max(bytes / (1024 * 1024), 0.1).toFixed(1)} MB`
@@ -45,7 +45,7 @@ export function MediaCard({ item, selected, onClick }) {
 }
 
 export function UploadMediaModal({ open, onClose }) {
-  const { addMedia } = useContent()
+  const { addMedia, isResourceLoading, isLoaded } = useContent()
   const inputRef = useRef(null)
   const [queue, setQueue] = useState([])
   const [uploading, setUploading] = useState(false)
@@ -172,7 +172,7 @@ export function SelectMediaModal({ open, onClose, onSelect }) {
 }
 
 export function MediaLibraryPage() {
-  const { media } = useContent()
+  const { media, hydrating } = useContent()
   const [tab, setTab] = useState('all')
   const [query, setQuery] = useState('')
   const [uploadOpen, setUploadOpen] = useState(false)
@@ -183,31 +183,44 @@ export function MediaLibraryPage() {
   )
 
   return (
-    <PageDataGate loading={hydrating} hasData={media.length > 0} variant="cards" rows={8}>
-    <div className="page">
-      <div className="toolbar">
-        <div className="media-tabs">
-          {tabs.map((item) => (
-            <button key={item.id} type="button" className={tab === item.id ? 'tab is-on' : 'tab'} onClick={() => setTab(item.id)}>
-              {item.label} ({tally[item.id]})
-            </button>
-          ))}
+    <PageDataGate loading={isResourceLoading('media', media)} hasData={ media.length > 0 || isLoaded('media') } variant="cards" rows={8}>
+      <div className="page">
+        <div className="toolbar">
+          <div className="media-tabs">
+            {tabs.map((item) => (
+              <button key={item.id} type="button" className={tab === item.id ? 'tab is-on' : 'tab'} onClick={() => setTab(item.id)}>
+                {item.label} ({tally[item.id]})
+              </button>
+            ))}
+          </div>
+          <label className="search-field">
+            <Search size={18} />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search media..." />
+          </label>
+          <Button onClick={() => setUploadOpen(true)}>
+            <Plus size={16} /> Upload Media
+          </Button>
         </div>
-        <label className="search-field">
-          <Search size={18} />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search challenges..." />
-        </label>
-        <Button onClick={() => setUploadOpen(true)}>
-          <Plus size={16} /> Upload Media
-        </Button>
+        <DataBody
+          loading={isResourceLoading('media', media)}
+          items={rows}
+          emptyIcon={ImagePlus}
+          emptyTitle={media.length ? 'No media matches your search' : 'Media library is empty'}
+          emptyDescription={media.length ? 'Try another tab or search term.' : 'Upload images, videos, or audio to use across games and challenges.'}
+          emptyAction={(
+            <Button onClick={() => setUploadOpen(true)}>
+              <Plus size={16} /> Upload Media
+            </Button>
+          )}
+        >
+          <div className="media-grid">
+            {rows.map((item) => (
+              <MediaCard key={item.id} item={item} />
+            ))}
+          </div>
+        </DataBody>
+        <UploadMediaModal open={uploadOpen} onClose={() => setUploadOpen(false)} />
       </div>
-      <div className="media-grid">
-        {rows.map((item) => (
-          <MediaCard key={item.id} item={item} />
-        ))}
-      </div>
-      <UploadMediaModal open={uploadOpen} onClose={() => setUploadOpen(false)} />
-    </div>
     </PageDataGate>
   )
 }

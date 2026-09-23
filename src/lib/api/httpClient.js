@@ -14,7 +14,7 @@ const SKIP_AUTH = new Set([
   endpoints.health,
 ])
 
-const POOL_RETRIES = 5
+const POOL_RETRIES = 2
 
 function apiOrigin() {
   return env.backendUrl || 'https://dorak-backend.vercel.app/api'
@@ -131,7 +131,7 @@ async function request(path, options = {}, retry = true) {
       if (!canRetry || attempt === POOL_RETRIES - 1) {
         throw new Error(friendlyApiError(message))
       }
-      await sleep(700 * 2 ** attempt)
+      await sleep(400 * (attempt + 1))
     }
   }
   throw new Error(friendlyApiError(lastError?.message))

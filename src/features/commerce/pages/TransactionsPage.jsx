@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
-import { Calendar, Search } from 'lucide-react'
+import { Calendar, Search, Receipt} from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { FilterPills } from '@/components/ui/FilterPills'
 import { StatCard } from '@/features/dashboard/components/StatCard'
 import { useContent } from '@/features/content/context/ContentContext'
 import { downloadCsv } from '@/lib/utils/csv'
 import { transactionsApi } from '@/services/admin'
-import { PageDataGate } from '@/components/ui/Shimmer'
+import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 const typeMap = {
   'All Types': null,
@@ -16,7 +16,7 @@ const typeMap = {
 }
 
 export function TransactionsPage() {
-  const { transactions, hydrating } = useContent()
+  const { transactions, hydrating, isResourceLoading, isLoaded } = useContent()
   const [query, setQuery] = useState('')
   const [type, setType] = useState('All Types')
 
@@ -46,7 +46,7 @@ export function TransactionsPage() {
   }
 
   return (
-    <PageDataGate loading={hydrating} hasData={transactions.length > 0} columns={8} rows={7}>
+    <PageDataGate loading={isResourceLoading('transactions', transactions)} hasData={ transactions.length > 0 || isLoaded('transactions') } columns={8} rows={7}>
     <div className="page">
       <div className="toolbar">
         <Button onClick={exportRows}>
@@ -70,6 +70,13 @@ export function TransactionsPage() {
       </div>
 
       <section className="table-card card">
+          <DataBody
+            loading={isResourceLoading('transactions', transactions)}
+            items={rows}
+            emptyIcon={Receipt}
+            emptyTitle="No transactions yet"
+            emptyDescription="Purchases, gifts, and coupon redemptions will appear here."
+          >
         <table className="data-table">
           <thead>
             <tr>
@@ -100,7 +107,8 @@ export function TransactionsPage() {
             ))}
           </tbody>
         </table>
-      </section>
+                </DataBody>
+</section>
     </div>
     </PageDataGate>
   )

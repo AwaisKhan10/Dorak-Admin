@@ -3,10 +3,10 @@ import { Button } from '@/components/ui/Button'
 import { SelectField } from '@/components/ui/Fields'
 import { useContent } from '@/features/content/context/ContentContext'
 import { downloadCsv } from '@/lib/utils/csv'
-import { PageDataGate } from '@/components/ui/Shimmer'
+import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 export function ActivityLogPage() {
-  const { activity, admins, hydrating } = useContent()
+  const { activity, admins, hydrating, isResourceLoading, isLoaded } = useContent()
   const [admin, setAdmin] = useState('All admins')
   const [action, setAction] = useState('All actions')
 
@@ -19,7 +19,7 @@ export function ActivityLogPage() {
   }, [action, activity, admin])
 
   return (
-    <PageDataGate loading={hydrating} hasData={activity.length > 0} columns={4} rows={8}>
+    <PageDataGate loading={isResourceLoading('activity', activity)} hasData={ activity.length > 0 || isLoaded('activity') } columns={4} rows={8}>
     <div className="page">
       <div className="toolbar">
         <Button onClick={() => downloadCsv('activity.csv', [
@@ -49,6 +49,13 @@ export function ActivityLogPage() {
       </div>
 
       <section className="table-card card">
+          <DataBody
+            loading={isResourceLoading('activity', activity)}
+            items={rows}
+            emptyIcon={ScrollText}
+            emptyTitle="No activity yet"
+            emptyDescription="Admin create/update/delete actions will be logged here."
+          >
         <table className="data-table">
           <thead>
             <tr>
@@ -69,7 +76,8 @@ export function ActivityLogPage() {
             ))}
           </tbody>
         </table>
-      </section>
+                </DataBody>
+</section>
     </div>
     </PageDataGate>
   )
