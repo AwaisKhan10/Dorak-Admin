@@ -936,6 +936,66 @@ button {
   margin-bottom: 18px;
 }
 
+.empty-state {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 48px 24px;
+  color: var(--ink);
+}
+
+.empty-state.is-compact {
+  padding: 36px 20px;
+}
+
+.empty-state-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: #f3efe7;
+  color: var(--purple, #6b4eff);
+  margin-bottom: 6px;
+}
+
+.empty-state.is-compact .empty-state-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+}
+
+.empty-state h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.empty-state p {
+  margin: 0;
+  max-width: 360px;
+  color: var(--grey);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.empty-state-action {
+  margin-top: 10px;
+}
+
+.data-body-shimmer {
+  padding: 12px 16px 20px;
+  display: grid;
+  gap: 12px;
+}
+
+.data-body-shimmer-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
 .data-table {
   width: 100%;
   border-collapse: collapse;

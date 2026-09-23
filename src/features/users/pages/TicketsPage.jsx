@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search } from 'lucide-react'
+import { LifeBuoy, Search } from 'lucide-react'
 import { FilterPills } from '@/components/ui/FilterPills'
 import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
-import { PageDataGate } from '@/components/ui/Shimmer'
+import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 export function TicketsPage() {
   const { tickets, hydrating } = useContent()
@@ -20,47 +20,55 @@ export function TicketsPage() {
   }, [query, status, tickets])
 
   return (
-    <PageDataGate loading={hydrating} hasData={tickets.length > 0} columns={6} rows={7}>
-    <div className="page">
-      <div className="toolbar">
-        <label className="search-field">
-          <Search size={18} />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by user or ticket ID..." />
-        </label>
-        <FilterPills options={['All', 'New', 'In Progress', 'Resolved']} value={status} onChange={setStatus} />
-      </div>
+    <PageDataGate loading={hydrating} hasData={tickets.length > 0 || !hydrating} columns={6} rows={7}>
+      <div className="page">
+        <div className="toolbar">
+          <label className="search-field">
+            <Search size={18} />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by user or ticket ID..." />
+          </label>
+          <FilterPills options={['All', 'New', 'In Progress', 'Resolved']} value={status} onChange={setStatus} />
+        </div>
 
-      <section className="table-card card">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>Ticket</th>
-              <th>Subject</th>
-              <th>User</th>
-              <th>Submitted</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((item) => (
-              <tr key={item.id}>
-                <td className="status-muted">#{item.id}</td>
-                <td><strong>{item.subject}</strong></td>
-                <td><strong>{item.user}</strong></td>
-                <td className="status-muted">{item.submitted}</td>
-                <td className={item.status === 'Resolved' ? 'status-green' : 'status-pink'}>{item.status}</td>
-                <td>
-                  <button type="button" className="text-link" onClick={() => navigate(paths.ticketDetail(item.id))}>
-                    Open
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-    </div>
+        <section className="table-card card">
+          <DataBody
+            loading={hydrating}
+            items={rows}
+            emptyIcon={LifeBuoy}
+            emptyTitle={tickets.length ? 'No tickets match your filters' : 'No support tickets yet'}
+            emptyDescription={tickets.length ? 'Try another search or status.' : 'When players open tickets in the app, they will show up here.'}
+          >
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Ticket</th>
+                  <th>Subject</th>
+                  <th>User</th>
+                  <th>Submitted</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((item) => (
+                  <tr key={item.id}>
+                    <td className="status-muted">#{item.id}</td>
+                    <td><strong>{item.subject}</strong></td>
+                    <td><strong>{item.user}</strong></td>
+                    <td className="status-muted">{item.submitted}</td>
+                    <td className={item.status === 'Resolved' ? 'status-green' : 'status-pink'}>{item.status}</td>
+                    <td>
+                      <button type="button" className="text-link" onClick={() => navigate(paths.ticketDetail(item.id))}>
+                        Open
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </DataBody>
+        </section>
+      </div>
     </PageDataGate>
   )
 }

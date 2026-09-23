@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Eye, EyeOff, Pencil, Plus, Trash2, Sparkles} from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { SelectField, TextField } from '@/components/ui/Fields'
@@ -8,7 +8,7 @@ import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { usePersist } from '@/hooks/usePersist'
-import { PageDataGate } from '@/components/ui/Shimmer'
+import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 const emptyHelper = {
   name: '',
@@ -61,7 +61,7 @@ export function HelpersPage() {
   }
 
   return (
-    <PageDataGate loading={hydrating} hasData={helpers.length > 0} columns={5} rows={5}>
+    <PageDataGate loading={hydrating} hasData={helpers.length > 0 || !hydrating} columns={5} rows={5}>
     <div className="page">
       <div className="toolbar">
         <Button onClick={openAdd}>
@@ -69,6 +69,13 @@ export function HelpersPage() {
         </Button>
       </div>
       <section className="table-card card">
+          <DataBody
+            loading={hydrating}
+            items={helpers}
+            emptyIcon={Sparkles}
+            emptyTitle="No helpers yet"
+            emptyDescription="Add in-game helpers players can use during rounds."
+          >
         <table className="data-table">
           <thead>
             <tr>
@@ -108,7 +115,8 @@ export function HelpersPage() {
             ))}
           </tbody>
         </table>
-      </section>
+                </DataBody>
+</section>
 
       <Modal open={open} onClose={() => setOpen(false)} className="form-modal">
         <h2>{editing ? 'Edit Helper' : 'Add Helper'}</h2>

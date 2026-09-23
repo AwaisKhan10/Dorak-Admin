@@ -156,25 +156,3 @@ export function DashboardShimmer() {
     </div>
   )
 }
-
-/**
- * Shows shimmer while workspace is hydrating and the page has no rows yet.
- * Once data exists, children render even if background refresh continues.
- */
-export function PageDataGate({
-  loading,
-  hasData = false,
-  variant = 'table',
-  columns = 5,
-  rows = 6,
-  children,
-}) {
-  if (loading && !hasData) {
-    if (variant === 'dashboard') return <DashboardShimmer />
-    if (variant === 'categories') return <CategoriesShimmer />
-    if (variant === 'cards') return <CardGridShimmer count={rows} />
-    if (variant === 'stats') return <StatCardsShimmer count={columns} />
-    return <TableShimmer columns={columns} rows={rows} />
-  }
-  return children
-}

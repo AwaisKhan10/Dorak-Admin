@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { Eye, EyeOff, Pencil, Plus, Search, Trash2, LayoutList} from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
-import { PageDataGate } from '@/components/ui/Shimmer'
+import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 const filters = [
   { id: 'all', label: 'All' },
@@ -30,7 +30,7 @@ export function LineupsPage() {
   }, [filter, lineups, query])
 
   return (
-    <PageDataGate loading={hydrating} hasData={lineups.length > 0} columns={5} rows={6}>
+    <PageDataGate loading={hydrating} hasData={lineups.length > 0 || !hydrating} columns={5} rows={6}>
     <div className="page">
       <div className="toolbar">
         <label className="search-field">
@@ -55,6 +55,13 @@ export function LineupsPage() {
       </div>
 
       <section className="table-card card">
+          <DataBody
+            loading={hydrating}
+            items={rows}
+            emptyIcon={LayoutList}
+            emptyTitle="No lineups yet"
+            emptyDescription="Create official lineups for seasons and campaigns."
+          >
         <table className="data-table">
           <thead>
             <tr>
@@ -97,7 +104,8 @@ export function LineupsPage() {
             })}
           </tbody>
         </table>
-      </section>
+                </DataBody>
+</section>
       <DeleteGameModal
         open={Boolean(confirm)}
         gameName={confirm?.name}

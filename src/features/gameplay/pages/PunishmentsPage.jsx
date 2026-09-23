@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Eye, EyeOff, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { Eye, EyeOff, Pencil, Plus, Search, Trash2, Flame} from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { TextArea } from '@/components/ui/Fields'
@@ -8,7 +8,7 @@ import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { usePersist } from '@/hooks/usePersist'
-import { PageDataGate } from '@/components/ui/Shimmer'
+import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 const filters = [
   { id: 'all', label: 'All' },
@@ -56,7 +56,7 @@ export function PunishmentsPage() {
   }
 
   return (
-    <PageDataGate loading={hydrating} hasData={punishments.length > 0} columns={4} rows={5}>
+    <PageDataGate loading={hydrating} hasData={punishments.length > 0 || !hydrating} columns={4} rows={5}>
     <div className="page">
       <div className="toolbar">
         <label className="search-field">
@@ -81,6 +81,13 @@ export function PunishmentsPage() {
       </div>
 
       <section className="table-card card">
+          <DataBody
+            loading={hydrating}
+            items={punishments}
+            emptyIcon={Flame}
+            emptyTitle="No punishments yet"
+            emptyDescription="Add punishment prompts for game rounds."
+          >
         <table className="data-table">
           <thead>
             <tr>
@@ -114,7 +121,8 @@ export function PunishmentsPage() {
             ))}
           </tbody>
         </table>
-      </section>
+                </DataBody>
+</section>
 
       <Modal open={open} onClose={() => setOpen(false)} className="form-modal">
         <h2>{editing ? 'Edit Punishment' : 'Add Punishments'}</h2>

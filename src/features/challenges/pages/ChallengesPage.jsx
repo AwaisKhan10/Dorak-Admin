@@ -1,13 +1,15 @@
+import { EmptyState } from '@/components/ui/EmptyState'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { Eye, EyeOff, Pencil, Plus, Search, Trash2, Target} from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { SelectField } from '@/components/ui/Fields'
 import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
-import { PageDataGate, TableShimmer } from '@/components/ui/Shimmer'
+import { TableShimmer } from '@/components/ui/Shimmer'
+import { DataBody } from '@/components/ui/DataReady'
 
 export function ChallengesPage() {
   const { challenges, categories, games, seasons, updateChallenge, deleteChallenge, hydrating } = useContent()
@@ -39,12 +41,17 @@ export function ChallengesPage() {
 
   if (!challenges.length) {
     return (
-      <div className="empty-card">
-        <h2>No challenges yet</h2>
-        <p>Create your first challenge to start building your game content.</p>
-        <Button onClick={() => navigate(paths.addChallenge)}>
-          <Plus size={16} /> Add Challenge
-        </Button>
+      <div className="page">
+        <EmptyState
+          icon={Target}
+          title="No challenges yet"
+          description="Create your first challenge to start building your game content."
+          action={(
+            <Button onClick={() => navigate(paths.addChallenge)}>
+              <Plus size={16} /> Add Challenge
+            </Button>
+          )}
+        />
       </div>
     )
   }
@@ -85,57 +92,70 @@ export function ChallengesPage() {
       </div>
 
       <section className="table-card card">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th></th>
-              <th>Challenge</th>
-              <th>Game</th>
-              <th>Difficulty</th>
-              <th>Variations</th>
-              <th>Season</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((item) => {
-              const game = games.find((row) => row.id === item.gameId)
-              const season = seasons.find((row) => row.id === item.seasonId)
-              return (
-                <tr key={item.id}>
-                  <td>
-                    <input
-                      type="checkbox"
-                      checked={item.active}
-                      onChange={() => updateChallenge(item.id, { active: !item.active })}
-                    />
-                  </td>
-                  <td>{item.title}</td>
-                  <td>{game?.name || '-'}</td>
-                  <td>{item.difficulty || '-'}</td>
-                  <td><strong>{item.variationCount || (Array.isArray(item.variations) ? item.variations.length : item.variations) || 1} variations</strong></td>
-                  <td>{season?.name || '-'}</td>
-                  <td className={item.active ? 'status-green' : 'status-muted'}>{item.active ? 'Active' : 'Hidden'}</td>
-                  <td>
-                    <div className="icon-row">
-                      <button className="icon-btn ghost" onClick={() => navigate(paths.editChallenge(item.id))} aria-label="Edit">
-                        <Pencil size={16} />
-                      </button>
-                      <MoreMenu
-                        items={[
-                          { label: 'Edit', icon: <Pencil size={14} />, onClick: () => navigate(paths.editChallenge(item.id)) },
-                          { label: item.active ? 'Hide' : 'Show', icon: item.active ? <EyeOff size={14} /> : <Eye size={14} />, onClick: () => updateChallenge(item.id, { active: !item.active }) },
-                          { label: 'Delete', icon: <Trash2 size={14} />, danger: true, onClick: () => setConfirm(item) },
-                        ]}
+        <DataBody
+          loading={hydrating}
+          items={rows}
+          emptyIcon={Target}
+          emptyTitle="No challenges match your filters"
+          emptyDescription="Try clearing filters or create a new challenge."
+          emptyAction={(
+            <Button onClick={() => navigate(paths.addChallenge)}>
+              <Plus size={16} /> Add Challenge
+            </Button>
+          )}
+        >
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Challenge</th>
+                <th>Game</th>
+                <th>Difficulty</th>
+                <th>Variations</th>
+                <th>Season</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((item) => {
+                const game = games.find((row) => row.id === item.gameId)
+                const season = seasons.find((row) => row.id === item.seasonId)
+                return (
+                  <tr key={item.id}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        checked={item.active}
+                        onChange={() => updateChallenge(item.id, { active: !item.active })}
                       />
-                    </div>
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+                    </td>
+                    <td>{item.title}</td>
+                    <td>{game?.name || '-'}</td>
+                    <td>{item.difficulty || '-'}</td>
+                    <td><strong>{item.variationCount || (Array.isArray(item.variations) ? item.variations.length : item.variations) || 1} variations</strong></td>
+                    <td>{season?.name || '-'}</td>
+                    <td className={item.active ? 'status-green' : 'status-muted'}>{item.active ? 'Active' : 'Hidden'}</td>
+                    <td>
+                      <div className="icon-row">
+                        <button className="icon-btn ghost" onClick={() => navigate(paths.editChallenge(item.id))} aria-label="Edit">
+                          <Pencil size={16} />
+                        </button>
+                        <MoreMenu
+                          items={[
+                            { label: 'Edit', icon: <Pencil size={14} />, onClick: () => navigate(paths.editChallenge(item.id)) },
+                            { label: item.active ? 'Hide' : 'Show', icon: item.active ? <EyeOff size={14} /> : <Eye size={14} />, onClick: () => updateChallenge(item.id, { active: !item.active }) },
+                            { label: 'Delete', icon: <Trash2 size={14} />, danger: true, onClick: () => setConfirm(item) },
+                          ]}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </DataBody>
       </section>
       <DeleteGameModal
         open={Boolean(confirm)}

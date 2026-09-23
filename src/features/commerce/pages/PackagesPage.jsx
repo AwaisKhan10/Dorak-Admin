@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { Pencil, Plus } from 'lucide-react'
+import { Package, Pencil, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { TextField } from '@/components/ui/Fields'
 import { Toggle } from '@/components/ui/Toggle'
 import { useContent } from '@/features/content/context/ContentContext'
 import { usePersist } from '@/hooks/usePersist'
-import { PageDataGate } from '@/components/ui/Shimmer'
+import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 const emptyPackage = {
   label: 'Bundle',
@@ -63,33 +63,46 @@ export function PackagesPage() {
   }
 
   return (
-    <PageDataGate loading={hydrating} hasData={packages.length > 0} columns={5} rows={5}>
+    <PageDataGate loading={hydrating} hasData={packages.length > 0 || !hydrating} columns={5} rows={5}>
     <div className="page">
       <div className="toolbar">
         <Button onClick={openAdd}>
           <Plus size={16} /> Add Package
         </Button>
       </div>
-      <div className="package-grid">
-        {packages.map((item) => (
-          <article key={item.id} className="package-card">
-            <div className="package-top">
-              <span>{item.label}</span>
-              <span>Price</span>
-            </div>
-            <div className="package-mid">
-              <strong>{item.rounds} <em>rounds</em></strong>
-              <strong>${item.price}</strong>
-            </div>
-            <div className="package-foot">
-              <span className="status-green">Active</span>
-              <button className="icon-btn ghost" onClick={() => openEdit(item)} aria-label="Edit">
-                <Pencil size={16} />
-              </button>
-            </div>
-          </article>
-        ))}
-      </div>
+      <DataBody
+        loading={hydrating}
+        items={packages}
+        emptyIcon={Package}
+        emptyTitle="No packages yet"
+        emptyDescription="Create round packages so players can buy rounds in the app."
+        emptyAction={(
+          <Button onClick={openAdd}>
+            <Plus size={16} /> Add Package
+          </Button>
+        )}
+      >
+        <div className="package-grid">
+          {packages.map((item) => (
+            <article key={item.id} className="package-card">
+              <div className="package-top">
+                <span>{item.label}</span>
+                <span>Price</span>
+              </div>
+              <div className="package-mid">
+                <strong>{item.rounds} <em>rounds</em></strong>
+                <strong>${item.price}</strong>
+              </div>
+              <div className="package-foot">
+                <span className="status-green">Active</span>
+                <button className="icon-btn ghost" onClick={() => openEdit(item)} aria-label="Edit">
+                  <Pencil size={16} />
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      </DataBody>
 
       <Modal open={open} onClose={() => setOpen(false)} className="form-modal">
         <h2>{editing ? 'Edit Package' : 'Add Package'}</h2>

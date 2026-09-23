@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { Eye, EyeOff, Pencil, Plus, Search, Trash2, CalendarRange} from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
-import { PageDataGate } from '@/components/ui/Shimmer'
+import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 const filters = [
   { id: 'all', label: 'All' },
@@ -31,7 +31,7 @@ export function SeasonsPage() {
   }, [filter, query, seasons])
 
   return (
-    <PageDataGate loading={hydrating} hasData={seasons.length > 0} columns={6} rows={6}>
+    <PageDataGate loading={hydrating} hasData={seasons.length > 0 || !hydrating} columns={6} rows={6}>
     <div className="page">
       <div className="toolbar">
         <label className="search-field">
@@ -56,6 +56,13 @@ export function SeasonsPage() {
       </div>
 
       <section className="table-card card">
+          <DataBody
+            loading={hydrating}
+            items={rows}
+            emptyIcon={CalendarRange}
+            emptyTitle="No seasons yet"
+            emptyDescription="Create a season to organize campaigns and lineups."
+          >
         <table className="data-table">
           <thead>
             <tr>
@@ -101,7 +108,8 @@ export function SeasonsPage() {
             ))}
           </tbody>
         </table>
-      </section>
+                </DataBody>
+</section>
       <DeleteGameModal
         open={Boolean(confirm)}
         gameName={confirm?.name}
