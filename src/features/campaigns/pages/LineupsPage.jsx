@@ -6,6 +6,7 @@ import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
+import { PageDataGate } from '@/components/ui/Shimmer'
 
 const filters = [
   { id: 'all', label: 'All' },
@@ -14,7 +15,7 @@ const filters = [
 ]
 
 export function LineupsPage() {
-  const { lineups, seasons, updateLineup, deleteLineup } = useContent()
+  const { lineups, seasons, updateLineup, deleteLineup, hydrating } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('active')
@@ -29,6 +30,7 @@ export function LineupsPage() {
   }, [filter, lineups, query])
 
   return (
+    <PageDataGate loading={hydrating} hasData={lineups.length > 0} columns={5} rows={6}>
     <div className="page">
       <div className="toolbar">
         <label className="search-field">
@@ -109,5 +111,6 @@ export function LineupsPage() {
         }}
       />
     </div>
+    </PageDataGate>
   )
 }

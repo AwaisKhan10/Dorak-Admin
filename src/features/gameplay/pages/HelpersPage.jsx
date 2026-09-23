@@ -8,6 +8,7 @@ import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { usePersist } from '@/hooks/usePersist'
+import { PageDataGate } from '@/components/ui/Shimmer'
 
 const emptyHelper = {
   name: '',
@@ -18,7 +19,7 @@ const emptyHelper = {
 }
 
 export function HelpersPage() {
-  const { helpers, addHelper, updateHelper, deleteHelper } = useContent()
+  const { helpers, addHelper, updateHelper, deleteHelper, hydrating } = useContent()
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyHelper)
@@ -60,6 +61,7 @@ export function HelpersPage() {
   }
 
   return (
+    <PageDataGate loading={hydrating} hasData={helpers.length > 0} columns={5} rows={5}>
     <div className="page">
       <div className="toolbar">
         <Button onClick={openAdd}>
@@ -149,5 +151,6 @@ export function HelpersPage() {
         }}
       />
     </div>
+    </PageDataGate>
   )
 }

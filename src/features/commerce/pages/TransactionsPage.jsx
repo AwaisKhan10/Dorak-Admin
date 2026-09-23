@@ -6,6 +6,7 @@ import { StatCard } from '@/features/dashboard/components/StatCard'
 import { useContent } from '@/features/content/context/ContentContext'
 import { downloadCsv } from '@/lib/utils/csv'
 import { transactionsApi } from '@/services/admin'
+import { PageDataGate } from '@/components/ui/Shimmer'
 
 const typeMap = {
   'All Types': null,
@@ -15,7 +16,7 @@ const typeMap = {
 }
 
 export function TransactionsPage() {
-  const { transactions } = useContent()
+  const { transactions, hydrating } = useContent()
   const [query, setQuery] = useState('')
   const [type, setType] = useState('All Types')
 
@@ -45,6 +46,7 @@ export function TransactionsPage() {
   }
 
   return (
+    <PageDataGate loading={hydrating} hasData={transactions.length > 0} columns={8} rows={7}>
     <div className="page">
       <div className="toolbar">
         <Button onClick={exportRows}>
@@ -100,5 +102,6 @@ export function TransactionsPage() {
         </table>
       </section>
     </div>
+    </PageDataGate>
   )
 }

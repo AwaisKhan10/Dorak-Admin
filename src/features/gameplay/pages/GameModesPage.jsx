@@ -9,11 +9,12 @@ import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { usePersist } from '@/hooks/usePersist'
+import { PageDataGate } from '@/components/ui/Shimmer'
 
 const variationOptions = ['All variations', 'Standard Q&A', 'True or False', 'Multiple Choice', 'Situations']
 
 export function GameModesPage() {
-  const { gameModes, addMode, updateMode, deleteMode } = useContent()
+  const { gameModes, addMode, updateMode, deleteMode, hydrating } = useContent()
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState({ name: '', description: '', supported: 'Standard Q&A', visible: false })
@@ -53,6 +54,7 @@ export function GameModesPage() {
   }
 
   return (
+    <PageDataGate loading={hydrating} hasData={gameModes.length > 0} columns={4} rows={5}>
     <div className="page">
       <div className="toolbar">
         <Button onClick={openAdd}>
@@ -128,5 +130,6 @@ export function GameModesPage() {
         }}
       />
     </div>
+    </PageDataGate>
   )
 }

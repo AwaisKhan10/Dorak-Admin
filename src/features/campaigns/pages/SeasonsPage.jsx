@@ -6,6 +6,7 @@ import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
+import { PageDataGate } from '@/components/ui/Shimmer'
 
 const filters = [
   { id: 'all', label: 'All' },
@@ -14,7 +15,7 @@ const filters = [
 ]
 
 export function SeasonsPage() {
-  const { seasons, updateSeason, deleteSeason } = useContent()
+  const { seasons, updateSeason, deleteSeason, hydrating } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')
@@ -30,6 +31,7 @@ export function SeasonsPage() {
   }, [filter, query, seasons])
 
   return (
+    <PageDataGate loading={hydrating} hasData={seasons.length > 0} columns={6} rows={6}>
     <div className="page">
       <div className="toolbar">
         <label className="search-field">
@@ -113,6 +115,7 @@ export function SeasonsPage() {
         }}
       />
     </div>
+    </PageDataGate>
   )
 }
 

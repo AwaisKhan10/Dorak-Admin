@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/Button'
 import { Toggle } from '@/components/ui/Toggle'
 import { WavyDivider } from '@/components/ui/WavyDivider'
 import { MoreMenu } from '@/components/ui/MoreMenu'
-import { Spinner, InlineSpinner } from '@/components/ui/Spinner'
+import { InlineSpinner } from '@/components/ui/Spinner'
+import { CategoriesShimmer } from '@/components/ui/Shimmer'
 import { AddCategoryModal } from '@/features/content/components/AddCategoryModal'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
@@ -61,7 +62,7 @@ export function CategoriesPage() {
   }
 
   if (hydrating && !categories.length && !games.length) {
-    return <Spinner label="Loading categories..." />
+    return <CategoriesShimmer />
   }
 
   return (

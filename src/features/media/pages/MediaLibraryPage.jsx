@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { createId } from '@/features/content/data/store'
+import { PageDataGate } from '@/components/ui/Shimmer'
 
 function formatFileSize(bytes) {
   return `${Math.max(bytes / (1024 * 1024), 0.1).toFixed(1)} MB`
@@ -126,7 +127,7 @@ export function UploadMediaModal({ open, onClose }) {
 }
 
 export function SelectMediaModal({ open, onClose, onSelect }) {
-  const { media } = useContent()
+  const { media, hydrating } = useContent()
   const [tab, setTab] = useState('all')
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState(null)
@@ -182,6 +183,7 @@ export function MediaLibraryPage() {
   )
 
   return (
+    <PageDataGate loading={hydrating} hasData={media.length > 0} variant="cards" rows={8}>
     <div className="page">
       <div className="toolbar">
         <div className="media-tabs">
@@ -206,5 +208,6 @@ export function MediaLibraryPage() {
       </div>
       <UploadMediaModal open={uploadOpen} onClose={() => setUploadOpen(false)} />
     </div>
+    </PageDataGate>
   )
 }

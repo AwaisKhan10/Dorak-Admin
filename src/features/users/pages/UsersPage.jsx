@@ -8,9 +8,10 @@ import { downloadCsv } from '@/lib/utils/csv'
 import { paths } from '@/app/router/paths'
 import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
+import { PageDataGate } from '@/components/ui/Shimmer'
 
 export function UsersPage() {
-  const { appUsers, updateAppUser, deleteAppUser } = useContent()
+  const { appUsers, updateAppUser, deleteAppUser, hydrating } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('All')
@@ -24,6 +25,7 @@ export function UsersPage() {
   }, [appUsers, query, status])
 
   return (
+    <PageDataGate loading={hydrating} hasData={appUsers.length > 0} columns={8} rows={8}>
     <div className="page">
       <div className="toolbar">
         <Button onClick={() => downloadCsv('users.csv', [
@@ -103,5 +105,6 @@ export function UsersPage() {
         }}
       />
     </div>
+    </PageDataGate>
   )
 }

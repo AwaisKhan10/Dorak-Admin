@@ -7,9 +7,10 @@ import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
+import { PageDataGate, TableShimmer } from '@/components/ui/Shimmer'
 
 export function ChallengesPage() {
-  const { challenges, categories, games, seasons, updateChallenge, deleteChallenge } = useContent()
+  const { challenges, categories, games, seasons, updateChallenge, deleteChallenge, hydrating } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [categoryId, setCategoryId] = useState('')
@@ -31,6 +32,10 @@ export function ChallengesPage() {
       )
     })
   }, [categoryId, challenges, difficulty, gameId, games, query, status])
+
+  if (hydrating && !challenges.length) {
+    return <TableShimmer columns={7} rows={7} />
+  }
 
   if (!challenges.length) {
     return (

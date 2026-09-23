@@ -9,9 +9,10 @@ import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { FirebasePushBanner } from '@/features/communication/components/FirebasePushBanner'
 import { diagnoseTrayPush } from '@/features/communication/lib/deliveryDiagnosis'
+import { PageDataGate } from '@/components/ui/Shimmer'
 
 export function NotificationsPage() {
-  const { notifications, deleteNotification } = useContent()
+  const { notifications, deleteNotification, hydrating } = useContent()
   const navigate = useNavigate()
   const [filter, setFilter] = useState('All')
   const [confirm, setConfirm] = useState(null)
@@ -21,6 +22,7 @@ export function NotificationsPage() {
   }, [filter, notifications])
 
   return (
+    <PageDataGate loading={hydrating} hasData={notifications.length > 0} columns={8} rows={7}>
     <div className="page">
       <FirebasePushBanner />
 
@@ -95,5 +97,6 @@ export function NotificationsPage() {
         }}
       />
     </div>
+    </PageDataGate>
   )
 }

@@ -4,9 +4,10 @@ import { Search } from 'lucide-react'
 import { FilterPills } from '@/components/ui/FilterPills'
 import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
+import { PageDataGate } from '@/components/ui/Shimmer'
 
 export function TicketsPage() {
-  const { tickets } = useContent()
+  const { tickets, hydrating } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('All')
@@ -19,6 +20,7 @@ export function TicketsPage() {
   }, [query, status, tickets])
 
   return (
+    <PageDataGate loading={hydrating} hasData={tickets.length > 0} columns={6} rows={7}>
     <div className="page">
       <div className="toolbar">
         <label className="search-field">
@@ -59,5 +61,6 @@ export function TicketsPage() {
         </table>
       </section>
     </div>
+    </PageDataGate>
   )
 }

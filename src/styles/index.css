@@ -1691,6 +1691,13 @@ button {
   object-fit: contain;
 }
 
+.boot-shimmer {
+  width: min(240px, 70vw);
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+
 .sync-banner {
   margin-bottom: 16px;
   padding: 12px 14px;
@@ -1891,6 +1898,95 @@ button {
 @keyframes loader-slide {
   from { background-position: 100% 0; }
   to { background-position: -100% 0; }
+}
+
+/* --- Shimmer / skeleton loaders --- */
+.shimmer {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    #ece8e1 0%,
+    #f7f4ee 45%,
+    #ece8e1 90%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-slide 1.15s ease-in-out infinite;
+}
+
+@keyframes shimmer-slide {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+.shimmer-line {
+  height: 12px;
+  width: 100%;
+}
+
+.shimmer-lg {
+  height: 22px;
+}
+
+.shimmer-w-20 { width: 20%; }
+.shimmer-w-30 { width: 30%; }
+.shimmer-w-40 { width: 40%; }
+.shimmer-w-50 { width: 50%; }
+.shimmer-w-60 { width: 60%; }
+.shimmer-w-70 { width: 70%; }
+
+.shimmer-pill {
+  height: 32px;
+  width: 72px;
+  border-radius: 999px;
+}
+
+.shimmer-btn {
+  height: 40px;
+  width: 132px;
+  border-radius: 999px;
+  margin-left: auto;
+}
+
+.shimmer-toolbar {
+  margin-bottom: 14px;
+}
+
+.shimmer-toolbar-search {
+  height: 40px;
+  width: min(280px, 100%);
+  border-radius: 999px;
+}
+
+.shimmer-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.shimmer-thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  margin-bottom: 10px;
+}
+
+.shimmer-chart {
+  height: 220px;
+  width: 100%;
+  border-radius: 14px;
+}
+
+.shimmer-card {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer,
+  .top-loader {
+    animation: none;
+  }
 }
 
 .list-row.is-pending,

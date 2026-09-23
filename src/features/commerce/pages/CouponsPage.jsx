@@ -9,6 +9,7 @@ import { formatLongDate } from '@/lib/utils/csv'
 import { usePersist } from '@/hooks/usePersist'
 import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
+import { PageDataGate } from '@/components/ui/Shimmer'
 
 const emptyCoupon = {
   code: '',
@@ -21,7 +22,7 @@ const emptyCoupon = {
 }
 
 export function CouponsPage() {
-  const { coupons, addCoupon, updateCoupon, deleteCoupon } = useContent()
+  const { coupons, addCoupon, updateCoupon, deleteCoupon, hydrating } = useContent()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('All')
   const [open, setOpen] = useState(false)
@@ -78,6 +79,7 @@ export function CouponsPage() {
   }
 
   return (
+    <PageDataGate loading={hydrating} hasData={coupons.length > 0} columns={7} rows={6}>
     <div className="page">
       <div className="toolbar">
         <label className="search-field">
@@ -181,5 +183,6 @@ export function CouponsPage() {
         }}
       />
     </div>
+    </PageDataGate>
   )
 }
