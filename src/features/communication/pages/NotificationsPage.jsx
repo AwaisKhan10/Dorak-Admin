@@ -8,9 +8,11 @@ import { paths } from '@/app/router/paths'
 import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { FirebasePushBanner } from '@/features/communication/components/FirebasePushBanner'
+import { diagnoseTrayPush } from '@/features/communication/lib/deliveryDiagnosis'
+import { PageDataGate } from '@/components/ui/Shimmer'
 
 export function NotificationsPage() {
-  const { notifications, deleteNotification } = useContent()
+  const { notifications, deleteNotification, hydrating } = useContent()
   const navigate = useNavigate()
   const [filter, setFilter] = useState('All')
   const [confirm, setConfirm] = useState(null)
@@ -20,6 +22,7 @@ export function NotificationsPage() {
   }, [filter, notifications])
 
   return (
+    <PageDataGate loading={hydrating} hasData={notifications.length > 0} columns={8} rows={7}>
     <div className="page">
       <FirebasePushBanner />
 
@@ -42,18 +45,27 @@ export function NotificationsPage() {
               <th>Audience</th>
               <th>Sent / Scheduled</th>
               <th>Delivered</th>
+              <th>Tray push</th>
               <th>Failed</th>
               <th>Status</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((item) => (
+            {rows.map((item) => {
+              const tray = diagnoseTrayPush(item)
+              return (
               <tr key={item.id} className="click-row" onClick={() => navigate(paths.notificationDetail(item.id))}>
                 <td>{item.title}</td>
                 <td><strong>{item.audience}</strong></td>
                 <td><strong>{item.sent}</strong></td>
                 <td><strong>{item.delivered}</strong></td>
+                <td>
+                  <strong className={tray.tone === 'ok' ? 'status-green' : tray.tone === 'error' ? 'status-red' : 'status-muted'}>
+                    {tray.label}
+                  </strong>
+                  <div style={{ fontSize: 12, color: 'var(--muted, #6b7280)', marginTop: 4, maxWidth: 220 }}>{tray.hint}</div>
+                </td>
                 <td><strong>{item.failed}</strong></td>
                 <td className={item.status === 'Sent' ? 'status-green' : 'status-muted'}>{item.status}</td>
                 <td onClick={(event) => event.stopPropagation()}>
@@ -68,7 +80,7 @@ export function NotificationsPage() {
                   </div>
                 </td>
               </tr>
-            ))}
+            )})}
           </tbody>
         </table>
       </section>
@@ -85,5 +97,6 @@ export function NotificationsPage() {
         }}
       />
     </div>
+    </PageDataGate>
   )
 }

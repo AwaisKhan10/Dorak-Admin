@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { Header } from '@/components/layout/Header'
-import { BootScreen } from '@/components/layout/BootScreen'
 import { PageHeaderContext } from '@/components/layout/pageHeader'
+import { DashboardShimmer, TableShimmer, CategoriesShimmer } from '@/components/ui/Shimmer'
 import { paths } from '@/app/router/paths'
 import { useContent } from '@/features/content/context/ContentContext'
 
@@ -54,6 +54,13 @@ function pageMeta(pathname) {
   return { title: 'Dorak Admin' }
 }
 
+function InitialPageShimmer({ pathname }) {
+  if (pathname === paths.dashboard) return <DashboardShimmer />
+  if (pathname.startsWith(paths.categories)) return <CategoriesShimmer />
+  if (pathname.startsWith(paths.media)) return <TableShimmer columns={4} rows={8} />
+  return <TableShimmer columns={5} rows={7} />
+}
+
 export function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [override, setOverride] = useState(null)
@@ -61,14 +68,12 @@ export function AdminLayout() {
   const { hydrating, ready, syncError } = useContent()
   const meta = { ...pageMeta(pathname), ...override }
 
-  if (!ready) return <BootScreen label="Loading admin data..." />
-
   return (
     <PageHeaderContext.Provider value={setOverride}>
       <div className="admin-shell">
         <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
         <div className="admin-main">
-          {hydrating ? <div className="top-loader" /> : null}
+          {hydrating || !ready ? <div className="top-loader" /> : null}
           <Header
             title={meta.title}
             backTo={meta.backTo}
@@ -76,7 +81,7 @@ export function AdminLayout() {
           />
           <main className="admin-content">
             {syncError ? <p className="sync-banner">{syncError}</p> : null}
-            <Outlet />
+            {!ready ? <InitialPageShimmer pathname={pathname} /> : <Outlet />}
           </main>
         </div>
       </div>

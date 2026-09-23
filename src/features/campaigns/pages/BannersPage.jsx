@@ -6,6 +6,7 @@ import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
+import { PageDataGate } from '@/components/ui/Shimmer'
 
 const filters = [
   { id: 'all', label: 'All' },
@@ -23,7 +24,7 @@ function formatRange(start, end) {
 }
 
 export function BannersPage() {
-  const { banners, deleteBanner } = useContent()
+  const { banners, deleteBanner, hydrating } = useContent()
   const navigate = useNavigate()
   const [filter, setFilter] = useState('all')
   const [confirm, setConfirm] = useState(null)
@@ -34,6 +35,7 @@ export function BannersPage() {
   }, [banners, filter])
 
   return (
+    <PageDataGate loading={hydrating} hasData={banners.length > 0} columns={5} rows={6}>
     <div className="page">
       <div className="toolbar">
         <div className="filter-pills">
@@ -106,5 +108,6 @@ export function BannersPage() {
         }}
       />
     </div>
+    </PageDataGate>
   )
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Card } from '@/components/ui/Card'
+import { Shimmer, StatCardsShimmer, DashboardShimmer } from '@/components/ui/Shimmer'
 import { StatCard } from '@/features/dashboard/components/StatCard'
 import { RevenueChart } from '@/features/dashboard/components/RevenueChart'
 import { ActivityList } from '@/features/dashboard/components/ActivityList'
@@ -23,6 +24,7 @@ export function DashboardPage() {
   const [activity, setActivity] = useState([])
   const [playedGames, setPlayedGames] = useState([])
   const [error, setError] = useState('')
+  const [initialLoading, setInitialLoading] = useState(true)
   const [chartLoading, setChartLoading] = useState(false)
   const [gamesLoading, setGamesLoading] = useState(false)
 
@@ -64,7 +66,10 @@ export function DashboardPage() {
       const failed = [statsResult, revenueResult].find((result) => result.status === 'rejected')
       setError(failed && !hasApiValues ? failed.reason?.message || 'Dashboard request failed' : '')
     }).finally(() => {
-      if (!cancelled) setChartLoading(false)
+      if (!cancelled) {
+        setChartLoading(false)
+        setInitialLoading(false)
+      }
     })
     return () => {
       cancelled = true
@@ -98,13 +103,21 @@ export function DashboardPage() {
     }
   }, [gamePeriod])
 
+  if (initialLoading && !stats.length) {
+    return <DashboardShimmer />
+  }
+
   return (
     <div className="dashboard">
       {error ? <p className="sync-banner">{error}</p> : null}
       <div className="stat-row">
-        {stats.map((item) => (
-          <StatCard key={item.id} label={item.label} value={item.value} />
-        ))}
+        {chartLoading && !stats.length ? (
+          <StatCardsShimmer count={4} />
+        ) : (
+          stats.map((item) => (
+            <StatCard key={item.id} label={item.label} value={item.value} />
+          ))
+        )}
       </div>
 
       <div className="dashboard-mid">
@@ -118,20 +131,35 @@ export function DashboardPage() {
                   type="button"
                   className={chartRange === item.id ? 'seg is-on' : 'seg'}
                   onClick={() => setChartRange(item.id)}
+                  disabled={chartLoading}
                 >
                   {item.label}
                 </button>
               ))}
             </div>
           </div>
-          {chartLoading ? <p className="empty-copy">Updating chart...</p> : <RevenueChart data={series} />}
+          {chartLoading ? <Shimmer className="shimmer-chart" /> : <RevenueChart data={series} />}
         </Card>
 
         <Card className="activity-card">
           <div className="card-head">
             <h3>Recent Activity</h3>
           </div>
-          <ActivityList items={activity} />
+          {!activity.length ? (
+            <div aria-busy="true">
+              {[0, 1, 2, 3].map((index) => (
+                <div key={index} style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 14 }}>
+                  <Shimmer className="shimmer-avatar" />
+                  <div style={{ flex: 1, display: 'grid', gap: 6 }}>
+                    <Shimmer className="shimmer-line shimmer-w-70" />
+                    <Shimmer className="shimmer-line shimmer-w-40" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <ActivityList items={activity} />
+          )}
         </Card>
       </div>
 
@@ -145,13 +173,26 @@ export function DashboardPage() {
                 type="button"
                 className={gamePeriod === item.id ? 'seg is-week' : 'seg'}
                 onClick={() => setGamePeriod(item.id)}
+                disabled={gamesLoading}
               >
                 {item.label}
               </button>
             ))}
           </div>
         </div>
-        {gamesLoading ? <p className="empty-copy">Updating games...</p> : <PlayedGamesTable rows={playedGames} />}
+        {gamesLoading && !playedGames.length ? (
+          <div aria-busy="true">
+            {[0, 1, 2, 3, 4].map((index) => (
+              <div key={index} style={{ display: 'flex', gap: 16, marginBottom: 12 }}>
+                <Shimmer className="shimmer-line shimmer-w-40" />
+                <Shimmer className="shimmer-line shimmer-w-20" />
+                <Shimmer className="shimmer-line shimmer-w-20" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <PlayedGamesTable rows={playedGames} />
+        )}
       </Card>
     </div>
   )

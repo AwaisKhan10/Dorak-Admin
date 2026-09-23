@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { DashboardShimmer } from '@/components/ui/Shimmer'
 import { StatCard } from '@/features/dashboard/components/StatCard'
 import { RevenueChart } from '@/features/dashboard/components/RevenueChart'
 import { dashboardApi } from '@/services/admin'
@@ -30,9 +31,11 @@ export function ReportsPage() {
   const [reports, setReports] = useState({})
   const [summary, setSummary] = useState({})
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let cancelled = false
+    setLoading(true)
     Promise.all([
       dashboardApi.stats(),
       dashboardApi.revenue('30d'),
@@ -49,6 +52,9 @@ export function ReportsPage() {
       .catch((err) => {
         if (!cancelled) setError(err.message)
       })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
     return () => {
       cancelled = true
     }
@@ -56,6 +62,8 @@ export function ReportsPage() {
 
   const commerce = summary.commerce || reports.commerce || {}
   const seasons = summary.seasons || reports.seasons || []
+
+  if (loading) return <DashboardShimmer />
 
   return (
     <div className="page reports-page">

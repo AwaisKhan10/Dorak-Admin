@@ -1,9 +1,11 @@
 import { useContent } from '@/features/content/context/ContentContext'
+import { PageDataGate } from '@/components/ui/Shimmer'
 
 export function InboxPage() {
-  const { inbox, unreadCount, markInboxRead, markInboxAllRead } = useContent()
+  const { inbox, unreadCount, markInboxRead, markInboxAllRead, hydrating } = useContent()
 
   return (
+    <PageDataGate loading={hydrating} hasData={inbox.length > 0} columns={3} rows={6}>
     <div className="page">
       <div className="toolbar">
         <p className="modal-copy">{unreadCount} unread</p>
@@ -30,5 +32,6 @@ export function InboxPage() {
         )}
       </section>
     </div>
+    </PageDataGate>
   )
 }

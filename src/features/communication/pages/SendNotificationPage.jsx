@@ -7,7 +7,7 @@ import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
 import { usePersist } from '@/hooks/usePersist'
 import { getToast } from '@/components/ui/Toast'
-import { toastForPushResult } from '@/features/communication/lib/pushResultToast'
+import { formatPushErrors, toastForPushResult } from '@/features/communication/lib/pushResultToast'
 import { FirebasePushBanner } from '@/features/communication/components/FirebasePushBanner'
 
 export function SendNotificationPage() {
@@ -55,6 +55,7 @@ export function SendNotificationPage() {
   const previewTitle = form.title.trim() || 'Summer Sale — 20% off'
   const previewBody = form.body.trim() || 'Open the store and grab your pack.'
   const push = lastResult?.pushResult
+  const pushErrors = formatPushErrors(push?.errors)
 
   return (
     <div className="notify-layout">
@@ -108,7 +109,7 @@ export function SendNotificationPage() {
             {push ? (
               <p>
                 <strong>pushResult:</strong> sent={push.sent} failed={push.failed} tokens={push.tokens} reason={push.reason}
-                {Array.isArray(push.errors) && push.errors.length ? ` · errors: ${push.errors.join('; ')}` : ''}
+                {pushErrors ? ` · errors: ${pushErrors}` : ''}
               </p>
             ) : null}
           </section>

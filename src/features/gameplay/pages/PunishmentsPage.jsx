@@ -8,6 +8,7 @@ import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { usePersist } from '@/hooks/usePersist'
+import { PageDataGate } from '@/components/ui/Shimmer'
 
 const filters = [
   { id: 'all', label: 'All' },
@@ -16,7 +17,7 @@ const filters = [
 ]
 
 export function PunishmentsPage() {
-  const { punishments, addPunishment, updatePunishment, deletePunishment } = useContent()
+  const { punishments, addPunishment, updatePunishment, deletePunishment, hydrating } = useContent()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('active')
   const [open, setOpen] = useState(false)
@@ -55,6 +56,7 @@ export function PunishmentsPage() {
   }
 
   return (
+    <PageDataGate loading={hydrating} hasData={punishments.length > 0} columns={4} rows={5}>
     <div className="page">
       <div className="toolbar">
         <label className="search-field">
@@ -145,5 +147,6 @@ export function PunishmentsPage() {
         }}
       />
     </div>
+    </PageDataGate>
   )
 }

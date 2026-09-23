@@ -3,9 +3,10 @@ import { Button } from '@/components/ui/Button'
 import { SelectField } from '@/components/ui/Fields'
 import { useContent } from '@/features/content/context/ContentContext'
 import { downloadCsv } from '@/lib/utils/csv'
+import { PageDataGate } from '@/components/ui/Shimmer'
 
 export function ActivityLogPage() {
-  const { activity, admins } = useContent()
+  const { activity, admins, hydrating } = useContent()
   const [admin, setAdmin] = useState('All admins')
   const [action, setAction] = useState('All actions')
 
@@ -18,6 +19,7 @@ export function ActivityLogPage() {
   }, [action, activity, admin])
 
   return (
+    <PageDataGate loading={hydrating} hasData={activity.length > 0} columns={4} rows={8}>
     <div className="page">
       <div className="toolbar">
         <Button onClick={() => downloadCsv('activity.csv', [
@@ -69,5 +71,6 @@ export function ActivityLogPage() {
         </table>
       </section>
     </div>
+    </PageDataGate>
   )
 }

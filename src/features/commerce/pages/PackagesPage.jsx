@@ -6,6 +6,7 @@ import { TextField } from '@/components/ui/Fields'
 import { Toggle } from '@/components/ui/Toggle'
 import { useContent } from '@/features/content/context/ContentContext'
 import { usePersist } from '@/hooks/usePersist'
+import { PageDataGate } from '@/components/ui/Shimmer'
 
 const emptyPackage = {
   label: 'Bundle',
@@ -18,7 +19,7 @@ const emptyPackage = {
 }
 
 export function PackagesPage() {
-  const { packages, addPackage, updatePackage } = useContent()
+  const { packages, addPackage, updatePackage, hydrating } = useContent()
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyPackage)
@@ -62,6 +63,7 @@ export function PackagesPage() {
   }
 
   return (
+    <PageDataGate loading={hydrating} hasData={packages.length > 0} columns={5} rows={5}>
     <div className="page">
       <div className="toolbar">
         <Button onClick={openAdd}>
@@ -120,5 +122,6 @@ export function PackagesPage() {
         <button type="button" className="modal-x" onClick={() => setOpen(false)} aria-label="Close">×</button>
       </Modal>
     </div>
+    </PageDataGate>
   )
 }
