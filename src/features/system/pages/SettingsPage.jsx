@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { SelectField, TextField } from '@/components/ui/Fields'
 import { Toggle } from '@/components/ui/Toggle'
+import { Shimmer, StatCardsShimmer } from '@/components/ui/Shimmer'
 import { IntegrationsPanel } from '@/features/system/components/IntegrationsPanel'
 import { useContent } from '@/features/content/context/ContentContext'
 import { usePersist } from '@/hooks/usePersist'
@@ -10,10 +11,15 @@ const tabs = ['App Settings', 'Session Defaults', 'Legal & Links', 'Integrations
 const modeNames = ['Dorak', 'True or False', 'Multiple Choice', 'Punishment', 'Situations', 'Golden Question']
 
 export function SettingsPage() {
-  const { settings, updateSettings } = useContent()
+  const { settings, updateSettings, isLoaded } = useContent()
   const [tab, setTab] = useState('App Settings')
   const [draft, setDraft] = useState(settings)
   const [saving, persist] = usePersist()
+  const settingsReady = isLoaded('settings')
+
+  useEffect(() => {
+    setDraft(settings)
+  }, [settings])
 
   async function save() {
     await persist(
@@ -30,6 +36,26 @@ export function SettingsPage() {
   function scrollTo(id) {
     setTab(id)
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  if (!settingsReady) {
+    return (
+      <div className="page settings-page" aria-busy="true" aria-label="Loading settings">
+        <div className="settings-tabs" style={{ marginBottom: 18, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <Shimmer className="shimmer-pill" />
+          <Shimmer className="shimmer-pill" />
+          <Shimmer className="shimmer-pill" />
+          <Shimmer className="shimmer-pill" />
+        </div>
+        <StatCardsShimmer count={2} />
+        <div className="card shimmer-card" style={{ padding: 18, marginTop: 16 }}>
+          <Shimmer className="shimmer-line shimmer-w-40 shimmer-lg" style={{ marginBottom: 14 }} />
+          <Shimmer className="shimmer-line shimmer-w-70" style={{ marginBottom: 10 }} />
+          <Shimmer className="shimmer-line shimmer-w-50" style={{ marginBottom: 10 }} />
+          <Shimmer className="shimmer-line shimmer-w-60" />
+        </div>
+      </div>
+    )
   }
 
   return (

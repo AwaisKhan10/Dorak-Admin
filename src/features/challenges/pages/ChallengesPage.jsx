@@ -12,7 +12,7 @@ import { TableShimmer } from '@/components/ui/Shimmer'
 import { DataBody } from '@/components/ui/DataReady'
 
 export function ChallengesPage() {
-  const { challenges, categories, games, seasons, updateChallenge, deleteChallenge, hydrating, isResourceLoading, isLoaded } = useContent()
+  const { challenges, categories, games, seasons, updateChallenge, deleteChallenge, isResourceLoading, isLoaded } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [categoryId, setCategoryId] = useState('')

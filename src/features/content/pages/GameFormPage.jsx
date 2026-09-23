@@ -6,6 +6,7 @@ import { SelectField, TextArea, TextField } from '@/components/ui/Fields'
 import { Toggle } from '@/components/ui/Toggle'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
+import { FormShimmer } from '@/components/ui/Shimmer'
 import { paths } from '@/app/router/paths'
 import { usePersist } from '@/hooks/usePersist'
 
@@ -21,7 +22,7 @@ export function GameFormPage() {
   const { gameId } = useParams()
   const isEdit = Boolean(gameId)
   const navigate = useNavigate()
-  const { categories, games, addGame, updateGame, deleteGame } = useContent()
+  const { categories, games, addGame, updateGame, deleteGame, isResourceLoading, isLoaded } = useContent()
   const existing = games.find((game) => game.id === gameId)
   const [form, setForm] = useState(() =>
     existing
@@ -38,10 +39,11 @@ export function GameFormPage() {
   const [saving, persist] = usePersist()
 
   const canSave = useMemo(() => form.name.trim() && form.categoryId, [form])
+  const gamesLoading = isResourceLoading('games', games)
 
-  if (isEdit && !existing) {
-    return <Navigate to={paths.categories} replace />
-  }
+  if (isEdit && !existing && gamesLoading) return <FormShimmer />
+  if (isEdit && !existing && isLoaded('games')) return <Navigate to={paths.categories} replace />
+  if (isEdit && !existing) return <FormShimmer />
 
   function update(patch) {
     setForm((prev) => ({ ...prev, ...patch }))

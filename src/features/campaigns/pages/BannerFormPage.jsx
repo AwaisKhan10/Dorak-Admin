@@ -5,6 +5,7 @@ import { Dropzone } from '@/components/ui/Dropzone'
 import { SelectField, TextField } from '@/components/ui/Fields'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
+import { FormShimmer } from '@/components/ui/Shimmer'
 import { paths } from '@/app/router/paths'
 import { usePersist } from '@/hooks/usePersist'
 
@@ -23,14 +24,17 @@ export function BannerFormPage() {
   const { bannerId } = useParams()
   const isEdit = Boolean(bannerId)
   const navigate = useNavigate()
-  const { banners, addBanner, updateBanner, deleteBanner } = useContent()
+  const { banners, addBanner, updateBanner, deleteBanner, isResourceLoading, isLoaded } = useContent()
   const existing = banners.find((item) => item.id === bannerId)
   const [form, setForm] = useState(() => ({ ...emptyForm, ...(existing || {}) }))
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [saving, persist] = usePersist()
   const canSave = useMemo(() => form.name.trim(), [form])
+  const bannersLoading = isResourceLoading('banners', banners)
 
-  if (isEdit && !existing) return <Navigate to={paths.banners} replace />
+  if (isEdit && !existing && bannersLoading) return <FormShimmer />
+  if (isEdit && !existing && isLoaded('banners')) return <Navigate to={paths.banners} replace />
+  if (isEdit && !existing) return <FormShimmer />
 
   function update(patch) {
     setForm((prev) => ({ ...prev, ...patch }))

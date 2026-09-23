@@ -12,7 +12,7 @@ import { diagnoseTrayPush } from '@/features/communication/lib/deliveryDiagnosis
 import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 export function NotificationsPage() {
-  const { notifications, deleteNotification, hydrating, isResourceLoading, isLoaded } = useContent()
+  const { notifications, deleteNotification, isResourceLoading, isLoaded } = useContent()
   const navigate = useNavigate()
   const [filter, setFilter] = useState('All')
   const [confirm, setConfirm] = useState(null)

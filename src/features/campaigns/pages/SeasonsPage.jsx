@@ -15,7 +15,7 @@ const filters = [
 ]
 
 export function SeasonsPage() {
-  const { seasons, updateSeason, deleteSeason, hydrating, isResourceLoading, isLoaded } = useContent()
+  const { seasons, updateSeason, deleteSeason, isResourceLoading, isLoaded } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')

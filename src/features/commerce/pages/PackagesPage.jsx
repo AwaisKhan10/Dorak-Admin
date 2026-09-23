@@ -19,7 +19,7 @@ const emptyPackage = {
 }
 
 export function PackagesPage() {
-  const { packages, addPackage, updatePackage, hydrating, isResourceLoading, isLoaded } = useContent()
+  const { packages, addPackage, updatePackage, isResourceLoading, isLoaded } = useContent()
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyPackage)

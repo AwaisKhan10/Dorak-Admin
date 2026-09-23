@@ -25,7 +25,7 @@ function thumb(name, image) {
 }
 
 export function CategoriesPage() {
-  const { categories, games, hydrating, updateCategory, updateGame, deleteCategory, deleteGame, isResourceLoading, isLoaded } = useContent()
+  const { categories, games, updateCategory, updateGame, deleteCategory, deleteGame, isResourceLoading, isLoaded } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')
@@ -124,6 +124,24 @@ export function CategoriesPage() {
       </div>
 
       <div className="list-stack">
+        {!visibleGames.length && !visibleCategories.length ? (
+          <EmptyState
+            icon={FolderOpen}
+            title={query || filter !== 'all' ? 'No matches found' : 'No categories or games yet'}
+            description={
+              query || filter !== 'all'
+                ? 'Try another search or filter.'
+                : 'Create a category first, then add games under it.'
+            }
+            action={(
+              <Button onClick={() => { setEditingCategory(null); setAddOpen(true) }}>
+                <Plus size={16} /> Add Category
+              </Button>
+            )}
+            compact
+          />
+        ) : null}
+
         {visibleGames.map((game) => (
           <article key={game.id} className={game.pending ? 'list-row is-pending' : 'list-row'}>
             {thumb(game.name, game.image)}

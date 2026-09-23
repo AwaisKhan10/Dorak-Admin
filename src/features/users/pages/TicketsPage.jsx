@@ -7,7 +7,7 @@ import { paths } from '@/app/router/paths'
 import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 export function TicketsPage() {
-  const { tickets, hydrating, isResourceLoading, isLoaded } = useContent()
+  const { tickets, isResourceLoading, isLoaded } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('All')

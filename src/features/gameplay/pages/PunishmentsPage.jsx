@@ -17,7 +17,7 @@ const filters = [
 ]
 
 export function PunishmentsPage() {
-  const { punishments, addPunishment, updatePunishment, deletePunishment, hydrating, isResourceLoading, isLoaded } = useContent()
+  const { punishments, addPunishment, updatePunishment, deletePunishment, isResourceLoading, isLoaded } = useContent()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('active')
   const [open, setOpen] = useState(false)

@@ -107,6 +107,47 @@ export function CategoriesShimmer() {
   )
 }
 
+/** Detail / edit pages while the target record is still hydrating. */
+export function DetailShimmer({ cards = 3 }) {
+  return (
+    <div className="page" aria-busy="true" aria-label="Loading details">
+      <StatCardsShimmer count={Math.min(cards, 4)} />
+      <div className="card shimmer-card" style={{ padding: 18, marginTop: 16 }}>
+        <Shimmer className="shimmer-line shimmer-w-40 shimmer-lg" style={{ marginBottom: 16 }} />
+        {range(5).map((index) => (
+          <div key={index} style={{ display: 'flex', gap: 16, marginBottom: 12 }}>
+            <Shimmer className="shimmer-line shimmer-w-30" />
+            <Shimmer className="shimmer-line shimmer-w-50" />
+          </div>
+        ))}
+      </div>
+      <div className="card shimmer-card" style={{ padding: 18, marginTop: 16 }}>
+        <Shimmer className="shimmer-line shimmer-w-50 shimmer-lg" style={{ marginBottom: 14 }} />
+        <Shimmer className="shimmer-line shimmer-w-70" style={{ marginBottom: 10 }} />
+        <Shimmer className="shimmer-line shimmer-w-60" style={{ marginBottom: 10 }} />
+        <Shimmer className="shimmer-line shimmer-w-40" />
+      </div>
+    </div>
+  )
+}
+
+export function FormShimmer() {
+  return (
+    <div className="page" aria-busy="true" aria-label="Loading form">
+      <div className="card shimmer-card" style={{ padding: 18 }}>
+        <Shimmer className="shimmer-line shimmer-w-40 shimmer-lg" style={{ marginBottom: 18 }} />
+        <div style={{ display: 'grid', gap: 12 }}>
+          <Shimmer className="shimmer-line shimmer-w-70" />
+          <Shimmer className="shimmer-line shimmer-w-50" />
+          <Shimmer className="shimmer-thumb" style={{ width: '100%', height: 120, borderRadius: 12 }} />
+          <Shimmer className="shimmer-line shimmer-w-60" />
+          <Shimmer className="shimmer-line shimmer-w-40" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function DashboardShimmer() {
   return (
     <div className="dashboard" aria-busy="true" aria-label="Loading dashboard">

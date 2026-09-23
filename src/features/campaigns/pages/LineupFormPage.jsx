@@ -7,6 +7,7 @@ import { TagSelect } from '@/components/ui/TagSelect'
 import { Toggle } from '@/components/ui/Toggle'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
+import { FormShimmer } from '@/components/ui/Shimmer'
 import { paths } from '@/app/router/paths'
 import { usePersist } from '@/hooks/usePersist'
 
@@ -23,14 +24,17 @@ export function LineupFormPage() {
   const { lineupId } = useParams()
   const isEdit = Boolean(lineupId)
   const navigate = useNavigate()
-  const { lineups, seasons, games, addLineup, updateLineup, deleteLineup } = useContent()
+  const { lineups, seasons, games, addLineup, updateLineup, deleteLineup, isResourceLoading, isLoaded } = useContent()
   const existing = lineups.find((item) => item.id === lineupId)
   const [form, setForm] = useState(() => ({ ...emptyForm, ...(existing || {}), games: existing?.games || [] }))
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [saving, persist] = usePersist()
   const canSave = useMemo(() => form.name.trim(), [form])
+  const lineupsLoading = isResourceLoading('lineups', lineups)
 
-  if (isEdit && !existing) return <Navigate to={paths.lineups} replace />
+  if (isEdit && !existing && lineupsLoading) return <FormShimmer />
+  if (isEdit && !existing && isLoaded('lineups')) return <Navigate to={paths.lineups} replace />
+  if (isEdit && !existing) return <FormShimmer />
 
   function update(patch) {
     setForm((prev) => ({ ...prev, ...patch }))

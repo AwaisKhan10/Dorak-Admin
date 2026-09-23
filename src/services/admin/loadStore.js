@@ -3,7 +3,7 @@ import { inboxApi, resources, settingsApi } from '@/services/admin'
 import { isBusyError } from '@/lib/errors/appError'
 
 /** Needed before the shell feels usable. */
-const CRITICAL = ['categories', 'games']
+const CRITICAL = ['categories', 'games', 'topics']
 
 /** Heavy / less urgent — still loaded in parallel after critical wave. */
 const DEFERRED = ['transactions', 'activity', 'media', 'notifications', 'tickets', 'appUsers']

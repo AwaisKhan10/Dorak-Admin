@@ -7,6 +7,7 @@ import { TagSelect } from '@/components/ui/TagSelect'
 import { Toggle } from '@/components/ui/Toggle'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
+import { FormShimmer } from '@/components/ui/Shimmer'
 import { paths } from '@/app/router/paths'
 import { usePersist } from '@/hooks/usePersist'
 
@@ -26,14 +27,17 @@ export function SeasonFormPage() {
   const { seasonId } = useParams()
   const isEdit = Boolean(seasonId)
   const navigate = useNavigate()
-  const { seasons, games, challenges, addSeason, updateSeason, deleteSeason } = useContent()
+  const { seasons, games, challenges, addSeason, updateSeason, deleteSeason, isResourceLoading, isLoaded } = useContent()
   const existing = seasons.find((item) => item.id === seasonId)
   const [form, setForm] = useState(() => ({ ...emptyForm, ...(existing || {}), linkedChallenges: existing?.linkedChallenges || [] }))
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [saving, persist] = usePersist()
   const canSave = useMemo(() => form.name.trim(), [form])
+  const seasonsLoading = isResourceLoading('seasons', seasons)
 
-  if (isEdit && !existing) return <Navigate to={paths.seasons} replace />
+  if (isEdit && !existing && seasonsLoading) return <FormShimmer />
+  if (isEdit && !existing && isLoaded('seasons')) return <Navigate to={paths.seasons} replace />
+  if (isEdit && !existing) return <FormShimmer />
 
   function update(patch) {
     setForm((prev) => ({ ...prev, ...patch }))

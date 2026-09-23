@@ -6,7 +6,7 @@ import { downloadCsv } from '@/lib/utils/csv'
 import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 
 export function ActivityLogPage() {
-  const { activity, admins, hydrating, isResourceLoading, isLoaded } = useContent()
+  const { activity, admins, isResourceLoading, isLoaded } = useContent()
   const [admin, setAdmin] = useState('All admins')
   const [action, setAction] = useState('All actions')
 

@@ -15,7 +15,7 @@ const filters = [
 ]
 
 export function LineupsPage() {
-  const { lineups, seasons, updateLineup, deleteLineup, hydrating, isResourceLoading, isLoaded } = useContent()
+  const { lineups, seasons, updateLineup, deleteLineup, isResourceLoading, isLoaded } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('active')

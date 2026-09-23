@@ -45,7 +45,7 @@ export function MediaCard({ item, selected, onClick }) {
 }
 
 export function UploadMediaModal({ open, onClose }) {
-  const { addMedia, isResourceLoading, isLoaded } = useContent()
+  const { addMedia } = useContent()
   const inputRef = useRef(null)
   const [queue, setQueue] = useState([])
   const [uploading, setUploading] = useState(false)
@@ -127,11 +127,12 @@ export function UploadMediaModal({ open, onClose }) {
 }
 
 export function SelectMediaModal({ open, onClose, onSelect }) {
-  const { media, hydrating } = useContent()
+  const { media, isResourceLoading } = useContent()
   const [tab, setTab] = useState('all')
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState(null)
   const tally = counts(media)
+  const loading = isResourceLoading('media', media)
   const rows = media.filter((item) => (tab === 'all' || item.type === tab) && item.name.toLowerCase().includes(query.toLowerCase()))
 
   return (
@@ -141,22 +142,37 @@ export function SelectMediaModal({ open, onClose, onSelect }) {
       <div className="media-tabs">
         {tabs.map((item) => (
           <button key={item.id} type="button" className={tab === item.id ? 'tab is-on' : 'tab'} onClick={() => setTab(item.id)}>
-            {item.label}
+            {item.label} ({tally[item.id]})
           </button>
         ))}
       </div>
       <label className="search-field">
         <Search size={16} />
-        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search challenges..." />
+        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search media..." />
       </label>
-      <div className="media-grid compact">
-        {rows.slice(0, 4).map((item) => (
-          <MediaCard key={item.id} item={item} selected={selected === item.id} onClick={() => setSelected(item.id)} />
-        ))}
-      </div>
+      {loading ? (
+        <div className="media-grid compact" aria-busy="true">
+          {[0, 1, 2, 3].map((index) => (
+            <div key={index} className="media-card card shimmer-card">
+              <span className="shimmer shimmer-thumb" aria-hidden="true" />
+              <span className="shimmer shimmer-line shimmer-w-70" aria-hidden="true" />
+              <span className="shimmer shimmer-line shimmer-w-40" aria-hidden="true" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="media-grid compact">
+          {rows.slice(0, 8).map((item) => (
+            <MediaCard key={item.id} item={item} selected={selected === item.id} onClick={() => setSelected(item.id)} />
+          ))}
+          {!rows.length ? (
+            <p className="modal-copy" style={{ gridColumn: '1 / -1' }}>No media in this tab yet.</p>
+          ) : null}
+        </div>
+      )}
       <Button
         className="btn-pill"
-        disabled={!selected}
+        disabled={!selected || loading}
         onClick={() => {
           onSelect(media.find((item) => item.id === selected))
           onClose()
@@ -172,7 +188,7 @@ export function SelectMediaModal({ open, onClose, onSelect }) {
 }
 
 export function MediaLibraryPage() {
-  const { media, hydrating } = useContent()
+  const { media, isResourceLoading, isLoaded } = useContent()
   const [tab, setTab] = useState('all')
   const [query, setQuery] = useState('')
   const [uploadOpen, setUploadOpen] = useState(false)
@@ -183,7 +199,7 @@ export function MediaLibraryPage() {
   )
 
   return (
-    <PageDataGate loading={isResourceLoading('media', media)} hasData={ media.length > 0 || isLoaded('media') } variant="cards" rows={8}>
+    <PageDataGate loading={isResourceLoading('media', media)} hasData={media.length > 0 || isLoaded('media')} variant="cards" rows={8}>
       <div className="page">
         <div className="toolbar">
           <div className="media-tabs">

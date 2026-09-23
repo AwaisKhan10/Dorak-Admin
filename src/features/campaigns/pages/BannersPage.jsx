@@ -24,7 +24,7 @@ function formatRange(start, end) {
 }
 
 export function BannersPage() {
-  const { banners, deleteBanner, hydrating, isResourceLoading, isLoaded } = useContent()
+  const { banners, deleteBanner, isResourceLoading, isLoaded } = useContent()
   const navigate = useNavigate()
   const [filter, setFilter] = useState('all')
   const [confirm, setConfirm] = useState(null)

@@ -19,7 +19,7 @@ const emptyHelper = {
 }
 
 export function HelpersPage() {
-  const { helpers, addHelper, updateHelper, deleteHelper, hydrating, isResourceLoading, isLoaded } = useContent()
+  const { helpers, addHelper, updateHelper, deleteHelper, isResourceLoading, isLoaded } = useContent()
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyHelper)
