@@ -4,6 +4,8 @@ import { ChevronDown } from 'lucide-react'
 import { navigation } from '@/config/navigation'
 import { WavyDivider } from '@/components/ui/WavyDivider'
 import { paths } from '@/app/router/paths'
+import { useAuth } from '@/features/auth/context/AuthContext'
+import { canAccessNavItem } from '@/lib/permissions'
 
 function MenuGlyph() {
   return (
@@ -42,6 +44,7 @@ function itemIsActive(item, pathname) {
 
 export function Sidebar({ open, onClose }) {
   const { pathname } = useLocation()
+  const { admin } = useAuth()
   const [openGroups, setOpenGroups] = useState({})
 
   useEffect(() => {
@@ -69,6 +72,8 @@ export function Sidebar({ open, onClose }) {
 
         <nav className="sidebar-nav">
           {navigation.map((group, index) => {
+            const visibleItems = group.items.filter((item) => canAccessNavItem(admin, item.label))
+            if (!visibleItems.length) return null
             const expanded = group.alwaysOpen || openGroups[group.id]
 
             return (
@@ -84,9 +89,9 @@ export function Sidebar({ open, onClose }) {
                   </button>
                 )}
 
-                {expanded && group.items.length > 0 ? (
+                {expanded && visibleItems.length > 0 ? (
                   <div className={group.alwaysOpen ? 'nav-sub' : 'nav-sub is-accordion'}>
-                    {group.items.map((item) => {
+                    {visibleItems.map((item) => {
                       if (!item.enabled) {
                         return (
                           <span key={item.label} className="nav-item is-disabled">
