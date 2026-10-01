@@ -51,13 +51,35 @@ function emptyForm() {
   }
 }
 
+function normalizeVariation(item = {}) {
+  const modes = Array.isArray(item.supportedModes) && item.supportedModes.length
+    ? item.supportedModes
+    : [item.mode || 'Standard Q&A']
+  return {
+    ...emptyVariation(),
+    ...item,
+    id: item.id || createId('var'),
+    open: item.open !== false,
+    content1Type: item.content1Type || 'Text',
+    content1: item.content1 || '',
+    content2Type: item.content2Type || 'Text',
+    content2: item.content2 || '',
+    answer: item.answer || '',
+    options: Array.isArray(item.options) && item.options.length ? item.options : ['', '', '', ''],
+    supportedModes: modes,
+    mode: modes[0],
+  }
+}
+
 function formFromExisting(existing) {
   const base = emptyForm()
   if (!existing) return base
   return {
     ...base,
     ...existing,
-    variations: Array.isArray(existing.variations) ? existing.variations : base.variations,
+    variations: Array.isArray(existing.variations)
+      ? existing.variations.map(normalizeVariation)
+      : base.variations,
     items: existing.items || base.items,
     hints: existing.hints || base.hints,
     questions: existing.questions || base.questions,

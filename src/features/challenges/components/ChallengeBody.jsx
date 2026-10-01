@@ -12,18 +12,39 @@ export function emptyVariation() {
   return {
     id: createId('var'),
     open: true,
+    type: 'standard',
     content1Type: 'Text',
     content1: '',
     content2Type: 'Text',
     content2: '',
     answer: '',
+    options: ['', '', '', ''],
+    supportedModes: ['Standard Q&A'],
     mode: 'Standard Q&A',
   }
+}
+
+function toggleMode(modes, mode) {
+  const list = Array.isArray(modes) ? [...modes] : []
+  if (list.includes(mode)) {
+    if (list.length === 1) return list
+    return list.filter((item) => item !== mode)
+  }
+  return [...list, mode]
 }
 
 export function VariationFields({ variations, onChange }) {
   function update(id, patch) {
     onChange(variations.map((item) => (item.id === id ? { ...item, ...patch } : item)))
+  }
+
+  function updateOption(id, index, value) {
+    const row = variations.find((item) => item.id === id)
+    if (!row) return
+    const options = Array.isArray(row.options) ? [...row.options] : ['', '', '', '']
+    while (options.length < 4) options.push('')
+    options[index] = value
+    update(id, { options })
   }
 
   return (
@@ -34,43 +55,90 @@ export function VariationFields({ variations, onChange }) {
           Add Variation
         </button>
       </div>
-      {variations.map((item, index) => (
-        <div key={item.id} className="variation-card">
-          <div className="section-head">
-            <strong>Variation {index + 1}</strong>
-            <div className="icon-row">
-              <button type="button" className="icon-btn ghost" onClick={() => update(item.id, { open: !item.open })}>
-                <ChevronUp size={16} className={item.open ? '' : 'chevron'} />
-              </button>
-              <button
-                type="button"
-                className="icon-btn ghost danger-icon"
-                onClick={() => onChange(variations.filter((row) => row.id !== item.id))}
-              >
-                <Trash2 size={16} />
-              </button>
+      {variations.map((item, index) => {
+        const modes = Array.isArray(item.supportedModes) && item.supportedModes.length
+          ? item.supportedModes
+          : [item.mode || 'Standard Q&A']
+        const showOptions = modes.includes('Multiple Choice')
+        return (
+          <div key={item.id} className="variation-card">
+            <div className="section-head">
+              <strong>Variation {index + 1}</strong>
+              <div className="icon-row">
+                <button type="button" className="icon-btn ghost" onClick={() => update(item.id, { open: !item.open })}>
+                  <ChevronUp size={16} className={item.open ? '' : 'chevron'} />
+                </button>
+                <button
+                  type="button"
+                  className="icon-btn ghost danger-icon"
+                  onClick={() => onChange(variations.filter((row) => row.id !== item.id))}
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
             </div>
+            {item.open ? (
+              <>
+                <label className="field-label">
+                  <span>Content 1</span>
+                  <PillGroup options={contentTypes} value={item.content1Type} onChange={(content1Type) => update(item.id, { content1Type })} />
+                </label>
+                <TextArea rows={3} placeholder="Enter the question or content shown to the player." value={item.content1} onChange={(event) => update(item.id, { content1: event.target.value })} />
+                <label className="field-label">
+                  <span>Content 2</span>
+                  <PillGroup options={contentTypes} value={item.content2Type} onChange={(content2Type) => update(item.id, { content2Type })} />
+                </label>
+                <TextArea rows={3} placeholder="Optional secondary content (hint, clip, image caption)." value={item.content2} onChange={(event) => update(item.id, { content2: event.target.value })} />
+                <label className="field-label">Answer</label>
+                <TextField className="cream-field" placeholder="The correct answer" value={item.answer} onChange={(event) => update(item.id, { answer: event.target.value })} />
+                {showOptions ? (
+                  <>
+                    <label className="field-label">Multiple Choice Options</label>
+                    {(item.options || ['', '', '', '']).slice(0, 4).map((option, optionIndex) => (
+                      <TextField
+                        key={`${item.id}-opt-${optionIndex}`}
+                        className="cream-field"
+                        placeholder={`Option ${optionIndex + 1}`}
+                        value={option}
+                        onChange={(event) => updateOption(item.id, optionIndex, event.target.value)}
+                      />
+                    ))}
+                  </>
+                ) : null}
+                <label className="field-label">Supported Game Modes</label>
+                <div className="pill-group">
+                  {gameModes.map((mode) => {
+                    const active = modes.includes(mode)
+                    return (
+                      <button
+                        key={mode}
+                        type="button"
+                        className={active ? 'choice-pill is-on' : 'choice-pill'}
+                        onClick={() => {
+                          const next = toggleMode(modes, mode)
+                          update(item.id, {
+                            supportedModes: next,
+                            mode: next[0],
+                            type: next.some((m) => m.includes('True'))
+                              ? 'true_false'
+                              : next.some((m) => m.includes('Multiple'))
+                                ? 'multiple_choice'
+                                : next.some((m) => m.includes('Situation'))
+                                  ? 'situations'
+                                  : 'standard',
+                          })
+                        }}
+                      >
+                        {mode}
+                      </button>
+                    )
+                  })}
+                </div>
+              </>
+            ) : null}
           </div>
-          {item.open ? (
-            <>
-              <label className="field-label">
-                <span>Content 1</span>
-                <PillGroup options={contentTypes} value={item.content1Type} onChange={(content1Type) => update(item.id, { content1Type })} />
-              </label>
-              <TextArea rows={3} placeholder="Enter the question or content shown to the player." value={item.content1} onChange={(event) => update(item.id, { content1: event.target.value })} />
-              <label className="field-label">
-                <span>Content 2</span>
-                <PillGroup options={contentTypes} value={item.content2Type} onChange={(content2Type) => update(item.id, { content2Type })} />
-              </label>
-              <TextArea rows={3} placeholder="Enter the question or content shown to the player." value={item.content2} onChange={(event) => update(item.id, { content2: event.target.value })} />
-              <label className="field-label">Answer</label>
-              <TextField className="cream-field" placeholder="The correct answer" value={item.answer} onChange={(event) => update(item.id, { answer: event.target.value })} />
-              <label className="field-label">Supported Game Modes</label>
-              <PillGroup options={gameModes} value={item.mode} onChange={(mode) => update(item.id, { mode })} />
-            </>
-          ) : null}
-        </div>
-      ))}
+        )
+      })}
     </section>
   )
 }
