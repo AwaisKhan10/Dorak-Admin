@@ -5,12 +5,26 @@ import react from '@vitejs/plugin-react'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
+/** Prevents Vercel from hanging if Node keeps the process alive after Vite finishes. */
+function forceExitAfterBuild() {
+  return {
+    name: 'force-exit-after-build',
+    apply: 'build',
+    closeBundle() {
+      setTimeout(() => process.exit(0), 0)
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), forceExitAfterBuild()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),
     },
+  },
+  build: {
+    chunkSizeWarningLimit: 1000,
   },
   server: {
     port: 5174,
