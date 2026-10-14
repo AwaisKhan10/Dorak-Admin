@@ -204,10 +204,6 @@ export function ContentProvider({ children }) {
   const updateCoupon = useCallback((id, patch) => patchList('coupons', id, patch), [patchList])
   const deleteCoupon = useCallback((id) => removeFrom('coupons', id), [removeFrom])
   const updateAppUser = useCallback(async (id, patch) => {
-    commit((prev) => ({
-      ...prev,
-      appUsers: prev.appUsers.map((item) => (item.id === String(id) ? { ...item, ...patch } : item)),
-    }))
     try {
       if (patch.status && Object.keys(patch).length === 1) {
         await playersApi.setStatus(id, patch.status)
@@ -215,6 +211,10 @@ export function ContentProvider({ children }) {
         await usersApi.update(id, patch)
         if (patch.status) await playersApi.setStatus(id, patch.status)
       }
+      commit((prev) => ({
+        ...prev,
+        appUsers: prev.appUsers.map((item) => (item.id === String(id) ? { ...item, ...patch } : item)),
+      }))
     } catch (error) {
       setSyncError(friendlyApiError(error.message))
       throw error

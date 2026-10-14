@@ -7,6 +7,7 @@ import { useContent } from '@/features/content/context/ContentContext'
 import { usePageHeader } from '@/components/layout/pageHeader'
 import { DetailShimmer } from '@/components/ui/Shimmer'
 import { paths } from '@/app/router/paths'
+import { useToast } from '@/components/ui/Toast'
 
 const recentSessions = [
   { title: 'Family Night #3', date: 'Aug 14, 2026', duration: '42 min', result: 'Alpha Team won' },
@@ -26,6 +27,11 @@ export function UserDetailPage() {
   const user = appUsers.find((item) => item.id === userId)
   const [nameOpen, setNameOpen] = useState(false)
   const [name, setName] = useState(user?.name || '')
+  const [roundsOpen, setRoundsOpen] = useState(false)
+  const [roundsToAdd, setRoundsToAdd] = useState('')
+  const [savingRounds, setSavingRounds] = useState(false)
+  const [roundsError, setRoundsError] = useState('')
+  const toast = useToast()
   const usersLoading = isResourceLoading('appUsers', appUsers)
 
   usePageHeader({ title: user?.name || 'User', backTo: paths.users })
@@ -37,6 +43,28 @@ export function UserDetailPage() {
   function saveName() {
     updateAppUser(user.id, { name: name.trim() || user.name })
     setNameOpen(false)
+  }
+
+  async function addRounds(event) {
+    event.preventDefault()
+    if (savingRounds) return
+    const amount = Number(roundsToAdd)
+    const balance = Number(user.rounds)
+    if (!Number.isSafeInteger(amount) || amount <= 0 || !Number.isSafeInteger(balance) || balance < 0 || !Number.isSafeInteger(balance + amount)) {
+      setRoundsError('Enter a positive whole number of rounds within the supported balance.')
+      return
+    }
+    setSavingRounds(true)
+    setRoundsError('')
+    try {
+      await updateAppUser(user.id, { rounds: balance + amount })
+      setRoundsOpen(false)
+      toast.success(`${amount} rounds added successfully`)
+    } catch {
+      setRoundsError('Could not save the rounds. Please try again.')
+    } finally {
+      setSavingRounds(false)
+    }
   }
 
   return (
@@ -74,6 +102,7 @@ export function UserDetailPage() {
           <article className="card balance-card">
             <h2>{user.rounds}</h2>
             <p>rounds remaining</p>
+            <Button onClick={() => { setRoundsToAdd(''); setRoundsError(''); setRoundsOpen(true) }}>Add Rounds</Button>
           </article>
         </div>
 
@@ -134,6 +163,20 @@ export function UserDetailPage() {
           navigate(paths.users)
         }}>Delete Account</Button>
       </div>
+
+      <Modal open={roundsOpen} onClose={() => { if (!savingRounds) setRoundsOpen(false) }} className="form-modal">
+        <form onSubmit={addRounds}>
+          <h2>Add Rounds</h2>
+          <p>Current balance: {user.rounds} rounds</p>
+          <label className="field-label" htmlFor="rounds-to-add">Rounds to add</label>
+          <TextField id="rounds-to-add" type="number" min="1" step="1" required autoFocus value={roundsToAdd} disabled={savingRounds} onChange={(event) => { setRoundsToAdd(event.target.value); setRoundsError('') }} aria-describedby={roundsError ? 'rounds-error' : undefined} aria-invalid={Boolean(roundsError)} />
+          {roundsError ? <p id="rounds-error" role="alert">{roundsError}</p> : null}
+          <div className="form-actions" style={{ marginTop: 16 }}>
+            <Button type="submit" loading={savingRounds}>Add Rounds</Button>
+            <Button variant="ghost" disabled={savingRounds} onClick={() => setRoundsOpen(false)}>Cancel</Button>
+          </div>
+        </form>
+      </Modal>
 
       <Modal open={nameOpen} onClose={() => setNameOpen(false)} className="form-modal">
         <h2>Edit Name</h2>
