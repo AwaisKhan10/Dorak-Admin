@@ -43,6 +43,7 @@ export function toastForPushResult(broadcast) {
       message: `Saved to inbox, but FCM rejected tokens (${delivered}). Player should re-open app.${error ? ` ${error}` : ''}`,
     }
   }
+  // TODO: refactor this to use a more specific error message
   if (reason) {
     const looksLikeBackendCrash = /cannot read|null|undefined|getMessaging/i.test(String(reason))
     return {
