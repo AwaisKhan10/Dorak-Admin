@@ -11,6 +11,7 @@ import { createId, layoutForGame } from '@/features/content/data/store'
 import { FormShimmer } from '@/components/ui/Shimmer'
 import { paths } from '@/app/router/paths'
 import { usePersist } from '@/hooks/usePersist'
+import { challengePayload, normalizeVariation as readVariation } from '../challengePayload'
 
 function emptyForm() {
   return {
@@ -52,19 +53,20 @@ function emptyForm() {
 }
 
 function normalizeVariation(item = {}) {
+  const { content1Data: _content1Data, content2Data: _content2Data, answerData: _answerData, ...editable } = readVariation(item)
   const modes = Array.isArray(item.supportedModes) && item.supportedModes.length
     ? item.supportedModes
     : [item.mode || 'Standard Q&A']
   return {
     ...emptyVariation(),
-    ...item,
+    ...editable,
     id: item.id || createId('var'),
     open: item.open !== false,
     content1Type: item.content1Type || 'Text',
-    content1: item.content1 || '',
+    content1: editable.content1,
     content2Type: item.content2Type || 'Text',
-    content2: item.content2 || '',
-    answer: item.answer || '',
+    content2: editable.content2,
+    answer: editable.answer,
     options: Array.isArray(item.options) && item.options.length ? item.options : ['', '', '', ''],
     supportedModes: modes,
     mode: modes[0],
@@ -94,6 +96,7 @@ export function ChallengeFormPage() {
   const existing = challenges.find((item) => item.id === challengeId)
   const [form, setForm] = useState(() => formFromExisting(existing))
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [validationError, setValidationError] = useState('')
   const [saving, persist] = usePersist()
 
   const selectedGame = games.find((game) => game.id === form.gameId)
@@ -114,10 +117,13 @@ export function ChallengeFormPage() {
   async function handleSave(event) {
     event.preventDefault()
     if (!canSave || saving) return
-    const payload = {
-      ...form,
-      title: form.title || form.answer || form.characterName || form.question || 'New challenge',
-      variationCount: Array.isArray(form.variations) ? form.variations.length : form.variations || 1,
+    let payload
+    try {
+      payload = challengePayload(form, layout)
+      setValidationError('')
+    } catch (error) {
+      setValidationError(error.message)
+      return
     }
     await persist(
       () => (isEdit ? updateChallenge(challengeId, payload) : addChallenge(payload)),
@@ -165,6 +171,7 @@ export function ChallengeFormPage() {
       </section>
 
       <ChallengeBody layout={layout} form={form} update={update} />
+      {validationError ? <p role="alert" className="form-error">{validationError}</p> : null}
 
       <div className="form-footer">
         <div>

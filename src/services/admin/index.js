@@ -2,6 +2,7 @@ import { endpoints, inboxReadPath, playerStatusPath, ticketMessagesPath } from '
 import { httpClient } from '@/lib/api/httpClient'
 import { unwrapCount, unwrapData, unwrapItem, unwrapList, withId } from '@/lib/api/unwrap'
 import { createResource } from '@/services/admin/resource'
+import { challengePayload } from '@/features/challenges/challengePayload'
 import {
   apiStatus,
   mapActivity,
@@ -19,7 +20,17 @@ import {
 
 export const categoriesApi = createResource(endpoints.categories)
 export const gamesApi = createResource(endpoints.games)
-export const challengesApi = createResource(endpoints.challenges)
+const challengeResource = createResource(endpoints.challenges)
+export const challengesApi = {
+  ...challengeResource,
+  create: (body) => challengeResource.create(challengePayload(body)),
+  update: async (id, body) => {
+    if (body.active === false) return challengeResource.update(id, body)
+    const existing = await challengeResource.get(id)
+    return challengeResource.update(id, challengePayload({ ...existing, ...body }))
+  },
+  replace: (id, body) => challengeResource.replace(id, challengePayload(body)),
+}
 export const seasonsApi = createResource(endpoints.seasons)
 export const lineupsApi = createResource(endpoints.lineups)
 export const bannersApi = createResource(endpoints.banners)

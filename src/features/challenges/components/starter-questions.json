@@ -1,0 +1,50 @@
+[
+  {
+    "title": "How many players start for one football team?",
+    "gameId": 13,
+    "categoryId": 4,
+    "difficulty": "200",
+    "active": true,
+    "variations": [{ "type": "standard", "content1Type": "Text", "content1": "How many players does one association football team have on the pitch at the start of a match?", "answer": "11", "supportedModes": ["Standard Q&A"], "active": true }]
+  },
+  {
+    "title": "What does a red card mean?",
+    "gameId": 13,
+    "categoryId": 4,
+    "difficulty": "200",
+    "active": true,
+    "variations": [{ "type": "standard", "content1Type": "Text", "content1": "What happens to a player who receives a red card in association football?", "answer": "The player is sent off and cannot continue playing in that match.", "supportedModes": ["Standard Q&A"], "active": true }]
+  },
+  {
+    "title": "Who won the 2010 men's World Cup?",
+    "gameId": 13,
+    "categoryId": 4,
+    "difficulty": "400",
+    "active": true,
+    "variations": [{ "type": "standard", "content1Type": "Text", "content1": "Which country won the 2010 FIFA Men's World Cup?", "answer": "Spain", "supportedModes": ["Standard Q&A"], "active": true }]
+  },
+  {
+    "title": "Who scored the 2014 World Cup final winner?",
+    "gameId": 13,
+    "categoryId": 4,
+    "difficulty": "400",
+    "active": true,
+    "variations": [{ "type": "standard", "content1Type": "Text", "content1": "Which German player scored the winning goal in the 2014 FIFA Men's World Cup final?", "answer": "Mario Götze", "supportedModes": ["Standard Q&A"], "active": true }]
+  },
+  {
+    "title": "Who won the first men's World Cup?",
+    "gameId": 13,
+    "categoryId": 4,
+    "difficulty": "600",
+    "active": true,
+    "variations": [{ "type": "standard", "content1Type": "Text", "content1": "Which country won the first FIFA Men's World Cup in 1930?", "answer": "Uruguay", "supportedModes": ["Standard Q&A"], "active": true }]
+  },
+  {
+    "title": "Who scored the 1966 World Cup final hat-trick?",
+    "gameId": 13,
+    "categoryId": 4,
+    "difficulty": "600",
+    "active": true,
+    "variations": [{ "type": "standard", "content1Type": "Text", "content1": "Which England player scored a hat-trick in the 1966 FIFA Men's World Cup final?", "answer": "Geoff Hurst", "supportedModes": ["Standard Q&A"], "active": true }]
+  }
+]

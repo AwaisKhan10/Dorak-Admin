@@ -1,3 +1,4 @@
+import { StarterQuestionsCard } from '@/features/challenges/components/StarterQuestionsCard'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -10,9 +11,10 @@ import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
 import { TableShimmer } from '@/components/ui/Shimmer'
 import { DataBody } from '@/components/ui/DataReady'
+import { isPlayable } from '../challengePayload'
 
 export function ChallengesPage() {
-  const { challenges, categories, games, seasons, updateChallenge, deleteChallenge, isResourceLoading, isLoaded } = useContent()
+  const { challenges, categories, games, seasons, updateChallenge, deleteChallenge, isResourceLoading } = useContent()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [categoryId, setCategoryId] = useState('')
@@ -42,6 +44,7 @@ export function ChallengesPage() {
   if (!challenges.length) {
     return (
       <div className="page">
+        <StarterQuestionsCard />
         <EmptyState
           icon={Target}
           title="No challenges yet"
@@ -58,6 +61,7 @@ export function ChallengesPage() {
 
   return (
     <div className="page">
+        <StarterQuestionsCard />
       <div className="toolbar">
         <label className="search-field">
           <Search size={18} />
@@ -127,13 +131,14 @@ export function ChallengesPage() {
                       <input
                         type="checkbox"
                         checked={item.active}
+                        disabled={!item.active && !isPlayable({ ...item, active: true })}
                         onChange={() => updateChallenge(item.id, { active: !item.active })}
                       />
                     </td>
                     <td>{item.title}</td>
                     <td>{game?.name || '-'}</td>
                     <td>{item.difficulty || '-'}</td>
-                    <td><strong>{item.variationCount || (Array.isArray(item.variations) ? item.variations.length : item.variations) || 1} variations</strong></td>
+                    <td><strong>{Array.isArray(item.variations) ? item.variations.length : 0} variations</strong></td>
                     <td>{season?.name || '-'}</td>
                     <td className={item.active ? 'status-green' : 'status-muted'}>{item.active ? 'Active' : 'Hidden'}</td>
                     <td>
@@ -144,7 +149,7 @@ export function ChallengesPage() {
                         <MoreMenu
                           items={[
                             { label: 'Edit', icon: <Pencil size={14} />, onClick: () => navigate(paths.editChallenge(item.id)) },
-                            { label: item.active ? 'Hide' : 'Show', icon: item.active ? <EyeOff size={14} /> : <Eye size={14} />, onClick: () => updateChallenge(item.id, { active: !item.active }) },
+                            { label: item.active ? 'Hide' : 'Show', icon: item.active ? <EyeOff size={14} /> : <Eye size={14} />, onClick: () => item.active || isPlayable({ ...item, active: true }) ? updateChallenge(item.id, { active: !item.active }) : navigate(paths.editChallenge(item.id)) },
                             { label: 'Delete', icon: <Trash2 size={14} />, danger: true, onClick: () => setConfirm(item) },
                           ]}
                         />
