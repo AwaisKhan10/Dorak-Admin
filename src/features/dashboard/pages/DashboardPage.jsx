@@ -190,7 +190,7 @@ export function DashboardPage() {
               <button
                 key={item.id}
                 type="button"
-                className={gamePeriod === item.id ? 'seg is-week' : 'seg'}
+                className={gamePeriod === item.id ? 'seg is-on is-week' : 'seg'}
                 onClick={() => setGamePeriod(item.id)}
                 disabled={gamesLoading}
               >

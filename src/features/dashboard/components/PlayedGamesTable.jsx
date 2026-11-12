@@ -18,11 +18,11 @@ export function PlayedGamesTable({ rows }) {
             <tr key={row.id}>
               <td>{row.rank}</td>
               <td>{row.game}</td>
-              <td>{row.category}</td>
-              <td>{row.sessions}</td>
+              <td>{row.category || '—'}</td>
+              <td>{Number(row.sessions).toLocaleString('en-US')}</td>
               <td>
                 <span className="trend-cell">
-                  <ArrowUp size={14} /> {row.trend}%
+                  <ArrowUp size={14} strokeWidth={2.6} /> {row.trend ?? 0}%
                 </span>
               </td>
             </tr>

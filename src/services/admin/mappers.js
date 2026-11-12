@@ -183,12 +183,26 @@ export function mapChartSeries(raw) {
   }))
 }
 
+function formatStatNumber(value) {
+  const raw = String(value ?? '0').trim()
+  if (!raw) return '0'
+  if (/[$,]/.test(raw) && Number.isNaN(Number(raw.replace(/[^0-9.-]/g, '')))) return raw
+  const num = Number(String(raw).replace(/[^0-9.-]/g, ''))
+  if (!Number.isFinite(num)) return raw
+  return num.toLocaleString('en-US')
+}
+
 export function mapStats(raw = {}) {
   const data = raw.stats || raw
+  const revenueRaw = data.revenue ?? data.totalRevenue ?? '0'
+  const revenueText = String(revenueRaw)
+  const revenue = /\$/.test(revenueText)
+    ? revenueText
+    : `${formatStatNumber(revenueRaw)}$`
   return [
-    { id: 'users', label: 'Total Users', value: String(data.totalUsers ?? data.users ?? data.players ?? '0') },
-    { id: 'sessions', label: 'Sessions Played', value: String(data.sessionsPlayed ?? data.sessions ?? data.matches ?? '0') },
-    { id: 'revenue', label: 'Revenue', value: String(data.revenue ?? data.totalRevenue ?? '0') },
-    { id: 'challenges', label: 'Active Challenges', value: String(data.activeChallenges ?? data.challenges ?? '0') },
+    { id: 'users', label: 'Total Users', value: formatStatNumber(data.totalUsers ?? data.users ?? data.players ?? '0') },
+    { id: 'sessions', label: 'Sessions Played', value: formatStatNumber(data.sessionsPlayed ?? data.sessions ?? data.matches ?? '0') },
+    { id: 'revenue', label: 'Revenue', value: revenue },
+    { id: 'challenges', label: 'Active Challenges', value: formatStatNumber(data.activeChallenges ?? data.challenges ?? '0') },
   ]
 }
