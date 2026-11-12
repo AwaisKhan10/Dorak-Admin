@@ -21,25 +21,66 @@ test('all layouts serialize playable prompts and answers', () => {
   const cases = {
     variations: { variations: [{ content1: 'Question', answer: 'Answer' }] },
     qr: { qrPrompt: 'Draw this', qrAnswer: 'Answer' },
-    ordering: { question: 'Order these', items: [{ text: 'First' }, { text: 'Second' }] },
+    ordering: {
+      question: 'Order these',
+      items: [
+        { text: 'First' },
+        { text: 'Second' },
+        { text: 'Third' },
+        { text: 'Fourth' },
+        { text: 'Fifth' },
+        { text: 'Sixth' },
+      ],
+    },
     character: { characterImage: 'https://example.com/player.png', characterName: 'Player' },
-    hints: { hints: [{ text: 'First hint', pts: 600 }], answer: 'Player' },
+    spot: {
+      spotImage1: 'https://example.com/a.png',
+      spotImage2: 'https://example.com/b.png',
+      spotAnswer1: 'https://example.com/a-circled.png',
+      spotAnswer2: 'https://example.com/b-circled.png',
+      spotNote: '3 differences',
+    },
+    hints: {
+      title: 'Guess the player',
+      hints: [
+        { text: 'First hint', pts: 600 },
+        { text: 'Second hint', pts: 400 },
+      ],
+      answer: 'Player',
+    },
     nowords: { title: 'Title', answer: 'Answer' },
-    questions: { questions: [{ prompt: 'Question', answer: 'Answer' }] },
+    questions: {
+      questions: [
+        { prompt: 'Question 1', answer: 'Answer 1' },
+        { prompt: 'Question 2', answer: 'Answer 2' },
+      ],
+    },
   }
   for (const [layout, fields] of Object.entries(cases)) {
     const payload = challengePayload({ ...base, ...fields }, layout)
     assert.ok(isPlayable(payload), layout)
     assert.equal(payload.variationCount, payload.variations.length)
-    assert.equal(payload.variations[0].answerData.text, payload.variations[0].answer)
+    assert.equal(payload.variations[0].answerData.text, payload.variations[0].answerData.text)
+    assert.ok(payload.variations[0].content1Data.type)
+    assert.ok(payload.variations[0].answerData.type)
   }
+  const spot = challengePayload({ ...base, ...cases.spot }, 'spot')
+  assert.equal(spot.variations[0].content1Type, 'Image')
+  assert.equal(spot.variations[0].content2Type, 'Image')
+  assert.equal(spot.variations[0].answerType, 'Image')
+  assert.equal(spot.variations[0].answerData.secondary, cases.spot.spotAnswer2)
+  assert.equal(spot.variations[0].content2, cases.spot.spotImage2)
 })
 test('incomplete active layouts and inactive-only variations cannot be published', () => {
-  for (const layout of ['variations', 'qr', 'ordering', 'character', 'hints', 'nowords', 'questions']) {
+  for (const layout of ['variations', 'qr', 'ordering', 'character', 'spot', 'hints', 'nowords', 'questions']) {
     assert.throws(() => challengePayload({ ...base, variations: [] }, layout))
   }
   assert.throws(() => challengePayload({ ...base, variations: [{ active: false, content1: 'Q', answer: 'A' }] }))
   assert.equal(isPlayable({ ...base, title: 'Q', variations: [{ active: false, answer: 'A' }] }), false)
+  assert.throws(() => challengePayload({
+    ...base,
+    questions: [{ prompt: 'Only one', answer: 'A' }],
+  }, 'questions'))
 })
 test('canonical API fields survive edit and resave', () => {
   const loaded = normalizeVariation({ content1Data: { value: 'Prompt' }, answerData: { text: 'Answer' } })

@@ -4,11 +4,25 @@ export function contentText(value) {
 }
 
 export function normalizeVariation(item = {}) {
+  const content1Data = item.content1Data && typeof item.content1Data === 'object' ? item.content1Data : null
+  const content2Data = item.content2Data && typeof item.content2Data === 'object' ? item.content2Data : null
+  const answerData = item.answerData && typeof item.answerData === 'object' ? item.answerData : null
+  const answerType = item.answerType || answerData?.type || 'Text'
+  const answerIsMedia = String(answerType).toLowerCase().includes('image')
+    || String(answerType).toLowerCase().includes('video')
+    || String(answerType).toLowerCase().includes('audio')
   return {
     ...item,
-    content1: contentText(item.content1Data ?? item.content1),
-    content2: contentText(item.content2Data ?? item.content2),
-    answer: contentText(item.answerData ?? item.answer),
+    content1Type: item.content1Type || content1Data?.type || 'Text',
+    content1: contentText(content1Data ?? item.content1),
+    content2Type: item.content2Type || content2Data?.type || 'Text',
+    content2: contentText(content2Data ?? item.content2),
+    answerType,
+    answer: answerIsMedia
+      ? contentText(answerData?.value ?? item.answer ?? answerData?.text)
+      : contentText(answerData?.text ?? item.answer ?? answerData?.value),
+    answerSecondary: contentText(item.answerSecondary ?? answerData?.secondary),
+    answerNote: contentText(item.answerNote ?? (answerIsMedia ? answerData?.text : '')),
   }
 }
 
@@ -19,44 +33,119 @@ export function isPlayable(item) {
   })
 }
 
+function buildAnswerData(item) {
+  const answerType = item.answerType || 'Text'
+  const answer = contentText(item.answer)
+  const note = contentText(item.answerNote)
+  const secondary = contentText(item.answerSecondary)
+  const isMedia = String(answerType).toLowerCase().includes('image')
+    || String(answerType).toLowerCase().includes('video')
+    || String(answerType).toLowerCase().includes('audio')
+  return {
+    type: answerType,
+    value: answer,
+    text: isMedia ? (note || answer) : answer,
+    ...(secondary ? { secondary } : {}),
+  }
+}
+
 export function challengePayload(form, layout = 'variations') {
   const variation = (prompt, answer, extra = {}) => ({
-    type: 'standard', content1Type: 'Text', content1: contentText(prompt),
-    answer: contentText(answer), supportedModes: ['Standard Q&A'], active: true, ...extra,
+    type: 'standard',
+    content1Type: 'Text',
+    content1: contentText(prompt),
+    content2Type: 'Text',
+    content2: '',
+    answerType: 'Text',
+    answer: contentText(answer),
+    answerSecondary: '',
+    answerNote: '',
+    supportedModes: ['Standard Q&A'],
+    active: true,
+    ...extra,
   })
   let variations = (form.variations || []).map(normalizeVariation)
-  if (layout === 'qr') variations = [variation(form.qrPrompt, form.qrAnswer, { content1Type: form.qrMode })]
-  if (layout === 'ordering') {
-    const items = (form.items || []).map(item => contentText(item.text))
-    variations = [variation(form.question, items.join(' â†’ '), { options: items })]
-    if (form.active !== false && (items.length < 2 || items.some(item => !item))) throw new Error('Enter at least two complete ordering items.')
+  if (layout === 'qr') {
+    variations = [variation(form.qrPrompt, form.qrAnswer, { content1Type: form.qrMode || 'Text' })]
   }
-  if (layout === 'character') variations = [variation(form.characterImage, form.characterName, { content1Type: 'Image' })]
+  if (layout === 'ordering') {
+    const items = (form.items || []).map((item) => contentText(item.text))
+    variations = [variation(form.question, items.join(' → '), { options: items })]
+    if (form.active !== false && (items.length < 6 || items.some((item) => !item))) {
+      throw new Error('Ordering needs exactly 6 complete items (same as the app).')
+    }
+  }
+  if (layout === 'character') {
+    variations = [variation(form.characterImage, form.characterName, { content1Type: 'Image' })]
+  }
+  if (layout === 'spot') {
+    const image1 = contentText(form.spotImage1)
+    const image2 = contentText(form.spotImage2)
+    const answer1 = contentText(form.spotAnswer1)
+    const answer2 = contentText(form.spotAnswer2)
+    const note = contentText(form.spotNote)
+    if (form.active !== false && (!image1 || !image2 || !answer1 || !answer2)) {
+      throw new Error('Spot the Differences needs 2 play images and 2 circled answer images.')
+    }
+    variations = [
+      variation(image1, answer1, {
+        content1Type: 'Image',
+        content2Type: 'Image',
+        content2: image2,
+        answerType: 'Image',
+        answerSecondary: answer2,
+        answerNote: note || answer1,
+      }),
+    ]
+  }
   if (layout === 'hints') {
-    const hints = (form.hints || []).filter(hint => contentText(hint.text))
-    variations = [variation(hints[0]?.text, form.answer, { hints })]
+    const hints = (form.hints || [])
+      .map((hint) => (typeof hint === 'string' ? { text: contentText(hint) } : { ...hint, text: contentText(hint.text) }))
+      .filter((hint) => hint.text)
+    if (form.active !== false && hints.length < 2) throw new Error('Add at least two hints for Guess the Player.')
+    variations = [variation(contentText(form.title) || 'Guess the player', form.answer, { type: 'hints', hints })]
   }
   if (layout === 'nowords') variations = [variation(form.title, form.answer)]
-  if (layout === 'questions') variations = (form.questions || []).map(item => variation(item.prompt, item.answer))
-  const title = contentText(form.title) || variations.find(item => item.content1)?.content1 || ''
+  if (layout === 'questions') {
+    variations = (form.questions || [])
+      .map((item) => variation(item.prompt, item.answer))
+      .filter((item) => item.content1 && item.answer)
+    if (form.active !== false && variations.length < 2) {
+      throw new Error('30 Seconds needs at least 2 questions with answers (same as the app).')
+    }
+  }
+  const title = contentText(form.title) || variations.find((item) => item.content1)?.content1 || ''
   const payload = { ...form, title, variations, variationCount: variations.length }
   if (form.active !== false) {
-    if (!variations.length || !variations.some(item => item.active !== false)) throw new Error('Add at least one active variation.')
-    for (const item of variations.filter(item => item.active !== false)) {
+    if (!variations.length || !variations.some((item) => item.active !== false)) {
+      throw new Error('Add at least one active variation.')
+    }
+    for (const item of variations.filter((item) => item.active !== false)) {
       if (!item.content1 || !item.answer) throw new Error('Every active variation needs a prompt and an answer.')
       if (item.supportedModes?.includes('Multiple Choice')) {
         const options = (item.options || []).map(contentText)
-        if (options.length < 2 || options.some(option => !option) || !options.includes(item.answer)) throw new Error('Complete the choices and include the correct answer among them.')
+        if (options.length < 2 || options.some((option) => !option) || !options.includes(item.answer)) {
+          throw new Error('Complete the choices and include the correct answer among them.')
+        }
       }
-      if (item.supportedModes?.includes('True or False') && !['true', 'false'].includes(item.answer.toLowerCase())) throw new Error('True or False answers must be True or False.')
+      if (item.supportedModes?.includes('True or False') && !['true', 'false'].includes(item.answer.toLowerCase())) {
+        throw new Error('True or False answers must be True or False.')
+      }
     }
   }
   // Canonical data fields must agree with the editable fields on subsequent saves.
-  payload.variations = variations.map(({ id: _id, open: _open, content1Data: _content1Data, content2Data: _content2Data, answerData: _answerData, ...item }) => ({
+  payload.variations = variations.map(({
+    id: _id,
+    open: _open,
+    content1Data: _content1Data,
+    content2Data: _content2Data,
+    answerData: _answerData,
+    ...item
+  }) => ({
     ...item,
-    content1Data: { value: item.content1 },
-    content2Data: { value: item.content2 || '' },
-    answerData: { text: item.answer },
+    content1Data: { type: item.content1Type || 'Text', value: item.content1 },
+    content2Data: { type: item.content2Type || 'Text', value: item.content2 || '' },
+    answerData: buildAnswerData(item),
   }))
   return payload
 }

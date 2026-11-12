@@ -9,8 +9,15 @@ export const seedCategories = [
 export const seedGames = [
   { id: 'game-player', name: 'Guess the Player', categoryId: 'cat-sports', description: '', image: null, active: true },
   { id: 'game-draw', name: 'Draw & Guess', categoryId: 'cat-sports', description: '', image: null, active: true },
+  { id: 'game-color', name: 'Coloring', categoryId: 'cat-sports', description: '', image: null, active: true },
+  { id: 'game-describe', name: 'Describe', categoryId: 'cat-movies', description: '', image: null, active: true },
+  { id: 'game-acting', name: 'Acting', categoryId: 'cat-movies', description: '', image: null, active: true },
   { id: 'game-order', name: 'Ordering', categoryId: 'cat-sports', description: '', image: null, active: true },
+  { id: 'game-spot', name: 'Spot the Differences', categoryId: 'cat-sports', description: '', image: null, active: true },
   { id: 'game-players', name: 'Players Challenge', categoryId: 'cat-sports', description: '', image: null, active: true },
+  { id: 'game-image', name: 'Image Challenge', categoryId: 'cat-sports', description: '', image: null, active: true },
+  { id: 'game-video', name: 'Video Challenge', categoryId: 'cat-movies', description: '', image: null, active: true },
+  { id: 'game-audio', name: 'Audio Challenge', categoryId: 'cat-movies', description: '', image: null, active: true },
   { id: 'game-nowords', name: 'No Words', categoryId: 'cat-movies', description: '', image: null, active: true },
   { id: 'game-30', name: '30 Seconds', categoryId: 'cat-sports', description: '', image: null, active: true },
   { id: 'game-goal', name: 'Last Goal', categoryId: 'cat-sports', description: '', image: null, active: true },
@@ -317,11 +324,12 @@ export function createId(prefix) {
 }
 
 export function layoutForGame(name = '') {
-  if (name === 'Draw & Guess') return 'qr'
+  if (name === 'Draw & Guess' || name === 'Coloring') return 'qr'
   if (name === 'Ordering') return 'ordering'
   if (name === 'Players Challenge') return 'character'
+  if (name === 'Spot the Differences') return 'spot'
   if (name === 'Guess the Player') return 'hints'
-  if (name === 'No Words') return 'nowords'
+  if (name === 'No Words' || name === 'Acting' || name === 'Describe') return 'nowords'
   if (name === '30 Seconds') return 'questions'
   return 'variations'
 }

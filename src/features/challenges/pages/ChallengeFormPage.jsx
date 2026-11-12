@@ -11,7 +11,7 @@ import { createId, layoutForGame } from '@/features/content/data/store'
 import { FormShimmer } from '@/components/ui/Shimmer'
 import { paths } from '@/app/router/paths'
 import { usePersist } from '@/hooks/usePersist'
-import { challengePayload, normalizeVariation as readVariation } from '../challengePayload'
+import { challengePayload, contentText, normalizeVariation as readVariation } from '../challengePayload'
 
 function emptyForm() {
   return {
@@ -26,14 +26,20 @@ function emptyForm() {
     qrAnswer: '',
     question: '',
     items: [
-      { id: createId('item'), text: 'Asia' },
-      { id: createId('item'), text: 'Asia' },
-      { id: createId('item'), text: 'Asia' },
-      { id: createId('item'), text: 'Asia' },
+      { id: createId('item'), text: '' },
+      { id: createId('item'), text: '' },
+      { id: createId('item'), text: '' },
+      { id: createId('item'), text: '' },
+      { id: createId('item'), text: '' },
       { id: createId('item'), text: '' },
     ],
     characterImage: null,
     characterName: '',
+    spotImage1: '',
+    spotImage2: '',
+    spotAnswer1: '',
+    spotAnswer2: '',
+    spotNote: '',
     answer: '',
     hints: [
       { text: '', pts: 600 },
@@ -62,29 +68,113 @@ function normalizeVariation(item = {}) {
     ...editable,
     id: item.id || createId('var'),
     open: item.open !== false,
-    content1Type: item.content1Type || 'Text',
+    content1Type: editable.content1Type || item.content1Type || 'Text',
     content1: editable.content1,
-    content2Type: item.content2Type || 'Text',
+    content2Type: editable.content2Type || item.content2Type || 'Text',
     content2: editable.content2,
+    answerType: editable.answerType || item.answerType || 'Text',
     answer: editable.answer,
+    answerSecondary: editable.answerSecondary || '',
+    answerNote: editable.answerNote || '',
     options: Array.isArray(item.options) && item.options.length ? item.options : ['', '', '', ''],
     supportedModes: modes,
     mode: modes[0],
   }
 }
 
+function questionsFromExisting(existing, base) {
+  const listed = Array.isArray(existing.questions)
+    ? existing.questions.filter((item) => contentText(item.prompt) || contentText(item.answer))
+    : []
+  if (listed.length) {
+    return listed.map((item) => ({
+      id: item.id || createId('q'),
+      prompt: contentText(item.prompt),
+      answer: contentText(item.answer),
+    }))
+  }
+  const fromVariations = Array.isArray(existing.variations)
+    ? existing.variations
+        .map((item) => {
+          const row = readVariation(item)
+          return {
+            id: item.id || createId('q'),
+            prompt: row.content1,
+            answer: row.answer,
+          }
+        })
+        .filter((item) => item.prompt || item.answer)
+    : []
+  return fromVariations.length ? fromVariations : base.questions
+}
+
+function spotFromExisting(existing) {
+  const first = Array.isArray(existing.variations) && existing.variations[0]
+    ? readVariation(existing.variations[0])
+    : null
+  if (!first) {
+    return {
+      spotImage1: existing.spotImage1 || '',
+      spotImage2: existing.spotImage2 || '',
+      spotAnswer1: existing.spotAnswer1 || '',
+      spotAnswer2: existing.spotAnswer2 || '',
+      spotNote: existing.spotNote || '',
+    }
+  }
+  return {
+    spotImage1: first.content1 || existing.spotImage1 || '',
+    spotImage2: first.content2 || existing.spotImage2 || '',
+    spotAnswer1: first.answer || existing.spotAnswer1 || '',
+    spotAnswer2: first.answerSecondary || existing.spotAnswer2 || '',
+    spotNote: first.answerNote || existing.spotNote || '',
+  }
+}
+
+function orderingFromExisting(existing, base) {
+  if (Array.isArray(existing.items) && existing.items.some((item) => contentText(item.text))) {
+    return {
+      question: existing.question || '',
+      items: existing.items,
+    }
+  }
+  const first = Array.isArray(existing.variations) && existing.variations[0]
+    ? readVariation(existing.variations[0])
+    : null
+  if (!first) return { question: existing.question || '', items: base.items }
+  const options = Array.isArray(first.options) ? first.options.map(contentText).filter(Boolean) : []
+  return {
+    question: first.content1 || existing.question || '',
+    items: options.length
+      ? options.map((text) => ({ id: createId('item'), text }))
+      : base.items,
+  }
+}
+
 function formFromExisting(existing) {
   const base = emptyForm()
   if (!existing) return base
+  const ordering = orderingFromExisting(existing, base)
   return {
     ...base,
     ...existing,
     variations: Array.isArray(existing.variations)
       ? existing.variations.map(normalizeVariation)
       : base.variations,
-    items: existing.items || base.items,
+    items: ordering.items,
+    question: ordering.question,
     hints: existing.hints || base.hints,
-    questions: existing.questions || base.questions,
+    questions: questionsFromExisting(existing, base),
+    ...spotFromExisting(existing),
+    characterImage: existing.characterImage
+      || (Array.isArray(existing.variations) && existing.variations[0]
+        ? readVariation(existing.variations[0]).content1
+        : '')
+      || '',
+    characterName: existing.characterName
+      || (Array.isArray(existing.variations) && existing.variations[0]
+        ? readVariation(existing.variations[0]).answer
+        : '')
+      || '',
   }
 }
 
