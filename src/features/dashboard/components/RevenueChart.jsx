@@ -17,8 +17,8 @@ function buildTicks(max) {
 }
 
 function formatAxis(value) {
-  if (value >= 1000) return `$${(value / 1000).toFixed(value % 1000 === 0 ? 0 : 1)}k`
-  return `$${value}`
+  if (value >= 1000) return `${(value / 1000).toFixed(value % 1000 === 0 ? 0 : 1)}k$`
+  return `${value}$`
 }
 
 export function RevenueChart({ data }) {
@@ -58,7 +58,7 @@ export function RevenueChart({ data }) {
           <Tooltip
             cursor={{ stroke: '#cbb6f5', strokeWidth: 1, strokeDasharray: '4 4' }}
             formatter={(value) => [`$${Number(value).toLocaleString('en-US')}`, 'Revenue']}
-            labelFormatter={(label) => label}
+            labelFormatter={(label) => String(label || '')}
             contentStyle={{
               borderRadius: 14,
               border: 0,

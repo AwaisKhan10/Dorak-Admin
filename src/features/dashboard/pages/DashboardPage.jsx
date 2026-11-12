@@ -37,9 +37,9 @@ export function DashboardPage() {
   useEffect(() => {
     let cancelled = false
     setActivityLoading(true)
-    dashboardApi.activity(8)
+    dashboardApi.activity(6)
       .then((items) => {
-        if (!cancelled) setActivity(items)
+        if (!cancelled) setActivity(Array.isArray(items) ? items.slice(0, 6) : [])
       })
       .catch(() => {
         if (!cancelled) setActivity([])
@@ -153,9 +153,9 @@ export function DashboardPage() {
                 <button
                   key={item.id}
                   type="button"
-                  className={chartRange === item.id ? 'seg is-on' : 'seg'}
-                  onClick={() => setChartRange(item.id)}
-                  disabled={chartLoading}
+                className={chartRange === item.id ? 'seg is-on is-week' : 'seg'}
+                onClick={() => setChartRange(item.id)}
+                disabled={chartLoading}
                 >
                   {item.label}
                 </button>
@@ -175,7 +175,7 @@ export function DashboardPage() {
             emptyIcon={Activity}
             emptyTitle="No recent activity"
             emptyDescription="Admin actions and player events will appear here."
-            shimmerRows={4}
+            shimmerRows={6}
           >
             <ActivityList items={activity} />
           </DataBody>
