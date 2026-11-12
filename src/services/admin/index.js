@@ -25,7 +25,15 @@ export const challengesApi = {
   ...challengeResource,
   create: (body) => challengeResource.create(challengePayload(body)),
   update: async (id, body) => {
-    if (body.active === false) return challengeResource.update(id, body)
+    // Toggle hide — no need to fetch the full document.
+    if (body.active === false && Object.keys(body).length === 1) {
+      return challengeResource.update(id, body)
+    }
+    // Form saves already run challengePayload; avoid extra GET before PATCH.
+    if (body.gameId != null || Array.isArray(body.variations) || body.title != null) {
+      return challengeResource.update(id, body)
+    }
+    // Partial patches (e.g. activate from list) still need a merge.
     const existing = await challengeResource.get(id)
     return challengeResource.update(id, challengePayload({ ...existing, ...body }))
   },

@@ -51,6 +51,16 @@ export function CategoriesPage() {
     })
   }, [filter, games, query])
 
+  const gamesByCategory = useMemo(() => {
+    const map = new Map()
+    games.forEach((game) => {
+      const list = map.get(game.categoryId) || []
+      list.push(game)
+      map.set(game.categoryId, list)
+    })
+    return map
+  }, [games])
+
   function toggleOpen(id) {
     setOpenIds((prev) => ({ ...prev, [id]: !prev[id] }))
   }
@@ -180,7 +190,7 @@ export function CategoriesPage() {
         ) : null}
 
         {visibleCategories.map((category) => {
-          const nested = games.filter((game) => game.categoryId === category.id)
+          const nested = gamesByCategory.get(category.id) || []
           const expanded = openIds[category.id]
           return (
             <div key={category.id}>

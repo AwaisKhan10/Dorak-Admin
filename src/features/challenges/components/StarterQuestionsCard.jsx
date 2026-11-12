@@ -9,7 +9,7 @@ import questions from './starter-questions.json'
 import { challengePayload, isPlayable as playable } from '../challengePayload'
 
 export function StarterQuestionsCard() {
-  const { games, categories, reload } = useContent()
+  const { games, categories, ensureResources } = useContent()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const running = useRef(false)
@@ -45,7 +45,7 @@ export function StarterQuestionsCard() {
         throw new Error('Questions were saved, but playable variations are missing from the player API. The backend needs investigation.')
       }
       setMessage('Ready: 2 Easy, 2 Medium and 2 Hard questions. Tap Reload questions in the phone app, then Start Session.')
-      await reload()
+      await ensureResources(['challenges'], { force: true })
     } catch (error) {
       setMessage(error.message || 'Unable to add questions. Please try again.')
     } finally {

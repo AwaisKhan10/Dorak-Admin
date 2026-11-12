@@ -67,7 +67,7 @@ export function IntegrationsPanel() {
           <Wifi size={16} />
           {busy === 'test' ? 'Testing...' : 'Test API'}
         </Button>
-        <Button onClick={() => reload()} disabled={busy === 'reload'}>
+        <Button onClick={() => reload({ full: true })} disabled={busy === 'reload'}>
           Reload data
         </Button>
       </div>

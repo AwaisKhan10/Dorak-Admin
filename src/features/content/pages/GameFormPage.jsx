@@ -14,6 +14,7 @@ const emptyForm = {
   name: '',
   categoryId: '',
   description: '',
+  howToPlay: '',
   image: null,
   active: false,
 }
@@ -30,6 +31,7 @@ export function GameFormPage() {
           name: existing.name,
           categoryId: existing.categoryId,
           description: existing.description || '',
+          howToPlay: existing.howToPlay || '',
           image: existing.image,
           active: existing.active,
         }
@@ -56,6 +58,7 @@ export function GameFormPage() {
       name: form.name.trim(),
       categoryId: form.categoryId,
       description: form.description.trim(),
+      howToPlay: form.howToPlay.trim(),
       image: form.image,
       active: form.active,
     }
@@ -100,10 +103,23 @@ export function GameFormPage() {
           Description <span>(optional)</span>
         </h3>
         <TextArea
-          rows={5}
+          rows={3}
           placeholder="Brief description of the game"
           value={form.description}
           onChange={(event) => update({ description: event.target.value })}
+        />
+      </section>
+
+      <section>
+        <h3>How to Play</h3>
+        <p className="field-hint">
+          Shown in the app How to Play section for this game. Explain the rules clearly so players know how to play.
+        </p>
+        <TextArea
+          rows={8}
+          placeholder={'e.g.\n1. Both teams see the challenge\n2. First correct answer wins the points\n3. Host reveals the answer and awards the team'}
+          value={form.howToPlay}
+          onChange={(event) => update({ howToPlay: event.target.value })}
         />
       </section>
 

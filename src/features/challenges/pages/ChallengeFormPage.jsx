@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { SelectField } from '@/components/ui/Fields'
@@ -11,6 +11,7 @@ import { createId, layoutForGame } from '@/features/content/data/store'
 import { FormShimmer } from '@/components/ui/Shimmer'
 import { paths } from '@/app/router/paths'
 import { usePersist } from '@/hooks/usePersist'
+import { challengesApi } from '@/services/admin'
 import { challengePayload, contentText, normalizeVariation as readVariation } from '../challengePayload'
 
 function emptyForm() {
@@ -185,9 +186,52 @@ export function ChallengeFormPage() {
   const { categories, games, seasons, challenges, addChallenge, updateChallenge, deleteChallenge, isResourceLoading, isLoaded } = useContent()
   const existing = challenges.find((item) => item.id === challengeId)
   const [form, setForm] = useState(() => formFromExisting(existing))
+  const [remote, setRemote] = useState(null)
+  const [remoteFailed, setRemoteFailed] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [validationError, setValidationError] = useState('')
   const [saving, persist] = usePersist()
+  const seededFor = useRef(existing ? challengeId : null)
+
+  useEffect(() => {
+    seededFor.current = null
+    setRemote(null)
+    setRemoteFailed(false)
+    if (existing) {
+      seededFor.current = challengeId
+      setForm(formFromExisting(existing))
+    } else if (!isEdit) {
+      setForm(emptyForm())
+    }
+  }, [challengeId]) // eslint-disable-line react-hooks/exhaustive-deps -- reseed only on route id change
+
+  useEffect(() => {
+    if (!isEdit || seededFor.current === challengeId) return undefined
+    if (existing) {
+      seededFor.current = challengeId
+      setForm(formFromExisting(existing))
+      return undefined
+    }
+    let cancelled = false
+    setRemoteFailed(false)
+    challengesApi.get(challengeId)
+      .then((item) => {
+        if (cancelled || !item) {
+          if (!cancelled) setRemoteFailed(true)
+          return
+        }
+        if (seededFor.current === challengeId) return
+        seededFor.current = challengeId
+        setRemote(item)
+        setForm(formFromExisting(item))
+      })
+      .catch(() => {
+        if (!cancelled) setRemoteFailed(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [challengeId, existing, isEdit])
 
   const selectedGame = games.find((game) => game.id === form.gameId)
   const layout = layoutForGame(selectedGame?.name)
@@ -196,9 +240,10 @@ export function ChallengeFormPage() {
   const canSave = useMemo(() => form.categoryId && form.gameId, [form])
 
   const challengesLoading = isResourceLoading('challenges', challenges)
-  if (isEdit && !existing && challengesLoading) return <FormShimmer />
-  if (isEdit && !existing && isLoaded('challenges')) return <Navigate to={paths.challenges} replace />
-  if (isEdit && !existing) return <FormShimmer />
+  const record = existing || remote
+  if (isEdit && !record && (challengesLoading || !remoteFailed)) return <FormShimmer />
+  if (isEdit && !record && (isLoaded('challenges') || remoteFailed)) return <Navigate to={paths.challenges} replace />
+  if (isEdit && !record) return <FormShimmer />
 
   function update(patch) {
     setForm((prev) => ({ ...prev, ...patch }))

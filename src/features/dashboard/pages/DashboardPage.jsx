@@ -17,9 +17,11 @@ import {
   rangeQuery,
   seriesFromTransactions,
 } from '@/features/dashboard/lib/filters'
-import { dashboardApi, gamesApi, transactionsApi } from '@/services/admin'
+import { useContent } from '@/features/content/context/ContentContext'
+import { dashboardApi, transactionsApi } from '@/services/admin'
 
 export function DashboardPage() {
+  const { games } = useContent()
   const [chartRange, setChartRange] = useState('30d')
   const [gamePeriod, setGamePeriod] = useState('week')
   const [stats, setStats] = useState([])
@@ -57,19 +59,28 @@ export function DashboardPage() {
     Promise.allSettled([
       dashboardApi.stats(query),
       dashboardApi.revenue(query),
-      transactionsApi.list({ limit: 200, from: query.from, to: query.to, range: chartRange }),
-    ]).then(async ([statsResult, revenueResult, txResult]) => {
+    ]).then(async ([statsResult, revenueResult]) => {
       if (cancelled) return
       if (statsResult.status === 'fulfilled') setStats(statsResult.value)
       const apiSeries = revenueResult.status === 'fulfilled' ? revenueResult.value : []
-      const transactions = txResult.status === 'fulfilled' ? txResult.value : []
       const hasApiValues = apiSeries.some((point) => Number(point.value) > 0)
       if (hasApiValues) {
         setSeries(fillBuckets(chartRange, apiSeries))
-      } else if (transactions.length) {
-        setSeries(seriesFromTransactions(chartRange, transactions))
       } else {
-        setSeries(fillBuckets(chartRange, apiSeries))
+        // Fallback only when revenue API is empty — avoid always pulling 200 txns.
+        try {
+          const transactions = await transactionsApi.list({
+            limit: 80,
+            from: query.from,
+            to: query.to,
+            range: chartRange,
+          })
+          if (cancelled) return
+          if (transactions.length) setSeries(seriesFromTransactions(chartRange, transactions))
+          else setSeries(fillBuckets(chartRange, apiSeries))
+        } catch {
+          if (!cancelled) setSeries(fillBuckets(chartRange, apiSeries))
+        }
       }
       const failed = [statsResult, revenueResult].find((result) => result.status === 'rejected')
       setError(failed && !hasApiValues ? failed.reason?.message || 'Dashboard request failed' : '')
@@ -90,14 +101,12 @@ export function DashboardPage() {
     setGamesLoading(true)
     Promise.allSettled([
       dashboardApi.topGames(query),
-      dashboardApi.matches({ limit: 200, ...query }),
-      gamesApi.list({ limit: 100 }),
-    ]).then(([gamesResult, matchesResult, catalogResult]) => {
+      dashboardApi.matches({ limit: 100, ...query }),
+    ]).then(([gamesResult, matchesResult]) => {
       if (cancelled) return
       const apiGames = gamesResult.status === 'fulfilled' ? gamesResult.value : []
       const matches = matchesResult.status === 'fulfilled' ? matchesResult.value : []
-      const catalog = catalogResult.status === 'fulfilled' ? catalogResult.value : []
-      const fromMatches = gamesFromMatches(gamePeriod, matches, catalog)
+      const fromMatches = gamesFromMatches(gamePeriod, matches, games)
       if (fromMatches.length && (gamePeriod !== 'all' || !apiGames.length)) {
         setPlayedGames(fromMatches)
         return
@@ -109,7 +118,7 @@ export function DashboardPage() {
     return () => {
       cancelled = true
     }
-  }, [gamePeriod])
+  }, [gamePeriod, games])
 
   if (initialLoading && !stats.length) {
     return <DashboardShimmer />

@@ -1,7 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { createBlankStore } from '@/features/content/data/store'
-import { loadAdminWorkspace } from '@/services/admin/loadStore'
+import {
+  loadAdminWorkspace,
+  loadResourceKeys,
+  readApiCache,
+  writeApiCache,
+} from '@/services/admin/loadStore'
 import { inboxApi, mediaApi, notificationsApi, playersApi, resources, settingsApi, ticketsApi, usersApi } from '@/services/admin'
 import { friendlyApiError, isBusyError } from '@/lib/errors/appError'
 import { getToast } from '@/components/ui/Toast'
@@ -15,34 +20,58 @@ export function ContentProvider({ children }) {
   const [ready, setReady] = useState(false)
   const [bootPhase, setBootPhase] = useState('idle')
   const [loadedKeys, setLoadedKeys] = useState(() => ({}))
+  const [loadingKeys, setLoadingKeys] = useState(() => ({}))
   const [syncError, setSyncError] = useState('')
   const [source, setSource] = useState('api')
+  const inflightKeys = useRef(new Map())
 
-  const reload = useCallback(async () => {
+  const markLoaded = useCallback((keys) => {
+    setLoadedKeys((prev) => {
+      const next = { ...prev }
+      keys.forEach((key) => {
+        next[key] = true
+      })
+      return next
+    })
+  }, [])
+
+  const reload = useCallback(async ({ full = false } = {}) => {
     setHydrating(true)
     setBootPhase('idle')
-    setLoadedKeys({})
+    if (full) {
+      setLoadedKeys({})
+      setLoadingKeys({})
+      inflightKeys.current.clear()
+    }
     setSyncError('')
     try {
       await loadAdminWorkspace((partial, errors, meta) => {
-        setStore(partial)
+        setStore((prev) => {
+          if (full) return partial
+          // Critical boot must not wipe route lists already loaded on demand.
+          return {
+            ...prev,
+            categories: partial.categories,
+            games: partial.games,
+            topics: partial.topics,
+            settings: { ...prev.settings, ...partial.settings },
+            unreadCount: partial.unreadCount ?? prev.unreadCount,
+          }
+        })
         if (meta?.ready) setReady(true)
         if (meta?.phase) setBootPhase(meta.phase)
-        if (meta?.loaded) {
-          setLoadedKeys((prev) => {
-            const next = { ...prev }
-            meta.loaded.forEach((key) => {
-              next[key] = true
-            })
-            return next
-          })
+        if (meta?.loaded) markLoaded(meta.loaded)
+        if (meta?.phase === 'critical' || meta?.phase === 'done') {
+          writeApiCache(partial)
         }
         setSource('api')
         const visible = errors.filter((item) => !isBusyError(item))
         setSyncError(visible.slice(0, 2).join(' · '))
-        // UI can interact after secondary wave; deferred lists keep per-key loading.
-        if (meta?.phase === 'secondary' || meta?.phase === 'done') setHydrating(false)
-      })
+        // Shell is usable after critical wave; route keys load on demand.
+        if (meta?.phase === 'critical' || meta?.phase === 'secondary' || meta?.phase === 'done') {
+          setHydrating(false)
+        }
+      }, { full })
     } catch (error) {
       setSyncError(friendlyApiError(error.message, 'Unable to load admin data'))
       setReady(true)
@@ -50,23 +79,81 @@ export function ContentProvider({ children }) {
       setHydrating(false)
       setBootPhase('done')
     }
-  }, [])
+  }, [markLoaded])
+
+  const ensureResources = useCallback(async (keys = [], { force = false } = {}) => {
+    const unique = [...new Set(keys.filter(Boolean))]
+    const missing = unique.filter((key) => {
+      if (inflightKeys.current.has(key)) return false
+      if (force) return true
+      return !loadedKeys[key]
+    })
+    if (!missing.length) return
+
+    missing.forEach((key) => inflightKeys.current.set(key, true))
+    setLoadingKeys((prev) => {
+      const next = { ...prev }
+      missing.forEach((key) => {
+        next[key] = true
+      })
+      return next
+    })
+
+    try {
+      const { patch, loaded, errors } = await loadResourceKeys(missing)
+      setStore((prev) => {
+        const next = { ...prev }
+        Object.entries(patch).forEach(([key, value]) => {
+          if (key === 'settings') next.settings = { ...next.settings, ...value, id: undefined }
+          else next[key] = value
+        })
+        return next
+      })
+      markLoaded(loaded)
+      if (errors.length) {
+        const visible = errors.filter((item) => !isBusyError(item))
+        if (visible.length) setSyncError(visible.slice(0, 2).join(' · '))
+      }
+    } finally {
+      missing.forEach((key) => inflightKeys.current.delete(key))
+      setLoadingKeys((prev) => {
+        const next = { ...prev }
+        missing.forEach((key) => {
+          delete next[key]
+        })
+        return next
+      })
+    }
+  }, [loadedKeys, markLoaded])
 
   const isLoaded = useCallback((key) => Boolean(loadedKeys[key]), [loadedKeys])
 
   const isResourceLoading = useCallback((key, items) => {
     if (Array.isArray(items) && items.length > 0) return false
     if (loadedKeys[key]) return false
-    return bootPhase !== 'done'
-  }, [bootPhase, loadedKeys])
+    return true
+  }, [loadedKeys])
 
   useEffect(() => {
     if (!isAuthenticated) {
       setStore(createBlankStore())
       setReady(false)
+      setLoadedKeys({})
+      setLoadingKeys({})
+      setBootPhase('idle')
+      inflightKeys.current.clear()
       return undefined
     }
-    reload()
+
+    const cached = readApiCache()
+    if (cached) {
+      setStore(cached)
+      setReady(true)
+      setSource('cache')
+      markLoaded(['categories', 'games', 'topics', 'settings'])
+    }
+
+    reload({ full: false })
     const timer = setInterval(async () => {
       try {
         const unreadCount = await inboxApi.unreadCount()
@@ -76,7 +163,7 @@ export function ContentProvider({ children }) {
       }
     }, 60000)
     return () => clearInterval(timer)
-  }, [isAuthenticated, reload])
+  }, [isAuthenticated, reload, markLoaded])
 
   const commit = useCallback((updater) => {
     setStore((prev) => updater(prev))
@@ -145,7 +232,7 @@ export function ContentProvider({ children }) {
   const addCategory = useCallback((payload) => addTo('categories', { active: true, image: null }, payload), [addTo])
   const updateCategory = useCallback((id, patch) => patchList('categories', id, patch), [patchList])
   const deleteCategory = useCallback((id) => removeFrom('categories', id), [removeFrom])
-  const addGame = useCallback((payload) => addTo('games', { active: true, image: null, description: '' }, payload), [addTo])
+  const addGame = useCallback((payload) => addTo('games', { active: true, image: null, description: '', howToPlay: '' }, payload), [addTo])
   const updateGame = useCallback((id, patch) => patchList('games', id, patch), [patchList])
   const deleteGame = useCallback((id) => removeFrom('games', id), [removeFrom])
   const addChallenge = useCallback((payload) => addTo('challenges', { active: true, variations: 1 }, payload), [addTo])
@@ -281,7 +368,7 @@ export function ContentProvider({ children }) {
   const deleteAdmin = useCallback((id) => removeFrom('admins', id), [removeFrom])
   const addRole = useCallback((payload) => addTo('roles', { permissions: {} }, payload), [addTo])
   const addActivity = useCallback((payload) => addTo('activity', { admin: 'Admin', action: 'Created', date: 'Now', details: '' }, payload), [addTo])
-  const addTopic = useCallback((payload) => addTo('topics', { title: '', duration: '0:00', uploaded: 'Today', visible: true, video: null }, payload), [addTo])
+  const addTopic = useCallback((payload) => addTo('topics', { title: '', duration: '0:00', uploaded: 'Today', visible: true, video: null, image: null, body: '' }, payload), [addTo])
   const updateTopic = useCallback((id, patch) => patchList('topics', id, patch), [patchList])
   const deleteTopic = useCallback((id) => removeFrom('topics', id), [removeFrom])
   const updateSettings = useCallback(async (patch) => {
@@ -319,8 +406,10 @@ export function ContentProvider({ children }) {
       ready,
       bootPhase,
       loadedKeys,
+      loadingKeys,
       isLoaded,
       isResourceLoading,
+      ensureResources,
       syncError,
       source,
       reload,
@@ -377,7 +466,7 @@ export function ContentProvider({ children }) {
       markInboxAllRead,
     }),
     [
-      store, hydrating, ready, bootPhase, loadedKeys, isLoaded, isResourceLoading, syncError, source, reload, addCategory, updateCategory, deleteCategory, addGame, updateGame, deleteGame, addChallenge, updateChallenge, deleteChallenge, addMedia, addSeason, updateSeason, deleteSeason, addLineup, updateLineup, deleteLineup, addBanner, updateBanner, deleteBanner, addHelper, updateHelper, deleteHelper, addMode, updateMode, deleteMode, addPunishment, updatePunishment, deletePunishment, addPackage, updatePackage, deletePackage, addCoupon, updateCoupon, deleteCoupon, updateAppUser, deleteAppUser, addTicketMessage, updateTicket, addNotification, deleteNotification, addAdmin, updateAdmin, deleteAdmin, addRole, addActivity, addTopic, updateTopic, deleteTopic, updateSettings, markInboxRead, markInboxAllRead,
+      store, hydrating, ready, bootPhase, loadedKeys, loadingKeys, isLoaded, isResourceLoading, ensureResources, syncError, source, reload, addCategory, updateCategory, deleteCategory, addGame, updateGame, deleteGame, addChallenge, updateChallenge, deleteChallenge, addMedia, addSeason, updateSeason, deleteSeason, addLineup, updateLineup, deleteLineup, addBanner, updateBanner, deleteBanner, addHelper, updateHelper, deleteHelper, addMode, updateMode, deleteMode, addPunishment, updatePunishment, deletePunishment, addPackage, updatePackage, deletePackage, addCoupon, updateCoupon, deleteCoupon, updateAppUser, deleteAppUser, addTicketMessage, updateTicket, addNotification, deleteNotification, addAdmin, updateAdmin, deleteAdmin, addRole, addActivity, addTopic, updateTopic, deleteTopic, updateSettings, markInboxRead, markInboxAllRead,
     ],
   )
 

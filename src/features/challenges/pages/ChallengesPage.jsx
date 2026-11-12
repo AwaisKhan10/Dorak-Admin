@@ -23,9 +23,12 @@ export function ChallengesPage() {
   const [status, setStatus] = useState('')
   const [confirm, setConfirm] = useState(null)
 
+  const gameById = useMemo(() => new Map(games.map((row) => [row.id, row])), [games])
+  const seasonById = useMemo(() => new Map(seasons.map((row) => [row.id, row])), [seasons])
+
   const rows = useMemo(() => {
     return challenges.filter((item) => {
-      const game = games.find((row) => row.id === item.gameId)
+      const game = gameById.get(item.gameId)
       const matchesQuery = `${item.title} ${game?.name || ''}`.toLowerCase().includes(query.toLowerCase())
       return (
         matchesQuery &&
@@ -35,7 +38,7 @@ export function ChallengesPage() {
         (!status || (status === 'active' ? item.active : !item.active))
       )
     })
-  }, [categoryId, challenges, difficulty, gameId, games, query, status])
+  }, [categoryId, challenges, difficulty, gameById, gameId, query, status])
 
   if (isResourceLoading('challenges', challenges) && !challenges.length) {
     return <TableShimmer columns={7} rows={7} />
@@ -123,8 +126,8 @@ export function ChallengesPage() {
             </thead>
             <tbody>
               {rows.map((item) => {
-                const game = games.find((row) => row.id === item.gameId)
-                const season = seasons.find((row) => row.id === item.seasonId)
+                const game = gameById.get(item.gameId)
+                const season = seasonById.get(item.seasonId)
                 return (
                   <tr key={item.id}>
                     <td>

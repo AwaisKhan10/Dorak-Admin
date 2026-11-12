@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { Header } from '@/components/layout/Header'
@@ -6,6 +6,7 @@ import { PageHeaderContext } from '@/components/layout/pageHeader'
 import { DashboardShimmer, TableShimmer, CategoriesShimmer, CardGridShimmer, FormShimmer, DetailShimmer } from '@/components/ui/Shimmer'
 import { paths } from '@/app/router/paths'
 import { useContent } from '@/features/content/context/ContentContext'
+import { resourcesForPath } from '@/services/admin/loadStore'
 
 function pageMeta(pathname) {
   if (pathname === paths.addGame) return { title: 'Add New Game', backTo: paths.categories }
@@ -86,8 +87,15 @@ export function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [override, setOverride] = useState(null)
   const { pathname } = useLocation()
-  const { hydrating, ready, syncError } = useContent()
+  const { hydrating, ready, syncError, ensureResources } = useContent()
   const meta = { ...pageMeta(pathname), ...override }
+
+  useEffect(() => {
+    if (!ready) return undefined
+    const keys = resourcesForPath(pathname)
+    if (keys.length) ensureResources(keys)
+    return undefined
+  }, [ready, pathname, ensureResources])
 
   return (
     <PageHeaderContext.Provider value={setOverride}>

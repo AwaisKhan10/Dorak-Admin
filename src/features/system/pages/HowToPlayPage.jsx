@@ -3,7 +3,7 @@ import { Clapperboard, Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Dropzone } from '@/components/ui/Dropzone'
 import { Modal } from '@/components/ui/Modal'
-import { TextField } from '@/components/ui/Fields'
+import { TextArea, TextField } from '@/components/ui/Fields'
 import { Toggle } from '@/components/ui/Toggle'
 import { useContent } from '@/features/content/context/ContentContext'
 import { MoreMenu } from '@/components/ui/MoreMenu'
@@ -11,7 +11,7 @@ import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 import { usePersist } from '@/hooks/usePersist'
 
-const emptyTopic = { title: '', video: null, visible: true }
+const emptyTopic = { title: '', video: null, image: null, body: '', visible: true }
 
 export function HowToPlayPage() {
   const { topics, addTopic, updateTopic, deleteTopic, isResourceLoading, isLoaded } = useContent()
@@ -29,7 +29,13 @@ export function HowToPlayPage() {
 
   function openEdit(item) {
     setEditing(item)
-    setForm({ title: item.title, video: item.video, visible: item.visible })
+    setForm({
+      title: item.title,
+      video: item.video,
+      image: item.image || null,
+      body: item.body || '',
+      visible: item.visible,
+    })
     setOpen(true)
   }
 
@@ -37,6 +43,8 @@ export function HowToPlayPage() {
     const payload = {
       title: form.title.trim() || 'Game Overview',
       video: form.video,
+      image: form.image,
+      body: form.body.trim(),
       visible: form.visible,
       duration: editing?.duration || '2:14',
       uploaded: editing?.uploaded || 'Aug 1, 2026',
@@ -124,7 +132,21 @@ export function HowToPlayPage() {
             value={form.title}
             onChange={(event) => setForm({ ...form, title: event.target.value })}
           />
-          <label className="field-label">Video</label>
+          <label className="field-label">How to play text</label>
+          <TextArea
+            rows={5}
+            placeholder="Explain the rules for this topic (shown in the app when the tile is opened)."
+            value={form.body}
+            onChange={(event) => setForm({ ...form, body: event.target.value })}
+          />
+          <label className="field-label">Card image (optional)</label>
+          <Dropzone
+            accept="image/*"
+            label="+ Drop image for the How to Play tile"
+            value={form.image}
+            onChange={(image) => setForm({ ...form, image })}
+          />
+          <label className="field-label">Video (optional)</label>
           <Dropzone
             accept="video/*"
             label="+ Drop Video here or click to browse"
