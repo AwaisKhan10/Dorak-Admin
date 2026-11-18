@@ -369,7 +369,7 @@ export function HintsFields({ form, update }) {
   )
 }
 
-export function NoWordsFields({ form, update }) {
+export function NoWordsFields({ form, update, challengeType = '' }) {
   return (
     <section className="form-block white-card">
       <label className="field-label">Correct Answer</label>
@@ -378,6 +378,18 @@ export function NoWordsFields({ form, update }) {
       <PillGroup options={noWordTypes} value={form.noWordsType} onChange={(noWordsType) => update({ noWordsType })} />
       <label className="field-label">Title</label>
       <TextField className="cream-field" placeholder="e.g. The Lion King" value={form.title} onChange={(event) => update({ title: event.target.value })} />
+      {challengeType === 'Describe' ? (
+        <>
+          <label className="field-label">Banned words</label>
+          <TextArea
+            className="cream-field"
+            rows={2}
+            placeholder="Words the player must not say (comma separated)"
+            value={form.bannedWords || ''}
+            onChange={(event) => update({ bannedWords: event.target.value })}
+          />
+        </>
+      ) : null}
     </section>
   )
 }
@@ -454,7 +466,7 @@ export function ChallengeBody({ layout, form, update, challengeType = '' }) {
   if (layout === 'character') return <CharacterFields form={form} update={update} />
   if (layout === 'spot') return <SpotFields form={form} update={update} />
   if (layout === 'hints') return <HintsFields form={form} update={update} />
-  if (layout === 'nowords') return <NoWordsFields form={form} update={update} />
+  if (layout === 'nowords') return <NoWordsFields form={form} update={update} challengeType={challengeType} />
   if (layout === 'questions') return <QuestionsFields form={form} update={update} />
   return (
     <VariationFields

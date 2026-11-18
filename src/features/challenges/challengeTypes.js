@@ -17,6 +17,7 @@ export const CHALLENGE_TYPES = [
   'Players Challenge',
   'No Words',
   '30 Seconds',
+  'Last Goal',
   'True or False',
   'Multiple Choice',
 ]

@@ -105,7 +105,13 @@ export function challengePayload(form, layout = 'variations') {
     if (form.active !== false && hints.length < 2) throw new Error('Add at least two hints for Guess the Player.')
     variations = [variation(contentText(form.title) || 'Guess the player', form.answer, { type: 'hints', hints })]
   }
-  if (layout === 'nowords') variations = [variation(form.title, form.answer)]
+  if (layout === 'nowords') {
+    const bannedWords = contentText(form.bannedWords)
+    variations = [variation(form.title, form.answer, {
+      noWordsType: form.noWordsType || 'Movie',
+      ...(bannedWords ? { bannedWords } : {}),
+    })]
+  }
   if (layout === 'questions') {
     variations = (form.questions || [])
       .map((item) => variation(item.prompt, item.answer))

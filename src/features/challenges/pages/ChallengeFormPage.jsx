@@ -61,6 +61,7 @@ function emptyForm(seed = {}) {
       { text: '', pts: 200 },
     ],
     noWordsType: 'Movie',
+    bannedWords: '',
     title: '',
     questions: [
       { id: createId('q'), prompt: '', answer: '' },
@@ -162,22 +163,84 @@ function orderingFromExisting(existing, base) {
   }
 }
 
+function firstExistingVariation(existing) {
+  return Array.isArray(existing.variations) && existing.variations[0]
+    ? existing.variations[0]
+    : null
+}
+
+function qrFromExisting(existing) {
+  const first = firstExistingVariation(existing)
+  const row = first ? readVariation(first) : null
+  return {
+    qrMode: existing.qrMode || row?.content1Type || 'Text',
+    qrPrompt: existing.qrPrompt || row?.content1 || '',
+    qrAnswer: existing.qrAnswer || row?.answer || '',
+  }
+}
+
+function nowordsFromExisting(existing) {
+  const first = firstExistingVariation(existing)
+  const row = first ? readVariation(first) : null
+  return {
+    title: contentText(existing.title) || row?.content1 || '',
+    answer: contentText(existing.answer) || row?.answer || '',
+    noWordsType: existing.noWordsType || first?.noWordsType || 'Movie',
+    bannedWords: contentText(existing.bannedWords || first?.bannedWords || ''),
+  }
+}
+
+function hintsFromExisting(existing, base) {
+  const first = firstExistingVariation(existing)
+  const row = first ? readVariation(first) : null
+  const source = Array.isArray(existing.hints) && existing.hints.some((hint) => contentText(typeof hint === 'string' ? hint : hint?.text))
+    ? existing.hints
+    : Array.isArray(first?.hints) ? first.hints : null
+  const hints = source
+    ? base.hints.map((rowHint, index) => {
+        const src = source[index]
+        if (src == null) return rowHint
+        if (typeof src === 'string') return { ...rowHint, text: contentText(src) }
+        return {
+          ...rowHint,
+          text: contentText(src.text),
+          pts: src.pts != null ? src.pts : rowHint.pts,
+        }
+      })
+    : base.hints
+  const titleFromVariation = row?.content1 && row.content1 !== 'Guess the player' ? row.content1 : ''
+  return {
+    title: contentText(existing.title) || titleFromVariation || '',
+    answer: contentText(existing.answer) || row?.answer || '',
+    hints,
+  }
+}
+
 function formFromExisting(existing, seed = {}, gameName = '') {
   const base = emptyForm(seed)
   if (!existing) return base
+  const challengeType = inferChallengeType(existing, gameName) || seed.challengeType || ''
+  const layout = challengeType ? layoutForChallengeType(challengeType) : ''
   const ordering = orderingFromExisting(existing, base)
+  const layoutFields = layout === 'qr'
+    ? qrFromExisting(existing)
+    : layout === 'nowords'
+      ? nowordsFromExisting(existing)
+      : layout === 'hints'
+        ? hintsFromExisting(existing, base)
+        : {}
   return {
     ...base,
     ...existing,
     categoryId: String(existing.categoryId || seed.categoryId || ''),
     gameId: String(existing.gameId || seed.gameId || ''),
-    challengeType: inferChallengeType(existing, gameName) || seed.challengeType || '',
+    challengeType,
     variations: Array.isArray(existing.variations)
       ? existing.variations.map(normalizeVariation)
       : base.variations,
     items: ordering.items,
     question: ordering.question,
-    hints: existing.hints || base.hints,
+    hints: layout === 'hints' ? layoutFields.hints : (existing.hints || base.hints),
     questions: questionsFromExisting(existing, base),
     ...spotFromExisting(existing),
     characterImage: existing.characterImage
@@ -190,6 +253,7 @@ function formFromExisting(existing, seed = {}, gameName = '') {
         ? readVariation(existing.variations[0]).answer
         : '')
       || '',
+    ...layoutFields,
   }
 }
 
