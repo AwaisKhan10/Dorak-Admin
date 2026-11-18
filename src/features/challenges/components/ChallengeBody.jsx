@@ -58,7 +58,7 @@ function ContentInput({ type, value, onChange, placeholder, rows = 3 }) {
   )
 }
 
-export function VariationFields({ variations, onChange }) {
+export function VariationFields({ variations, onChange, hideModes = false, lockContentType = '' }) {
   function update(id, patch) {
     onChange(variations.map((item) => (item.id === id ? { ...item, ...patch } : item)))
   }
@@ -72,12 +72,26 @@ export function VariationFields({ variations, onChange }) {
     update(id, { options })
   }
 
+  function makeVariation() {
+    const base = emptyVariation()
+    if (lockContentType) base.content1Type = lockContentType
+    const seed = variations[0]
+    if (hideModes && seed) {
+      base.supportedModes = Array.isArray(seed.supportedModes) ? [...seed.supportedModes] : [seed.mode || 'Standard Q&A']
+      base.mode = seed.mode || base.supportedModes[0]
+      base.type = seed.type || 'standard'
+      if (Array.isArray(seed.options)) base.options = ['', '', '', '']
+      if (seed.answerType) base.answerType = seed.answerType
+    }
+    return base
+  }
+
   return (
     <section className="form-block">
       <div className="section-head">
-        <h3>Variations</h3>
-        <button type="button" className="text-link" onClick={() => onChange([...variations, emptyVariation()])}>
-          Add Variation
+        <h3>Challenge content</h3>
+        <button type="button" className="text-link" onClick={() => onChange([...variations, makeVariation()])}>
+          + Add More
         </button>
       </div>
       {variations.map((item, index) => {
@@ -86,56 +100,65 @@ export function VariationFields({ variations, onChange }) {
           : [item.mode || 'Standard Q&A']
         const showOptions = modes.includes('Multiple Choice')
         const answerType = item.answerType || 'Text'
+        const content1Type = lockContentType || item.content1Type
+        const showItemLabel = variations.length > 1
         return (
           <div key={item.id} className="variation-card">
             <div className="section-head">
-              <strong>Variation {index + 1}</strong>
+              <strong>{showItemLabel ? `Item ${index + 1}` : 'Content'}</strong>
               <div className="icon-row">
                 <button type="button" className="icon-btn ghost" onClick={() => update(item.id, { open: !item.open })}>
                   <ChevronUp size={16} className={item.open ? '' : 'chevron'} />
                 </button>
-                <button
-                  type="button"
-                  className="icon-btn ghost danger-icon"
-                  onClick={() => onChange(variations.filter((row) => row.id !== item.id))}
-                >
-                  <Trash2 size={16} />
-                </button>
+                {variations.length > 1 ? (
+                  <button
+                    type="button"
+                    className="icon-btn ghost danger-icon"
+                    onClick={() => onChange(variations.filter((row) => row.id !== item.id))}
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                ) : null}
               </div>
             </div>
             {item.open ? (
               <>
-                <label className="field-label">
-                  <span>Content 1</span>
-                  <PillGroup options={contentTypes} value={item.content1Type} onChange={(content1Type) => update(item.id, { content1Type })} />
-                </label>
-                <ContentInput
-                  type={item.content1Type}
-                  value={item.content1}
-                  onChange={(content1) => update(item.id, { content1 })}
-                  placeholder="Enter the question or content shown to the player."
-                />
-                <label className="field-label">
-                  <span>Content 2</span>
+                <div className="content-block">
+                  <span className="field-label">Content 1</span>
+                  {lockContentType ? (
+                    <span className="status-badge is-active">{lockContentType}</span>
+                  ) : (
+                    <PillGroup options={contentTypes} value={item.content1Type} onChange={(next) => update(item.id, { content1Type: next })} />
+                  )}
+                  <ContentInput
+                    type={content1Type}
+                    value={item.content1}
+                    onChange={(content1) => update(item.id, { content1 })}
+                    placeholder="Enter the question or content shown to the player."
+                  />
+                </div>
+                <div className="content-block">
+                  <span className="field-label">Content 2 <small className="field-optional">(optional)</small></span>
                   <PillGroup options={contentTypes} value={item.content2Type} onChange={(content2Type) => update(item.id, { content2Type })} />
-                </label>
-                <ContentInput
-                  type={item.content2Type}
-                  value={item.content2}
-                  onChange={(content2) => update(item.id, { content2 })}
-                  placeholder="Optional secondary content (hint, clip, image caption)."
-                />
-                <label className="field-label">
-                  <span>Answer</span>
+                  <ContentInput
+                    type={item.content2Type}
+                    value={item.content2}
+                    onChange={(content2) => update(item.id, { content2 })}
+                    placeholder="Optional secondary content (hint, clip, image caption)."
+                    rows={2}
+                  />
+                </div>
+                <div className="content-block">
+                  <span className="field-label">Answer</span>
                   <PillGroup options={answerTypes} value={answerType} onChange={(next) => update(item.id, { answerType: next })} />
-                </label>
-                <ContentInput
-                  type={answerType}
-                  value={item.answer}
-                  onChange={(answer) => update(item.id, { answer })}
-                  placeholder="The correct answer"
-                  rows={2}
-                />
+                  <ContentInput
+                    type={answerType}
+                    value={item.answer}
+                    onChange={(answer) => update(item.id, { answer })}
+                    placeholder="The correct answer"
+                    rows={2}
+                  />
+                </div>
                 {String(answerType).toLowerCase().includes('image') ? (
                   <>
                     <label className="field-label">Answer image 2 (optional)</label>
@@ -168,35 +191,39 @@ export function VariationFields({ variations, onChange }) {
                     ))}
                   </>
                 ) : null}
-                <label className="field-label">Supported Game Modes</label>
-                <div className="pill-group">
-                  {gameModes.map((mode) => {
-                    const active = modes.includes(mode)
-                    return (
-                      <button
-                        key={mode}
-                        type="button"
-                        className={active ? 'choice-pill is-on' : 'choice-pill'}
-                        onClick={() => {
-                          const next = toggleMode(modes, mode)
-                          update(item.id, {
-                            supportedModes: next,
-                            mode: next[0],
-                            type: next.some((m) => m.includes('True'))
-                              ? 'true_false'
-                              : next.some((m) => m.includes('Multiple'))
-                                ? 'multiple_choice'
-                                : next.some((m) => m.includes('Situation'))
-                                  ? 'situations'
-                                  : 'standard',
-                          })
-                        }}
-                      >
-                        {mode}
-                      </button>
-                    )
-                  })}
-                </div>
+                {!hideModes ? (
+                  <>
+                    <label className="field-label">Supported Game Modes</label>
+                    <div className="pill-group">
+                      {gameModes.map((mode) => {
+                        const active = modes.includes(mode)
+                        return (
+                          <button
+                            key={mode}
+                            type="button"
+                            className={active ? 'choice-pill is-on' : 'choice-pill'}
+                            onClick={() => {
+                              const next = toggleMode(modes, mode)
+                              update(item.id, {
+                                supportedModes: next,
+                                mode: next[0],
+                                type: next.some((m) => m.includes('True'))
+                                  ? 'true_false'
+                                  : next.some((m) => m.includes('Multiple'))
+                                    ? 'multiple_choice'
+                                    : next.some((m) => m.includes('Situation'))
+                                      ? 'situations'
+                                      : 'standard',
+                              })
+                            }}
+                          >
+                            {mode}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </>
+                ) : null}
               </>
             ) : null}
           </div>
@@ -232,12 +259,17 @@ export function OrderingFields({ form, update }) {
   }
 
   return (
-    <>
+    <section className="form-block">
       <label className="field-label">Question</label>
-      <TextField placeholder="e.g. Order these planets from closest to furthest from the sun." value={form.question} onChange={(event) => update({ question: event.target.value })} />
-      <section className="form-block white-card">
+      <TextField
+        className="cream-field"
+        placeholder="e.g. Order these planets from closest to furthest from the sun."
+        value={form.question}
+        onChange={(event) => update({ question: event.target.value })}
+      />
+      <div className="white-card">
         <div className="section-head">
-          <h3>Items & Correct Order (6)</h3>
+          <h3>Items & Correct Order</h3>
           <button
             type="button"
             className="text-link"
@@ -256,14 +288,14 @@ export function OrderingFields({ form, update }) {
             </button>
           </div>
         ))}
-      </section>
-    </>
+      </div>
+    </section>
   )
 }
 
 export function CharacterFields({ form, update }) {
   return (
-    <section className="form-block">
+    <section className="form-block white-card">
       <h3>Character</h3>
       <Dropzone value={form.characterImage} onChange={(characterImage) => update({ characterImage })} />
       <label className="field-label">Character Name (correct answer)</label>
@@ -275,7 +307,9 @@ export function CharacterFields({ form, update }) {
 export function SpotFields({ form, update }) {
   return (
     <section className="form-block">
-      <h3>Spot the Differences</h3>
+      <div className="section-head">
+        <h3>Spot the Differences</h3>
+      </div>
       <p className="field-hint">Players see the two clean images. When the answer is revealed, the circled pair is shown — same as the app.</p>
       <div className="spot-grid">
         <div className="white-card">
@@ -399,7 +433,22 @@ export function QuestionsFields({ form, update }) {
   )
 }
 
-export function ChallengeBody({ layout, form, update }) {
+const LOCKED_MODE_TYPES = new Set([
+  'True or False',
+  'Multiple Choice',
+  'Situations',
+  'Audio Challenge',
+  'Video Challenge',
+  'Image Challenge',
+])
+
+const LOCKED_CONTENT_TYPES = {
+  'Audio Challenge': 'Audio',
+  'Video Challenge': 'Video',
+  'Image Challenge': 'Image',
+}
+
+export function ChallengeBody({ layout, form, update, challengeType = '' }) {
   if (layout === 'qr') return <QrFields form={form} update={update} />
   if (layout === 'ordering') return <OrderingFields form={form} update={update} />
   if (layout === 'character') return <CharacterFields form={form} update={update} />
@@ -407,5 +456,12 @@ export function ChallengeBody({ layout, form, update }) {
   if (layout === 'hints') return <HintsFields form={form} update={update} />
   if (layout === 'nowords') return <NoWordsFields form={form} update={update} />
   if (layout === 'questions') return <QuestionsFields form={form} update={update} />
-  return <VariationFields variations={form.variations} onChange={(variations) => update({ variations })} />
+  return (
+    <VariationFields
+      variations={form.variations}
+      onChange={(variations) => update({ variations })}
+      hideModes={LOCKED_MODE_TYPES.has(challengeType)}
+      lockContentType={LOCKED_CONTENT_TYPES[challengeType] || ''}
+    />
+  )
 }

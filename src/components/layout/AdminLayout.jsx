@@ -9,13 +9,14 @@ import { useContent } from '@/features/content/context/ContentContext'
 import { resourcesForPath } from '@/services/admin/loadStore'
 
 function pageMeta(pathname) {
-  if (pathname === paths.addGame) return { title: 'Add New Game', backTo: paths.categories }
+  if (pathname === paths.addGame) return { title: 'Add New Game', backTo: paths.games }
   if (pathname.includes('/content/games/') && pathname.endsWith('/edit')) {
-    return { title: 'Edit Game', backTo: paths.categories }
+    return { title: 'Edit Game', backTo: paths.games }
   }
-  if (pathname === paths.addChallenge) return { title: 'Add New Challenge', backTo: paths.challenges }
+  if (pathname === paths.games) return { title: 'Games' }
+  if (pathname === paths.addChallenge) return { title: 'Add Challenge', backTo: paths.challenges }
   if (pathname.includes('/content/challenges/') && pathname.endsWith('/edit')) {
-    return { title: 'Add New Challenge', backTo: paths.challenges }
+    return { title: 'Edit Challenge', backTo: paths.challenges }
   }
   if (pathname.startsWith(paths.challenges)) return { title: 'Challenges' }
   if (pathname.startsWith(paths.media)) return { title: 'Media Library' }
@@ -40,7 +41,7 @@ function pageMeta(pathname) {
   if (pathname.startsWith(paths.packages)) return { title: 'Round Packages' }
   if (pathname.startsWith(paths.coupons)) return { title: 'Coupons' }
   if (pathname.startsWith(paths.transactions)) return { title: 'Transactions' }
-  if (pathname.startsWith(paths.categories)) return { title: 'Categories & Games' }
+  if (pathname.startsWith(paths.categories)) return { title: 'Categories' }
   if (pathname.startsWith(paths.inbox)) return { title: 'Inbox' }
   if (pathname === paths.sendNotification) return { title: 'Send Notification', backTo: paths.notifications }
   if (pathname.startsWith(paths.notifications)) return { title: 'Notifications' }
@@ -58,7 +59,7 @@ function pageMeta(pathname) {
 function InitialPageShimmer({ pathname }) {
   if (pathname === paths.dashboard) return <DashboardShimmer />
   if (pathname === paths.reports) return <DashboardShimmer />
-  if (pathname.startsWith(paths.categories)) return <CategoriesShimmer />
+  if (pathname.startsWith(paths.categories) || pathname === paths.games) return <CategoriesShimmer />
   if (pathname.startsWith(paths.media)) {
     return (
       <div className="page" aria-busy="true">

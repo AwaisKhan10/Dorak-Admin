@@ -10,7 +10,7 @@ export function LoginPage() {
   const { login, loading } = useAuth()
   const navigate = useNavigate()
   const [error, setError] = useState('')
-  const [form, setForm] = useState({ email: 'admin@dorak.local', password: '' })
+  const [form, setForm] = useState({ email: 'admin@dorak.com', password: '' })
 
   function update(event) {
     setForm((prev) => ({ ...prev, [event.target.name]: event.target.value }))

@@ -11,7 +11,8 @@ export const navigation = [
     id: 'content',
     label: 'Content',
     items: [
-      { label: 'Categories & Games', path: paths.categories, enabled: true },
+      { label: 'Categories', path: paths.categories, enabled: true },
+      { label: 'Games', path: paths.games, enabled: true },
       { label: 'Challenges', path: paths.challenges, enabled: true },
       { label: 'Media Library', path: paths.media, enabled: true },
     ],

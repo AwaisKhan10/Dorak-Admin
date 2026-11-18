@@ -2,7 +2,8 @@ import { permissionSections } from '@/features/content/data/store'
 
 const SECTION_BY_NAV = {
   Dashboard: 'Dashboard',
-  'Categories & Games': 'Content (Categories, Games, Challenges)',
+  Categories: 'Content (Categories, Games, Challenges)',
+  Games: 'Content (Categories, Games, Challenges)',
   Challenges: 'Content (Categories, Games, Challenges)',
   'Media Library': 'Content (Categories, Games, Challenges)',
   Seasons: 'Campaigns (Seasons, Lineups, Banners)',

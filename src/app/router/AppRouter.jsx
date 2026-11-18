@@ -7,6 +7,7 @@ import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage'
 import { CheckEmailPage } from '@/features/auth/pages/CheckEmailPage'
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
 import { CategoriesPage } from '@/features/content/pages/CategoriesPage'
+import { GamesPage } from '@/features/content/pages/GamesPage'
 import { GameFormPage } from '@/features/content/pages/GameFormPage'
 import { ChallengesPage } from '@/features/challenges/pages/ChallengesPage'
 import { ChallengeFormPage } from '@/features/challenges/pages/ChallengeFormPage'
@@ -51,6 +52,7 @@ export function AppRouter() {
           <Route element={<AdminLayout />}>
             <Route path={paths.dashboard} element={<DashboardPage />} />
             <Route path={paths.categories} element={<CategoriesPage />} />
+            <Route path={paths.games} element={<GamesPage />} />
             <Route path={paths.addGame} element={<GameFormPage />} />
             <Route path="/content/games/:gameId/edit" element={<GameFormPage />} />
             <Route path={paths.challenges} element={<ChallengesPage />} />

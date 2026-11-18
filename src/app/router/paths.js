@@ -4,6 +4,7 @@ export const paths = {
   checkEmail: '/check-email',
   dashboard: '/',
   categories: '/content/categories',
+  games: '/content/games',
   addGame: '/content/games/new',
   editGame: (id) => `/content/games/${id}/edit`,
   challenges: '/content/challenges',

@@ -50,7 +50,8 @@ export function resourcesForPath(pathname = '') {
   if (path.startsWith(paths.roles)) return ['admins', 'roles']
   if (path.startsWith(paths.activity)) return ['activity', 'admins']
   if (path.startsWith(paths.howToPlay)) return ['topics']
-  if (path.startsWith(paths.categories) || path.includes('/content/games')) {
+  if (path.startsWith(paths.categories)) return ['categories', 'games']
+  if (path === paths.games || path.startsWith('/content/games')) {
     return ['categories', 'games']
   }
   return []

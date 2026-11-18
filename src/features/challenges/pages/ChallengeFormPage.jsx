@@ -1,23 +1,34 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { SelectField } from '@/components/ui/Fields'
 import { PillGroup } from '@/components/ui/PillGroup'
 import { Toggle } from '@/components/ui/Toggle'
+import { Modal } from '@/components/ui/Modal'
+import { ContextBar } from '@/components/ui/ContextBar'
+import { usePageHeader } from '@/components/layout/pageHeader'
 import { ChallengeBody, emptyVariation } from '@/features/challenges/components/ChallengeBody'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
-import { createId, layoutForGame } from '@/features/content/data/store'
+import { createId } from '@/features/content/data/store'
 import { FormShimmer } from '@/components/ui/Shimmer'
 import { paths } from '@/app/router/paths'
 import { usePersist } from '@/hooks/usePersist'
 import { challengesApi } from '@/services/admin'
 import { challengePayload, contentText, normalizeVariation as readVariation } from '../challengePayload'
+import {
+  CHALLENGE_TYPES,
+  defaultsForChallengeType,
+  inferChallengeType,
+  layoutForChallengeType,
+} from '../challengeTypes'
 
-function emptyForm() {
+function emptyForm(seed = {}) {
   return {
-    categoryId: '',
-    gameId: '',
+    categoryId: seed.categoryId || '',
+    gameId: seed.gameId || '',
+    challengeType: seed.challengeType || '',
     difficulty: '200',
     seasonId: '',
     active: true,
@@ -151,13 +162,16 @@ function orderingFromExisting(existing, base) {
   }
 }
 
-function formFromExisting(existing) {
-  const base = emptyForm()
+function formFromExisting(existing, seed = {}, gameName = '') {
+  const base = emptyForm(seed)
   if (!existing) return base
   const ordering = orderingFromExisting(existing, base)
   return {
     ...base,
     ...existing,
+    categoryId: String(existing.categoryId || seed.categoryId || ''),
+    gameId: String(existing.gameId || seed.gameId || ''),
+    challengeType: inferChallengeType(existing, gameName) || seed.challengeType || '',
     variations: Array.isArray(existing.variations)
       ? existing.variations.map(normalizeVariation)
       : base.variations,
@@ -183,15 +197,33 @@ export function ChallengeFormPage() {
   const { challengeId } = useParams()
   const isEdit = Boolean(challengeId)
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { categories, games, seasons, challenges, addChallenge, updateChallenge, deleteChallenge, isResourceLoading, isLoaded } = useContent()
+
+  const queryGameId = searchParams.get('game') || ''
+  const queryCategoryId = searchParams.get('category') || ''
   const existing = challenges.find((item) => item.id === challengeId)
-  const [form, setForm] = useState(() => formFromExisting(existing))
+
+  const seed = useMemo(() => ({
+    gameId: queryGameId,
+    categoryId: queryCategoryId,
+  }), [queryCategoryId, queryGameId])
+
+  function gameNameFor(record) {
+    if (!record) return ''
+    return games.find((item) => String(item.id) === String(record.gameId))?.name || ''
+  }
+
+  const [form, setForm] = useState(() => formFromExisting(existing, seed, gameNameFor(existing)))
   const [remote, setRemote] = useState(null)
   const [remoteFailed, setRemoteFailed] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [savePromptOpen, setSavePromptOpen] = useState(false)
   const [validationError, setValidationError] = useState('')
+  const [dirty, setDirty] = useState(false)
   const [saving, persist] = usePersist()
   const seededFor = useRef(existing ? challengeId : null)
+  const savedSnapshot = useRef(JSON.stringify(formFromExisting(existing, seed, gameNameFor(existing))))
 
   useEffect(() => {
     seededFor.current = null
@@ -199,17 +231,43 @@ export function ChallengeFormPage() {
     setRemoteFailed(false)
     if (existing) {
       seededFor.current = challengeId
-      setForm(formFromExisting(existing))
+      const next = formFromExisting(existing, seed, gameNameFor(existing))
+      setForm(next)
+      savedSnapshot.current = JSON.stringify(next)
+      setDirty(false)
     } else if (!isEdit) {
-      setForm(emptyForm())
+      const next = emptyForm(seed)
+      setForm(next)
+      savedSnapshot.current = JSON.stringify(next)
+      setDirty(false)
     }
-  }, [challengeId]) // eslint-disable-line react-hooks/exhaustive-deps -- reseed only on route id change
+  }, [challengeId]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (isEdit) return
+    if (!queryGameId && !queryCategoryId) return
+    setForm((prev) => {
+      const next = {
+        ...prev,
+        gameId: queryGameId || prev.gameId,
+        categoryId: queryCategoryId || prev.categoryId,
+      }
+      if (!queryCategoryId && queryGameId) {
+        const game = games.find((item) => String(item.id) === String(queryGameId))
+        if (game?.categoryId) next.categoryId = String(game.categoryId)
+      }
+      return next
+    })
+  }, [games, isEdit, queryCategoryId, queryGameId])
 
   useEffect(() => {
     if (!isEdit || seededFor.current === challengeId) return undefined
     if (existing) {
       seededFor.current = challengeId
-      setForm(formFromExisting(existing))
+      const next = formFromExisting(existing, seed, gameNameFor(existing))
+      setForm(next)
+      savedSnapshot.current = JSON.stringify(next)
+      setDirty(false)
       return undefined
     }
     let cancelled = false
@@ -223,7 +281,10 @@ export function ChallengeFormPage() {
         if (seededFor.current === challengeId) return
         seededFor.current = challengeId
         setRemote(item)
-        setForm(formFromExisting(item))
+        const next = formFromExisting(item, seed, gameNameFor(item))
+        setForm(next)
+        savedSnapshot.current = JSON.stringify(next)
+        setDirty(false)
       })
       .catch(() => {
         if (!cancelled) setRemoteFailed(true)
@@ -231,102 +292,262 @@ export function ChallengeFormPage() {
     return () => {
       cancelled = true
     }
-  }, [challengeId, existing, isEdit])
+  }, [challengeId, existing, isEdit, seed, games])
 
-  const selectedGame = games.find((game) => game.id === form.gameId)
-  const layout = layoutForGame(selectedGame?.name)
-  const filteredGames = games.filter((game) => !form.categoryId || game.categoryId === form.categoryId)
+  const selectedGame = games.find((game) => String(game.id) === String(form.gameId))
+  const selectedCategory = categories.find((category) => String(category.id) === String(form.categoryId))
+  const layout = form.challengeType ? layoutForChallengeType(form.challengeType) : ''
+  const lockedContext = Boolean(queryGameId || (isEdit && form.gameId))
+  const listPath = form.gameId
+    ? `${paths.challenges}?game=${form.gameId}${form.categoryId ? `&category=${form.categoryId}` : ''}`
+    : paths.challenges
 
-  const canSave = useMemo(() => form.categoryId && form.gameId, [form])
-
+  const canSave = useMemo(
+    () => form.categoryId && form.gameId && form.challengeType,
+    [form.categoryId, form.challengeType, form.gameId],
+  )
   const challengesLoading = isResourceLoading('challenges', challenges)
   const record = existing || remote
+
+  usePageHeader({
+    title: isEdit ? 'Edit Challenge' : 'Add Challenge',
+    backTo: listPath,
+  })
+
   if (isEdit && !record && (challengesLoading || !remoteFailed)) return <FormShimmer />
-  if (isEdit && !record && (isLoaded('challenges') || remoteFailed)) return <Navigate to={paths.challenges} replace />
+  if (isEdit && !record && (isLoaded('challenges') || remoteFailed)) return <Navigate to={listPath} replace />
   if (isEdit && !record) return <FormShimmer />
+  if (!isEdit && !form.gameId && isLoaded('games')) {
+    return <Navigate to={paths.categories} replace />
+  }
 
   function update(patch) {
     setForm((prev) => ({ ...prev, ...patch }))
+    setDirty(true)
+  }
+
+  function selectChallengeType(challengeType) {
+    const defaults = defaultsForChallengeType(challengeType)
+    update({
+      challengeType,
+      ...defaults,
+    })
+  }
+
+  function buildPayload() {
+    return challengePayload({ ...form, challengeType: form.challengeType }, layout || 'variations')
+  }
+
+  async function persistChallenge({ stay = false, successMessage } = {}) {
+    if (!canSave || saving) return false
+    let payload
+    try {
+      payload = buildPayload()
+      setValidationError('')
+    } catch (error) {
+      setValidationError(error.message)
+      return false
+    }
+    const ok = await persist(
+      () => (isEdit ? updateChallenge(challengeId, payload) : addChallenge(payload)),
+      () => {
+        savedSnapshot.current = JSON.stringify(form)
+        setDirty(false)
+        if (!stay) navigate(listPath)
+      },
+      { successMessage: successMessage || (isEdit ? 'Challenge updated' : 'Challenge saved') },
+    )
+    return ok
   }
 
   async function handleSave(event) {
     event.preventDefault()
-    if (!canSave || saving) return
-    let payload
-    try {
-      payload = challengePayload(form, layout)
-      setValidationError('')
-    } catch (error) {
-      setValidationError(error.message)
+    await persistChallenge({ stay: true, successMessage: 'Challenge saved' })
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    await persistChallenge({
+      stay: false,
+      successMessage: isEdit ? 'Challenge submitted' : 'Challenge submitted',
+    })
+  }
+
+  function resetForAnother() {
+    const next = {
+      ...emptyForm({
+        categoryId: form.categoryId,
+        gameId: form.gameId,
+        challengeType: form.challengeType,
+      }),
+      ...defaultsForChallengeType(form.challengeType),
+      challengeType: form.challengeType,
+    }
+    setForm(next)
+    savedSnapshot.current = JSON.stringify(next)
+    setDirty(false)
+    setValidationError('')
+    setSavePromptOpen(false)
+  }
+
+  function addMoreContent() {
+    if (!layout) return
+    if (layout === 'variations' || !['qr', 'ordering', 'character', 'spot', 'hints', 'nowords', 'questions'].includes(layout)) {
+      update({ variations: [...(form.variations || []), emptyVariation()] })
       return
     }
-    await persist(
-      () => (isEdit ? updateChallenge(challengeId, payload) : addChallenge(payload)),
-      () => navigate(paths.challenges),
-      { successMessage: isEdit ? 'Challenge updated' : 'Challenge added successfully' },
-    )
+    if (layout === 'questions') {
+      update({ questions: [...form.questions, { id: createId('q'), prompt: '', answer: '' }] })
+      return
+    }
+    if (layout === 'ordering') {
+      update({ items: [...form.items, { id: createId('item'), text: '' }] })
+      return
+    }
+    if (dirty) {
+      setSavePromptOpen(true)
+      return
+    }
+    resetForAnother()
+  }
+
+  function handleAddMoreClick() {
+    if (!form.challengeType) {
+      setValidationError('Select a challenge type first.')
+      return
+    }
+    if (dirty && ['spot', 'hints', 'character', 'qr', 'nowords'].includes(layout)) {
+      setSavePromptOpen(true)
+      return
+    }
+    addMoreContent()
+  }
+
+  async function saveThenAddMore() {
+    const ok = await persistChallenge({ stay: true, successMessage: 'Challenge saved' })
+    if (ok) resetForAnother()
   }
 
   return (
-    <form className="challenge-form" onSubmit={handleSave}>
-      <section>
+    <form className="challenge-form" onSubmit={handleSubmit}>
+      <ContextBar
+        items={[
+          selectedCategory ? { eyebrow: 'Category', label: selectedCategory.name } : null,
+          selectedGame ? { eyebrow: 'Game', label: selectedGame.name } : null,
+        ].filter(Boolean)}
+      />
+
+      <section className="challenge-details">
         <h3>Challenge Details</h3>
-        <div className="form-grid">
-          <SelectField value={form.categoryId} onChange={(event) => update({ categoryId: event.target.value, gameId: '' })}>
-            <option value="">Select category</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </SelectField>
-          <SelectField value={form.gameId} onChange={(event) => update({ gameId: event.target.value })}>
-            <option value="">Select game</option>
-            {filteredGames.map((game) => (
-              <option key={game.id} value={game.id}>
-                {game.name}
-              </option>
-            ))}
-          </SelectField>
+        <div className="challenge-details-grid">
+          {!lockedContext ? (
+            <>
+              <SelectField value={form.categoryId} onChange={(event) => update({ categoryId: event.target.value, gameId: '' })}>
+                <option value="">Select category</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>{category.name}</option>
+                ))}
+              </SelectField>
+              <SelectField value={form.gameId} onChange={(event) => update({ gameId: event.target.value })}>
+                <option value="">Select game</option>
+                {games
+                  .filter((game) => !form.categoryId || String(game.categoryId) === String(form.categoryId))
+                  .map((game) => (
+                    <option key={game.id} value={game.id}>{game.name}</option>
+                  ))}
+              </SelectField>
+            </>
+          ) : null}
+
+          <div className="full-row">
+            <label className="field-label">Challenge type</label>
+            <SelectField
+              value={form.challengeType}
+              onChange={(event) => selectChallengeType(event.target.value)}
+            >
+              <option value="">Select challenge type</option>
+              {CHALLENGE_TYPES.map((type) => (
+                <option key={type} value={type}>{type}</option>
+              ))}
+            </SelectField>
+            <p className="field-hint">
+              Pick the challenge type first. The form below matches what players see in the app for that type.
+            </p>
+          </div>
+
+          {form.challengeType && layout !== 'hints' ? (
+            <div>
+              <label className="field-label">Difficulty Level</label>
+              <PillGroup options={['200', '400', '600']} value={form.difficulty} onChange={(difficulty) => update({ difficulty })} />
+            </div>
+          ) : null}
+
+          {form.challengeType ? (
+            <div className={layout === 'hints' ? 'full-row' : ''}>
+              <label className="field-label">Season</label>
+              <SelectField value={form.seasonId} onChange={(event) => update({ seasonId: event.target.value })}>
+                <option value="">Select Season (optional)</option>
+                {seasons.map((season) => (
+                  <option key={season.id} value={season.id}>{season.name}</option>
+                ))}
+              </SelectField>
+            </div>
+          ) : null}
         </div>
-        {layout !== 'hints' ? (
-          <>
-            <label className="field-label">Difficulty Level</label>
-            <PillGroup options={['200', '400', '600']} value={form.difficulty} onChange={(difficulty) => update({ difficulty })} />
-          </>
-        ) : null}
-        <SelectField value={form.seasonId} onChange={(event) => update({ seasonId: event.target.value })}>
-          <option value="">Select Season (optional)</option>
-          {seasons.map((season) => (
-            <option key={season.id} value={season.id}>
-              {season.name}
-            </option>
-          ))}
-        </SelectField>
       </section>
 
-      <ChallengeBody layout={layout} form={form} update={update} />
+      {form.challengeType ? (
+        <ChallengeBody layout={layout} form={form} update={update} challengeType={form.challengeType} />
+      ) : (
+        <section className="challenge-type-empty">
+          <p>Select a challenge type to open the matching form (Spot the Differences, True or False, Ordering, and more).</p>
+        </section>
+      )}
       {validationError ? <p role="alert" className="form-error">{validationError}</p> : null}
 
-      <div className="form-footer">
-        <div>
-          <p className="field-label">Status</p>
+      <div className="challenge-actions-bar">
+        <Button type="button" variant="ghost" onClick={handleAddMoreClick}>
+          <Plus size={16} /> Add More
+        </Button>
+        <div className="challenge-actions-meta">
+          <span className="field-label">Status</span>
           <Toggle checked={form.active} onChange={(active) => update({ active })} label="Active" />
-        </div>
-        <div className="form-actions">
-          {isEdit ? (
-            <Button variant="danger-ghost" type="button" onClick={() => setDeleteOpen(true)}>
-              Delete
+          <div className="form-actions">
+            {isEdit ? (
+              <Button variant="danger-ghost" type="button" onClick={() => setDeleteOpen(true)}>
+                Delete
+              </Button>
+            ) : null}
+            <Button variant="ghost" type="button" onClick={() => navigate(listPath)}>
+              Cancel
             </Button>
-          ) : null}
-          <Button variant="ghost" type="button" onClick={() => navigate(paths.challenges)}>
-            Cancel
-          </Button>
-          <Button type="submit" loading={saving} disabled={!canSave}>
-            {saving ? 'Saving...' : 'Save Challenge'}
-          </Button>
+            <Button type="button" variant="ghost" loading={saving} disabled={!canSave} onClick={handleSave}>
+              {saving ? 'Saving...' : 'Save'}
+            </Button>
+            <Button type="submit" loading={saving} disabled={!canSave}>
+              {saving ? 'Submitting...' : 'Submit'}
+            </Button>
+          </div>
         </div>
       </div>
+
+      <Modal open={savePromptOpen} onClose={() => setSavePromptOpen(false)} className="confirm-modal">
+        <h3>Did you want to save it?</h3>
+        <p className="modal-copy">
+          You have unsaved challenge changes. Save this one before adding another, or discard and continue.
+        </p>
+        <div className="form-actions">
+          <Button variant="ghost" type="button" onClick={() => setSavePromptOpen(false)}>
+            Cancel
+          </Button>
+          <Button variant="ghost" type="button" onClick={resetForAnother}>
+            Discard
+          </Button>
+          <Button type="button" loading={saving} onClick={saveThenAddMore}>
+            Save & add more
+          </Button>
+        </div>
+      </Modal>
 
       <DeleteGameModal
         open={deleteOpen}
@@ -337,7 +558,7 @@ export function ChallengeFormPage() {
         onCancel={() => setDeleteOpen(false)}
         onConfirm={() => {
           deleteChallenge(challengeId)
-          navigate(paths.challenges)
+          navigate(listPath)
         }}
       />
     </form>
