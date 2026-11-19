@@ -12,6 +12,7 @@ import { useContent } from '@/features/content/context/ContentContext'
 import { CHALLENGE_TYPES } from '@/features/challenges/challengeTypes'
 import { paths } from '@/app/router/paths'
 import { usePersist } from '@/hooks/usePersist'
+import { getToast } from '@/components/ui/Toast'
 import { bodyFromSteps, mediaKind, stepsFromBody } from '../howToPlayUtils'
 
 function emptyForm(seed = {}) {
@@ -133,6 +134,7 @@ export function HowToPlayFormPage() {
 
   async function handleSave(event) {
     event.preventDefault()
+    if (saving) return
     const title = form.title.trim() || linkedGame?.name || 'How to Play'
     const body = bodyFromSteps(form.steps)
     if (!body) return
@@ -150,23 +152,30 @@ export function HowToPlayFormPage() {
       uploaded: existing?.uploaded || 'Today',
     }
 
-    await persist(
+    const ok = await persist(
       async () => {
         if (isEdit) await updateTopic(topicId, payload)
         else await addTopic(payload)
+        // Game sync is best-effort — don't block How to Play save / redirect.
         if (linkedGame?.id) {
-          await updateGame(linkedGame.id, {
-            howToPlay: body,
-            // Game card image stays the outside cover when set here.
-            ...(payload.coverImage ? { image: payload.coverImage } : {}),
-            howToPlayImage: insideImage,
-            howToPlayVideo: insideVideo,
-          })
+          try {
+            await updateGame(linkedGame.id, {
+              howToPlay: body,
+              ...(payload.coverImage ? { image: payload.coverImage } : {}),
+              howToPlayImage: insideImage,
+              howToPlayVideo: insideVideo,
+            })
+          } catch {
+            // Topic already saved for the app How to Play section.
+          }
         }
       },
-      () => navigate(paths.howToPlay),
-      { successMessage: isEdit ? 'How to Play updated' : 'How to Play added' },
+      undefined,
+      { successMessage: '' },
     )
+    if (!ok) return
+    navigate(paths.howToPlay, { replace: true })
+    getToast().success('Saved successfully')
   }
 
   const titleOptions = useMemo(() => {
