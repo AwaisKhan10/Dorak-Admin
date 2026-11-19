@@ -1,4 +1,5 @@
 import { StarterQuestionsCard } from '@/features/challenges/components/StarterQuestionsCard'
+import { MediaSamplesCard } from '@/features/challenges/components/MediaSamplesCard'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -94,6 +95,7 @@ export function ChallengesPage() {
     return (
       <div className="page">
         <StarterQuestionsCard />
+        <MediaSamplesCard />
         <EmptyState
           icon={Target}
           title="No challenges yet"
@@ -126,7 +128,10 @@ export function ChallengesPage() {
           )}
         />
       ) : (
-        <StarterQuestionsCard />
+        <>
+          <StarterQuestionsCard />
+          <MediaSamplesCard />
+        </>
       )}
 
       {!isScoped ? (

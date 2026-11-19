@@ -18,6 +18,7 @@ function emptyForm(seed = {}) {
   return {
     title: seed.title || '',
     gameId: seed.gameId || '',
+    coverImage: seed.coverImage || null,
     mediaType: seed.mediaType || 'Image',
     image: seed.image || null,
     video: seed.video || null,
@@ -79,20 +80,24 @@ export function HowToPlayFormPage() {
         title: title || game?.name || '',
         gameId: gameId || '',
         steps: stepsFromBody(game?.howToPlay || ''),
-        image: game?.howToPlayImage || game?.image || null,
+        coverImage: matchedTopic?.coverImage || game?.image || null,
+        image: game?.howToPlayImage || null,
         video: game?.howToPlayVideo || null,
         mediaType: game?.howToPlayVideo ? 'Video' : 'Image',
       }))
       return
     }
     if (!existing) return
+    const game = games.find((item) => String(item.id) === String(existing.gameId))
+      || games.find((item) => String(item.name).trim().toLowerCase() === String(existing.title || '').trim().toLowerCase())
     setForm(emptyForm({
       title: existing.title || '',
-      gameId: existing.gameId || '',
+      gameId: existing.gameId || (game ? String(game.id) : ''),
       mediaType: mediaKind(existing),
-      image: existing.image || null,
-      video: existing.video || null,
-      steps: stepsFromBody(existing.body || ''),
+      coverImage: existing.coverImage || game?.image || null,
+      image: existing.image || game?.howToPlayImage || null,
+      video: existing.video || game?.howToPlayVideo || null,
+      steps: stepsFromBody(existing.body || game?.howToPlay || ''),
       visible: existing.visible !== false,
     }))
   }, [existing, games, isEdit, navigate, searchParams, topics, topicId])
@@ -131,11 +136,14 @@ export function HowToPlayFormPage() {
     const title = form.title.trim() || linkedGame?.name || 'How to Play'
     const body = bodyFromSteps(form.steps)
     if (!body) return
+    const insideImage = form.mediaType === 'Image' ? form.image : null
+    const insideVideo = form.mediaType === 'Video' ? form.video : null
     const payload = {
       title,
       body,
-      image: form.mediaType === 'Image' ? form.image : null,
-      video: form.mediaType === 'Video' ? form.video : null,
+      coverImage: form.coverImage || null,
+      image: insideImage,
+      video: insideVideo,
       visible: form.visible,
       gameId: form.gameId || linkedGame?.id || null,
       duration: existing?.duration || '2:14',
@@ -149,8 +157,10 @@ export function HowToPlayFormPage() {
         if (linkedGame?.id) {
           await updateGame(linkedGame.id, {
             howToPlay: body,
-            howToPlayImage: payload.image,
-            howToPlayVideo: payload.video,
+            // Game card image stays the outside cover when set here.
+            ...(payload.coverImage ? { image: payload.coverImage } : {}),
+            howToPlayImage: insideImage,
+            howToPlayVideo: insideVideo,
           })
         }
       },
@@ -187,6 +197,7 @@ export function HowToPlayFormPage() {
                   steps: form.steps.some((step) => step.trim())
                     ? form.steps
                     : stepsFromBody(game?.howToPlay || ''),
+                  coverImage: form.coverImage || game?.image || null,
                 })
               }}
             >
@@ -204,13 +215,24 @@ export function HowToPlayFormPage() {
           </>
         )}
         <p className="field-hint">
-          This is what players open in the app How to Play section — same concept as the Audio Challenge screen.
+          Outside cover and inside How to Play media are separate — the home tile never reuses the detail media.
         </p>
       </section>
 
       <section className="form-block white-card">
-        <h3>Media</h3>
-        <p className="field-hint">Upload the image or video shown at the top of the How to Play screen.</p>
+        <h3>Cover image (outside)</h3>
+        <p className="field-hint">Shown on the Home “How to play” grid only. Not used inside the guide.</p>
+        <Dropzone
+          accept="image/*"
+          label="+ Drop cover / thumbnail image"
+          value={form.coverImage}
+          onChange={(coverImage) => update({ coverImage })}
+        />
+      </section>
+
+      <section className="form-block white-card">
+        <h3>How to Play media (inside)</h3>
+        <p className="field-hint">Shown at the top of the How to Play detail screen after the player opens the tile.</p>
         <label className="field-label">Media type</label>
         <PillGroup
           options={['Image', 'Video']}
@@ -220,14 +242,14 @@ export function HowToPlayFormPage() {
         {form.mediaType === 'Image' ? (
           <Dropzone
             accept="image/*"
-            label="+ Drop image here or browse media library"
+            label="+ Drop inside How to Play image"
             value={form.image}
             onChange={(image) => update({ image })}
           />
         ) : (
           <Dropzone
             accept="video/*"
-            label="+ Drop video here or browse media library"
+            label="+ Drop inside How to Play video"
             value={form.video}
             onChange={(video) => update({ video })}
           />

@@ -65,6 +65,21 @@ export function challengePayload(form, layout = 'variations') {
     ...extra,
   })
   let variations = (form.variations || []).map(normalizeVariation)
+  // Image / Video challenges always store answer media for Show Answer in the app.
+  const challengeType = form.challengeType || ''
+  if (challengeType === 'Image Challenge') {
+    variations = variations.map((item) => ({
+      ...item,
+      content1Type: 'Image',
+      answerType: 'Image',
+    }))
+  } else if (challengeType === 'Video Challenge') {
+    variations = variations.map((item) => ({
+      ...item,
+      content1Type: 'Video',
+      answerType: 'Video',
+    }))
+  }
   if (layout === 'qr') {
     variations = [variation(form.qrPrompt, form.qrAnswer, { content1Type: form.qrMode || 'Text' })]
   }

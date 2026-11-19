@@ -62,7 +62,8 @@ export function defaultsForChallengeType(type) {
       variations: [{
         ...emptyVariation(),
         content1Type: 'Image',
-        answerType: 'Text',
+        // Show Answer in the app displays this media (same idea as Spot).
+        answerType: 'Image',
       }],
     }
   }
@@ -71,7 +72,8 @@ export function defaultsForChallengeType(type) {
       variations: [{
         ...emptyVariation(),
         content1Type: 'Video',
-        answerType: 'Text',
+        // Show Answer plays/shows this answer clip.
+        answerType: 'Video',
       }],
     }
   }

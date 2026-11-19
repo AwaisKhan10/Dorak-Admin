@@ -90,6 +90,40 @@ test('canonical API fields survive edit and resave', () => {
   const saved = challengePayload({ ...base, variations: [editable] })
   assert.equal(saved.variations[0].answerData.text, 'Edited answer')
 })
+test('image and video challenges lock answer media for Show Answer', () => {
+  const image = challengePayload({
+    ...base,
+    challengeType: 'Image Challenge',
+    variations: [{
+      content1Type: 'Image',
+      content1: 'https://example.com/play.png',
+      content2Type: 'Text',
+      content2: 'What is shown?',
+      answerType: 'Text',
+      answer: 'https://example.com/answer.png',
+      answerNote: 'Correct scene',
+    }],
+  })
+  assert.equal(image.variations[0].answerType, 'Image')
+  assert.equal(image.variations[0].answerData.type, 'Image')
+  assert.equal(image.variations[0].answerData.value, 'https://example.com/answer.png')
+  assert.equal(image.variations[0].answerData.text, 'Correct scene')
+
+  const video = challengePayload({
+    ...base,
+    challengeType: 'Video Challenge',
+    variations: [{
+      content1Type: 'Video',
+      content1: 'https://example.com/play.mp4',
+      content2: 'Who scored?',
+      answerType: 'Text',
+      answer: 'https://example.com/answer.mp4',
+    }],
+  })
+  assert.equal(video.variations[0].answerType, 'Video')
+  assert.equal(video.variations[0].answerData.type, 'Video')
+  assert.equal(video.variations[0].answerData.value, 'https://example.com/answer.mp4')
+})
 test('multiple choice and true/false require usable answers', () => {
   assert.throws(() => challengePayload({ ...base, variations: [{ content1: 'Q', answer: 'A', supportedModes: ['Multiple Choice'], options: ['B', 'C'] }] }))
   assert.throws(() => challengePayload({ ...base, variations: [{ content1: 'Q', answer: 'Maybe', supportedModes: ['True or False'] }] }))

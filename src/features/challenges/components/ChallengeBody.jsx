@@ -5,7 +5,7 @@ import { PillGroup } from '@/components/ui/PillGroup'
 import { createId } from '@/features/content/data/store'
 
 const contentTypes = ['Text', 'Image', 'Video', 'Audio']
-const answerTypes = ['Text', 'Image']
+const answerTypes = ['Text', 'Image', 'Video']
 const gameModes = ['Standard Q&A', 'True or False', 'Multiple Choice', 'Situations']
 const noWordTypes = ['Movie', 'Series', 'Play', 'Song']
 
@@ -58,7 +58,13 @@ function ContentInput({ type, value, onChange, placeholder, rows = 3 }) {
   )
 }
 
-export function VariationFields({ variations, onChange, hideModes = false, lockContentType = '' }) {
+export function VariationFields({
+  variations,
+  onChange,
+  hideModes = false,
+  lockContentType = '',
+  lockAnswerType = '',
+}) {
   function update(id, patch) {
     onChange(variations.map((item) => (item.id === id ? { ...item, ...patch } : item)))
   }
@@ -75,6 +81,7 @@ export function VariationFields({ variations, onChange, hideModes = false, lockC
   function makeVariation() {
     const base = emptyVariation()
     if (lockContentType) base.content1Type = lockContentType
+    if (lockAnswerType) base.answerType = lockAnswerType
     const seed = variations[0]
     if (hideModes && seed) {
       base.supportedModes = Array.isArray(seed.supportedModes) ? [...seed.supportedModes] : [seed.mode || 'Standard Q&A']
@@ -83,8 +90,20 @@ export function VariationFields({ variations, onChange, hideModes = false, lockC
       if (Array.isArray(seed.options)) base.options = ['', '', '', '']
       if (seed.answerType) base.answerType = seed.answerType
     }
+    if (lockAnswerType) base.answerType = lockAnswerType
     return base
   }
+
+  const playLabel = lockContentType === 'Image'
+    ? 'Play image'
+    : lockContentType === 'Video'
+      ? 'Play video'
+      : lockContentType === 'Audio'
+        ? 'Play audio'
+        : 'Content 1'
+  const answerMediaHint = lockAnswerType
+    ? 'Shown on Show Answer in the app (same idea as Spot circled answers).'
+    : ''
 
   return (
     <section className="form-block">
@@ -94,13 +113,17 @@ export function VariationFields({ variations, onChange, hideModes = false, lockC
           + Add More
         </button>
       </div>
+      {answerMediaHint ? <p className="field-hint">{answerMediaHint}</p> : null}
       {variations.map((item, index) => {
         const modes = Array.isArray(item.supportedModes) && item.supportedModes.length
           ? item.supportedModes
           : [item.mode || 'Standard Q&A']
         const showOptions = modes.includes('Multiple Choice')
-        const answerType = item.answerType || 'Text'
+        const answerType = lockAnswerType || item.answerType || 'Text'
         const content1Type = lockContentType || item.content1Type
+        const answerIsImage = String(answerType).toLowerCase().includes('image')
+        const answerIsVideo = String(answerType).toLowerCase().includes('video')
+        const answerIsMedia = answerIsImage || answerIsVideo
         const showItemLabel = variations.length > 1
         return (
           <div key={item.id} className="variation-card">
@@ -124,7 +147,7 @@ export function VariationFields({ variations, onChange, hideModes = false, lockC
             {item.open ? (
               <>
                 <div className="content-block">
-                  <span className="field-label">Content 1</span>
+                  <span className="field-label">{playLabel}</span>
                   {lockContentType ? (
                     <span className="status-badge is-active">{lockContentType}</span>
                   ) : (
@@ -138,40 +161,65 @@ export function VariationFields({ variations, onChange, hideModes = false, lockC
                   />
                 </div>
                 <div className="content-block">
-                  <span className="field-label">Content 2 <small className="field-optional">(optional)</small></span>
-                  <PillGroup options={contentTypes} value={item.content2Type} onChange={(content2Type) => update(item.id, { content2Type })} />
+                  <span className="field-label">
+                    {lockContentType ? 'Question text' : 'Content 2'}{' '}
+                    <small className="field-optional">(optional)</small>
+                  </span>
+                  {lockContentType ? (
+                    <span className="status-badge is-active">Text</span>
+                  ) : (
+                    <PillGroup options={contentTypes} value={item.content2Type} onChange={(content2Type) => update(item.id, { content2Type })} />
+                  )}
                   <ContentInput
-                    type={item.content2Type}
+                    type={lockContentType ? 'Text' : item.content2Type}
                     value={item.content2}
-                    onChange={(content2) => update(item.id, { content2 })}
-                    placeholder="Optional secondary content (hint, clip, image caption)."
+                    onChange={(content2) => update(item.id, {
+                      content2,
+                      ...(lockContentType ? { content2Type: 'Text' } : {}),
+                    })}
+                    placeholder={lockContentType
+                      ? 'Question shown after Start challenge'
+                      : 'Optional secondary content (hint, clip, image caption).'}
                     rows={2}
                   />
                 </div>
                 <div className="content-block">
-                  <span className="field-label">Answer</span>
-                  <PillGroup options={answerTypes} value={answerType} onChange={(next) => update(item.id, { answerType: next })} />
+                  <span className="field-label">
+                    {answerIsImage ? 'Answer image' : answerIsVideo ? 'Answer video' : 'Answer'}
+                  </span>
+                  {lockAnswerType ? (
+                    <span className="status-badge is-active">{lockAnswerType}</span>
+                  ) : (
+                    <PillGroup options={answerTypes} value={answerType} onChange={(next) => update(item.id, { answerType: next })} />
+                  )}
                   <ContentInput
                     type={answerType}
                     value={item.answer}
-                    onChange={(answer) => update(item.id, { answer })}
-                    placeholder="The correct answer"
+                    onChange={(answer) => update(item.id, {
+                      answer,
+                      ...(lockAnswerType ? { answerType: lockAnswerType } : {}),
+                    })}
+                    placeholder={answerIsMedia ? `Upload the ${answerType.toLowerCase()} shown on Show Answer` : 'The correct answer'}
                     rows={2}
                   />
                 </div>
-                {String(answerType).toLowerCase().includes('image') ? (
+                {answerIsMedia ? (
                   <>
-                    <label className="field-label">Answer image 2 (optional)</label>
-                    <Dropzone
-                      value={item.answerSecondary || ''}
-                      onChange={(answerSecondary) => update(item.id, { answerSecondary })}
-                      accept="image/*"
-                      label="+ Drop circled answer image 2"
-                    />
+                    {answerIsImage ? (
+                      <>
+                        <label className="field-label">Answer image 2 (optional)</label>
+                        <Dropzone
+                          value={item.answerSecondary || ''}
+                          onChange={(answerSecondary) => update(item.id, { answerSecondary })}
+                          accept="image/*"
+                          label="+ Drop answer image 2"
+                        />
+                      </>
+                    ) : null}
                     <label className="field-label">Answer label (optional)</label>
                     <TextField
                       className="cream-field"
-                      placeholder="e.g. 3 differences"
+                      placeholder={answerIsVideo ? 'e.g. Final frame / spoiler clip' : 'e.g. Correct scene'}
                       value={item.answerNote || ''}
                       onChange={(event) => update(item.id, { answerNote: event.target.value })}
                     />
@@ -460,6 +508,12 @@ const LOCKED_CONTENT_TYPES = {
   'Image Challenge': 'Image',
 }
 
+/** Answer media revealed on Show Answer (Spot already has its own layout). */
+const LOCKED_ANSWER_TYPES = {
+  'Image Challenge': 'Image',
+  'Video Challenge': 'Video',
+}
+
 export function ChallengeBody({ layout, form, update, challengeType = '' }) {
   if (layout === 'qr') return <QrFields form={form} update={update} />
   if (layout === 'ordering') return <OrderingFields form={form} update={update} />
@@ -474,6 +528,7 @@ export function ChallengeBody({ layout, form, update, challengeType = '' }) {
       onChange={(variations) => update({ variations })}
       hideModes={LOCKED_MODE_TYPES.has(challengeType)}
       lockContentType={LOCKED_CONTENT_TYPES[challengeType] || ''}
+      lockAnswerType={LOCKED_ANSWER_TYPES[challengeType] || ''}
     />
   )
 }

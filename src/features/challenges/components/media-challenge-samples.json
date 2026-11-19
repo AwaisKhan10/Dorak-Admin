@@ -1,0 +1,295 @@
+{
+  "howToPlay": {
+    "Image Challenge": "1. Study the play image on screen.\n2. Tap Start challenge, then answer the question from what you saw.\n3. Show Answer reveals the answer image so the host can confirm.",
+    "Video Challenge": "1. Watch the full video first (before the question).\n2. Tap Start challenge — only the question stays on screen.\n3. Show Answer reveals the answer video so the host can confirm.",
+    "Spot the Differences": "1. Tap Start challenge to reveal the two play images.\n2. Find the differences before time runs out.\n3. Show Answer reveals the circled answer images."
+  },
+  "image": [
+    {
+      "title": "Name this landmark",
+      "difficulty": "200",
+      "challengeType": "Image Challenge",
+      "active": true,
+      "variations": [
+        {
+          "content1Type": "Image",
+          "content1": "https://picsum.photos/seed/dorak-img-play-200a/960/540",
+          "content2Type": "Text",
+          "content2": "Which famous bridge is shown in the image?",
+          "answerType": "Image",
+          "answer": "https://picsum.photos/seed/dorak-img-ans-200a/960/540",
+          "answerNote": "Golden Gate Bridge",
+          "supportedModes": ["Standard Q&A"]
+        }
+      ]
+    },
+    {
+      "title": "Name this landmark B",
+      "difficulty": "200",
+      "challengeType": "Image Challenge",
+      "active": true,
+      "variations": [
+        {
+          "content1Type": "Image",
+          "content1": "https://picsum.photos/seed/dorak-img-play-200b/960/540",
+          "content2Type": "Text",
+          "content2": "What landmark do you see?",
+          "answerType": "Image",
+          "answer": "https://picsum.photos/seed/dorak-img-ans-200b/960/540",
+          "answerNote": "Eiffel Tower",
+          "supportedModes": ["Standard Q&A"]
+        }
+      ]
+    },
+    {
+      "title": "Who painted this?",
+      "difficulty": "400",
+      "challengeType": "Image Challenge",
+      "active": true,
+      "variations": [
+        {
+          "content1Type": "Image",
+          "content1": "https://picsum.photos/seed/dorak-img-play-400a/960/540",
+          "content2Type": "Text",
+          "content2": "Who painted the artwork shown?",
+          "answerType": "Image",
+          "answer": "https://picsum.photos/seed/dorak-img-ans-400a/960/540",
+          "answerNote": "Vincent van Gogh",
+          "supportedModes": ["Standard Q&A"]
+        }
+      ]
+    },
+    {
+      "title": "Who painted this B?",
+      "difficulty": "400",
+      "challengeType": "Image Challenge",
+      "active": true,
+      "variations": [
+        {
+          "content1Type": "Image",
+          "content1": "https://picsum.photos/seed/dorak-img-play-400b/960/540",
+          "content2Type": "Text",
+          "content2": "Name the artist of this painting.",
+          "answerType": "Image",
+          "answer": "https://picsum.photos/seed/dorak-img-ans-400b/960/540",
+          "answerNote": "Leonardo da Vinci",
+          "supportedModes": ["Standard Q&A"]
+        }
+      ]
+    },
+    {
+      "title": "Famous painting again",
+      "difficulty": "600",
+      "challengeType": "Image Challenge",
+      "active": true,
+      "variations": [
+        {
+          "content1Type": "Image",
+          "content1": "https://picsum.photos/seed/dorak-img-play-600a/960/540",
+          "content2Type": "Text",
+          "content2": "Which museum houses this piece?",
+          "answerType": "Image",
+          "answer": "https://picsum.photos/seed/dorak-img-ans-600a/960/540",
+          "answerNote": "Louvre Museum",
+          "supportedModes": ["Standard Q&A"]
+        }
+      ]
+    },
+    {
+      "title": "Famous bridge again",
+      "difficulty": "600",
+      "challengeType": "Image Challenge",
+      "active": true,
+      "variations": [
+        {
+          "content1Type": "Image",
+          "content1": "https://picsum.photos/seed/dorak-img-play-600b/960/540",
+          "content2Type": "Text",
+          "content2": "In which city is this landmark?",
+          "answerType": "Image",
+          "answer": "https://picsum.photos/seed/dorak-img-ans-600b/960/540",
+          "answerNote": "Sydney",
+          "supportedModes": ["Standard Q&A"]
+        }
+      ]
+    }
+  ],
+  "video": [
+    {
+      "title": "Watch then name the clip",
+      "difficulty": "200",
+      "challengeType": "Video Challenge",
+      "active": true,
+      "variations": [
+        {
+          "content1Type": "Video",
+          "content1": "https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4",
+          "content2Type": "Text",
+          "content2": "What animal appears in the clip?",
+          "answerType": "Video",
+          "answer": "https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4",
+          "answerNote": "Bee (answer clip for host)",
+          "supportedModes": ["Standard Q&A"]
+        }
+      ]
+    },
+    {
+      "title": "Watch then name the clip B",
+      "difficulty": "200",
+      "challengeType": "Video Challenge",
+      "active": true,
+      "variations": [
+        {
+          "content1Type": "Video",
+          "content1": "https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4",
+          "content2Type": "Text",
+          "content2": "What insect is shown?",
+          "answerType": "Video",
+          "answer": "https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4",
+          "answerNote": "Butterfly (answer clip for host)",
+          "supportedModes": ["Standard Q&A"]
+        }
+      ]
+    },
+    {
+      "title": "What is the video about?",
+      "difficulty": "400",
+      "challengeType": "Video Challenge",
+      "active": true,
+      "variations": [
+        {
+          "content1Type": "Video",
+          "content1": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+          "content2Type": "Text",
+          "content2": "What is the theme of this clip?",
+          "answerType": "Video",
+          "answer": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+          "answerNote": "Action / adventure promo",
+          "supportedModes": ["Standard Q&A"]
+        }
+      ]
+    },
+    {
+      "title": "What is the video about B?",
+      "difficulty": "400",
+      "challengeType": "Video Challenge",
+      "active": true,
+      "variations": [
+        {
+          "content1Type": "Video",
+          "content1": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+          "content2Type": "Text",
+          "content2": "Describe what happens in the video.",
+          "answerType": "Video",
+          "answer": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+          "answerNote": "Escape scene",
+          "supportedModes": ["Standard Q&A"]
+        }
+      ]
+    },
+    {
+      "title": "Video title again",
+      "difficulty": "600",
+      "challengeType": "Video Challenge",
+      "active": true,
+      "variations": [
+        {
+          "content1Type": "Video",
+          "content1": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+          "content2Type": "Text",
+          "content2": "What title best matches this clip?",
+          "answerType": "Video",
+          "answer": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+          "answerNote": "For Bigger Fun",
+          "supportedModes": ["Standard Q&A"]
+        }
+      ]
+    },
+    {
+      "title": "Video theme again",
+      "difficulty": "600",
+      "challengeType": "Video Challenge",
+      "active": true,
+      "variations": [
+        {
+          "content1Type": "Video",
+          "content1": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+          "content2Type": "Text",
+          "content2": "What is the main activity in this video?",
+          "answerType": "Video",
+          "answer": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+          "answerNote": "Joyride / driving",
+          "supportedModes": ["Standard Q&A"]
+        }
+      ]
+    }
+  ],
+  "spot": [
+    {
+      "title": "Spot bridge differences",
+      "difficulty": "200",
+      "challengeType": "Spot the Differences",
+      "active": true,
+      "spotImage1": "https://picsum.photos/seed/dorak-spot-play-a/800/450",
+      "spotImage2": "https://picsum.photos/seed/dorak-spot-play-b/800/450",
+      "spotAnswer1": "https://picsum.photos/seed/dorak-spot-ans-a/800/450",
+      "spotAnswer2": "https://picsum.photos/seed/dorak-spot-ans-b/800/450",
+      "spotNote": "3 differences"
+    },
+    {
+      "title": "Spot bridge pair B",
+      "difficulty": "200",
+      "challengeType": "Spot the Differences",
+      "active": true,
+      "spotImage1": "https://picsum.photos/seed/dorak-spot-play-c/800/450",
+      "spotImage2": "https://picsum.photos/seed/dorak-spot-play-d/800/450",
+      "spotAnswer1": "https://picsum.photos/seed/dorak-spot-ans-c/800/450",
+      "spotAnswer2": "https://picsum.photos/seed/dorak-spot-ans-d/800/450",
+      "spotNote": "4 differences"
+    },
+    {
+      "title": "Spot painting differences",
+      "difficulty": "400",
+      "challengeType": "Spot the Differences",
+      "active": true,
+      "spotImage1": "https://picsum.photos/seed/dorak-spot-play-e/800/450",
+      "spotImage2": "https://picsum.photos/seed/dorak-spot-play-f/800/450",
+      "spotAnswer1": "https://picsum.photos/seed/dorak-spot-ans-e/800/450",
+      "spotAnswer2": "https://picsum.photos/seed/dorak-spot-ans-f/800/450",
+      "spotNote": "5 differences"
+    },
+    {
+      "title": "Spot painting pair B",
+      "difficulty": "400",
+      "challengeType": "Spot the Differences",
+      "active": true,
+      "spotImage1": "https://picsum.photos/seed/dorak-spot-play-g/800/450",
+      "spotImage2": "https://picsum.photos/seed/dorak-spot-play-h/800/450",
+      "spotAnswer1": "https://picsum.photos/seed/dorak-spot-ans-g/800/450",
+      "spotAnswer2": "https://picsum.photos/seed/dorak-spot-ans-h/800/450",
+      "spotNote": "3 differences"
+    },
+    {
+      "title": "Spot hard differences",
+      "difficulty": "600",
+      "challengeType": "Spot the Differences",
+      "active": true,
+      "spotImage1": "https://picsum.photos/seed/dorak-spot-play-i/800/450",
+      "spotImage2": "https://picsum.photos/seed/dorak-spot-play-j/800/450",
+      "spotAnswer1": "https://picsum.photos/seed/dorak-spot-ans-i/800/450",
+      "spotAnswer2": "https://picsum.photos/seed/dorak-spot-ans-j/800/450",
+      "spotNote": "6 differences"
+    },
+    {
+      "title": "Spot hard pair B",
+      "difficulty": "600",
+      "challengeType": "Spot the Differences",
+      "active": true,
+      "spotImage1": "https://picsum.photos/seed/dorak-spot-play-k/800/450",
+      "spotImage2": "https://picsum.photos/seed/dorak-spot-play-l/800/450",
+      "spotAnswer1": "https://picsum.photos/seed/dorak-spot-ans-k/800/450",
+      "spotAnswer2": "https://picsum.photos/seed/dorak-spot-ans-l/800/450",
+      "spotNote": "5 differences"
+    }
+  ]
+}

@@ -229,6 +229,18 @@ function formFromExisting(existing, seed = {}, gameName = '') {
       : layout === 'hints'
         ? hintsFromExisting(existing, base)
         : {}
+  const lockedAnswerType = challengeType === 'Image Challenge'
+    ? 'Image'
+    : challengeType === 'Video Challenge'
+      ? 'Video'
+      : ''
+  const lockedContentType = challengeType === 'Image Challenge'
+    ? 'Image'
+    : challengeType === 'Video Challenge'
+      ? 'Video'
+      : challengeType === 'Audio Challenge'
+        ? 'Audio'
+        : ''
   return {
     ...base,
     ...existing,
@@ -236,7 +248,14 @@ function formFromExisting(existing, seed = {}, gameName = '') {
     gameId: String(existing.gameId || seed.gameId || ''),
     challengeType,
     variations: Array.isArray(existing.variations)
-      ? existing.variations.map(normalizeVariation)
+      ? existing.variations.map((item) => {
+          const row = normalizeVariation(item)
+          return {
+            ...row,
+            ...(lockedContentType ? { content1Type: lockedContentType } : {}),
+            ...(lockedAnswerType ? { answerType: lockedAnswerType } : {}),
+          }
+        })
       : base.variations,
     items: ordering.items,
     question: ordering.question,

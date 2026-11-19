@@ -373,6 +373,7 @@ export function ContentProvider({ children }) {
     duration: '0:00',
     uploaded: 'Today',
     visible: true,
+    coverImage: null,
     video: null,
     image: null,
     body: '',

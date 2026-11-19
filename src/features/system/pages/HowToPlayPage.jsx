@@ -12,7 +12,9 @@ import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
 import { CHALLENGE_TYPES } from '@/features/challenges/challengeTypes'
 
-function thumb(title, image, video) {
+function thumb(title, coverImage, image, video) {
+  // Admin list shows the outside cover first (same as the app home tile).
+  if (coverImage) return <img src={coverImage} alt="" className="row-thumb" />
   if (image) return <img src={image} alt="" className="row-thumb" />
   if (video) return <span className="row-thumb row-thumb-fallback">▶</span>
   return <span className="row-thumb row-thumb-fallback">{(title || '?').charAt(0)}</span>
@@ -39,7 +41,8 @@ function buildRows(games, topics) {
       topicId: topic?.id || null,
       title: game.name,
       body: topic?.body || game.howToPlay || '',
-      image: topic?.image || game.howToPlayImage || game.image || null,
+      coverImage: topic?.coverImage || game.image || null,
+      image: topic?.image || game.howToPlayImage || null,
       video: topic?.video || game.howToPlayVideo || null,
       visible: topic ? topic.visible !== false : game.active !== false,
       topic,
@@ -64,6 +67,7 @@ function buildRows(games, topics) {
       topicId: topic.id,
       title: topic.title || 'Untitled',
       body: topic.body || '',
+      coverImage: topic.coverImage || null,
       image: topic.image || null,
       video: topic.video || null,
       visible: topic.visible !== false,
@@ -165,7 +169,7 @@ export function HowToPlayPage() {
                   .filter(Boolean).length
                 return (
                   <tr key={row.key} className="is-clickable" onClick={() => openRow(row)}>
-                    <td>{thumb(row.title, row.image, row.video)}</td>
+                    <td>{thumb(row.title, row.coverImage, row.image, row.video)}</td>
                     <td>
                       <strong>{row.title}</strong>
                       {row.kind === 'game' && !row.topicId ? (
