@@ -6,6 +6,7 @@ const SECTION_BY_NAV = {
   Games: 'Content (Categories, Games, Challenges)',
   Challenges: 'Content (Categories, Games, Challenges)',
   'Media Library': 'Content (Categories, Games, Challenges)',
+  'How to Play': 'Content (Categories, Games, Challenges)',
   Seasons: 'Campaigns (Seasons, Lineups, Banners)',
   'Official Lineups': 'Campaigns (Seasons, Lineups, Banners)',
   Banners: 'Campaigns (Seasons, Lineups, Banners)',
@@ -23,7 +24,6 @@ const SECTION_BY_NAV = {
   Settings: 'Dashboard',
   'Roles & Permissions': 'Dashboard',
   'Activity Log': 'Dashboard',
-  'How to Play': 'Dashboard',
 }
 
 export function canAccessSection(admin, section) {

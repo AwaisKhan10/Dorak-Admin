@@ -368,7 +368,16 @@ export function ContentProvider({ children }) {
   const deleteAdmin = useCallback((id) => removeFrom('admins', id), [removeFrom])
   const addRole = useCallback((payload) => addTo('roles', { permissions: {} }, payload), [addTo])
   const addActivity = useCallback((payload) => addTo('activity', { admin: 'Admin', action: 'Created', date: 'Now', details: '' }, payload), [addTo])
-  const addTopic = useCallback((payload) => addTo('topics', { title: '', duration: '0:00', uploaded: 'Today', visible: true, video: null, image: null, body: '' }, payload), [addTo])
+  const addTopic = useCallback((payload) => addTo('topics', {
+    title: '',
+    duration: '0:00',
+    uploaded: 'Today',
+    visible: true,
+    video: null,
+    image: null,
+    body: '',
+    gameId: null,
+  }, payload), [addTo])
   const updateTopic = useCallback((id, patch) => patchList('topics', id, patch), [patchList])
   const deleteTopic = useCallback((id) => removeFrom('topics', id), [removeFrom])
   const updateSettings = useCallback(async (patch) => {

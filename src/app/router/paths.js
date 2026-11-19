@@ -38,5 +38,7 @@ export const paths = {
   settings: '/system/settings',
   roles: '/system/roles',
   activity: '/system/activity',
-  howToPlay: '/system/howtoplay',
+  howToPlay: '/content/howtoplay',
+  addHowToPlay: '/content/howtoplay/new',
+  editHowToPlay: (id) => `/content/howtoplay/${id}/edit`,
 }

@@ -37,6 +37,7 @@ import { SettingsPage } from '@/features/system/pages/SettingsPage'
 import { RolesPage } from '@/features/system/pages/RolesPage'
 import { ActivityLogPage } from '@/features/system/pages/ActivityLogPage'
 import { HowToPlayPage } from '@/features/system/pages/HowToPlayPage'
+import { HowToPlayFormPage } from '@/features/system/pages/HowToPlayFormPage'
 
 export function AppRouter() {
   return (
@@ -87,6 +88,11 @@ export function AppRouter() {
             <Route path={paths.roles} element={<RolesPage />} />
             <Route path={paths.activity} element={<ActivityLogPage />} />
             <Route path={paths.howToPlay} element={<HowToPlayPage />} />
+            <Route path={paths.addHowToPlay} element={<HowToPlayFormPage />} />
+            <Route path="/content/howtoplay/:topicId/edit" element={<HowToPlayFormPage />} />
+            <Route path="/system/howtoplay" element={<HowToPlayPage />} />
+            <Route path="/system/howtoplay/new" element={<HowToPlayFormPage />} />
+            <Route path="/system/howtoplay/:topicId/edit" element={<HowToPlayFormPage />} />
           </Route>
         </Route>
 

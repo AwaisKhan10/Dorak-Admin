@@ -229,13 +229,16 @@ export const seedActivity = Array.from({ length: 9 }, (_, index) => ({
   details: "Challenge: 'Who scored this goal?' • Game: Guess the Player • Difficulty: 200",
 }))
 
-export const seedTopics = Array.from({ length: 8 }, (_, index) => ({
+export const seedTopics = Object.entries(howToPlayByName).map(([title, body], index) => ({
   id: `topic-${index + 1}`,
-  title: 'Game Overview',
+  title,
+  body,
   duration: '2:14',
   uploaded: 'Aug 1, 2026',
   visible: true,
   video: null,
+  image: null,
+  gameId: seedGames.find((game) => game.name === title)?.id || null,
 }))
 
 export const seedSettings = {

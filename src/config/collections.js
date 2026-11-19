@@ -34,6 +34,6 @@ export const STORAGE_FOLDERS = {
   banners: 'campaigns/banners',
   seasons: 'campaigns/seasons',
   lineups: 'campaigns/lineups',
-  topics: 'system/howtoplay',
+  topics: 'content/howtoplay',
   uploads: 'uploads',
 }

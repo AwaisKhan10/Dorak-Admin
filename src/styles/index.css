@@ -2672,6 +2672,43 @@ tr.is-pending {
   }
 }
 
+.howto-list-hint {
+  margin: -4px 0 4px;
+  max-width: 920px;
+}
+
+.howto-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.howto-step-row {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: 8px;
+  align-items: start;
+}
+
+.howto-form .howto-step-row .field-area {
+  min-height: 64px;
+}
+
+.data-table tr.is-clickable {
+  cursor: pointer;
+}
+
+.data-table tr.is-clickable:hover {
+  background: rgba(123, 57, 253, 0.04);
+}
+
+.muted-meta {
+  margin-top: 2px;
+  color: var(--grey);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .btn.is-loading .btn-label {
   opacity: 0.95;
 }

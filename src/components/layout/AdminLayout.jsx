@@ -51,7 +51,15 @@ function pageMeta(pathname) {
   if (pathname.startsWith(paths.settings)) return { title: 'Settings' }
   if (pathname.startsWith(paths.roles)) return { title: 'Roles & Permissions' }
   if (pathname.startsWith(paths.activity)) return { title: 'Activity Log' }
-  if (pathname.startsWith(paths.howToPlay)) return { title: 'How to Play' }
+  if (pathname === paths.addHowToPlay || pathname.endsWith('/howtoplay/new')) {
+    return { title: 'Add How to Play', backTo: paths.howToPlay }
+  }
+  if (pathname.includes('/howtoplay/') && pathname.endsWith('/edit')) {
+    return { title: 'Edit How to Play', backTo: paths.howToPlay }
+  }
+  if (pathname.startsWith(paths.howToPlay) || pathname.startsWith('/system/howtoplay')) {
+    return { title: 'How to Play' }
+  }
   if (pathname === paths.dashboard) return { title: 'Dashboard' }
   return { title: 'Dorak Admin' }
 }
