@@ -1382,7 +1382,7 @@ button {
   flex-direction: column;
   gap: 8px;
   max-width: 920px;
-  padding-bottom: 88px;
+  padding-bottom: 24px;
 }
 
 .challenge-form > section {
@@ -1398,7 +1398,26 @@ button {
 }
 
 .challenge-form .context-bar {
+  position: sticky;
+  top: 8px;
+  z-index: 8;
   margin: 0;
+  align-items: center;
+  background: var(--white);
+  box-shadow: 0 10px 28px rgba(28, 10, 61, 0.1);
+}
+
+.challenge-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.challenge-top-actions .field-label {
+  margin: 0;
+  font-size: 13px;
+  color: var(--grey);
 }
 
 .form-block {
@@ -1489,6 +1508,42 @@ button {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.challenge-form .variation-card.is-selected {
+  outline: 2px solid rgba(123, 57, 253, 0.35);
+}
+
+.challenge-content-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.challenge-content-heading h3 {
+  margin: 0;
+}
+
+.select-all-check,
+.variation-select-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.select-all-check {
+  color: var(--grey);
+  font-size: 13px;
+}
+
+.select-all-check input,
+.variation-select-label input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--purple);
 }
 
 .challenge-form .content-block {
@@ -1798,6 +1853,42 @@ button {
 
 .form-modal .modal-copy {
   text-align: center;
+}
+
+.added-challenges-box {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(123, 57, 253, 0.06);
+  border: 1px solid rgba(123, 57, 253, 0.12);
+}
+
+.added-challenges-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 160px;
+  overflow: auto;
+}
+
+.added-challenges-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--white);
+  font-size: 13px;
+}
+
+.added-challenges-list li span {
+  color: var(--grey);
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .package-grid {

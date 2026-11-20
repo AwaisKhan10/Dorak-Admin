@@ -136,7 +136,6 @@ export function challengePayload(form, layout = 'variations') {
     }
   }
   const title = contentText(form.title) || variations.find((item) => item.content1)?.content1 || ''
-  const payload = { ...form, title, variations, variationCount: variations.length }
   if (form.active !== false) {
     if (!variations.length || !variations.some((item) => item.active !== false)) {
       throw new Error('Add at least one active variation.')
@@ -154,19 +153,76 @@ export function challengePayload(form, layout = 'variations') {
       }
     }
   }
-  // Canonical data fields must agree with the editable fields on subsequent saves.
-  payload.variations = variations.map(({
+
+  // Only API fields — spreading the whole form sent UI junk (items/qr/hints/…) and caused 500s.
+  const cleanVariations = variations.map(({
     id: _id,
     open: _open,
+    mode: _mode,
     content1Data: _content1Data,
     content2Data: _content2Data,
     answerData: _answerData,
+    options,
+    answerSecondary,
+    answerNote,
+    hints,
+    bannedWords,
+    noWordsType,
     ...item
-  }) => ({
-    ...item,
-    content1Data: { type: item.content1Type || 'Text', value: item.content1 },
-    content2Data: { type: item.content2Type || 'Text', value: item.content2 || '' },
-    answerData: buildAnswerData(item),
-  }))
+  }) => {
+    const modes = Array.isArray(item.supportedModes) && item.supportedModes.length
+      ? item.supportedModes
+      : ['Standard Q&A']
+    const cleanedOptions = Array.isArray(options)
+      ? options.map(contentText).filter(Boolean)
+      : []
+    const secondary = contentText(answerSecondary)
+    const note = contentText(answerNote)
+    const row = {
+      type: item.type || 'standard',
+      content1Type: item.content1Type || 'Text',
+      content1: item.content1,
+      content2Type: item.content2Type || 'Text',
+      content2: item.content2 || '',
+      answerType: item.answerType || 'Text',
+      answer: item.answer,
+      supportedModes: modes,
+      active: item.active !== false,
+      content1Data: { type: item.content1Type || 'Text', value: item.content1 },
+      content2Data: { type: item.content2Type || 'Text', value: item.content2 || '' },
+      answerData: buildAnswerData({
+        ...item,
+        answerSecondary: secondary,
+        answerNote: note,
+      }),
+    }
+    if (secondary) row.answerSecondary = secondary
+    if (note) row.answerNote = note
+    if (modes.includes('Multiple Choice') && cleanedOptions.length) row.options = cleanedOptions
+    if (item.type === 'hints' && Array.isArray(hints) && hints.length) row.hints = hints
+    if (noWordsType) row.noWordsType = noWordsType
+    if (bannedWords) row.bannedWords = contentText(bannedWords)
+    return row
+  })
+
+  const payload = {
+    title,
+    active: form.active !== false,
+    difficulty: String(form.difficulty || '200'),
+    challengeType: form.challengeType || undefined,
+    gameId: toApiId(form.gameId),
+    categoryId: toApiId(form.categoryId),
+    variations: cleanVariations,
+    variationCount: cleanVariations.length,
+  }
+  const seasonId = toApiId(form.seasonId)
+  if (seasonId != null) payload.seasonId = seasonId
   return payload
+}
+
+function toApiId(value) {
+  if (value == null || value === '') return null
+  const asNumber = Number(value)
+  if (Number.isFinite(asNumber) && String(asNumber) === String(value).trim()) return asNumber
+  return value
 }

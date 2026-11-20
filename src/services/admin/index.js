@@ -21,9 +21,17 @@ import {
 export const categoriesApi = createResource(endpoints.categories)
 export const gamesApi = createResource(endpoints.games)
 const challengeResource = createResource(endpoints.challenges)
+function isPreparedChallengeBody(body = {}) {
+  return Array.isArray(body.variations)
+    && body.variations.some((item) => item?.content1Data || item?.answerData)
+}
+
 export const challengesApi = {
   ...challengeResource,
-  create: (body) => challengeResource.create(challengePayload(body)),
+  // Form already builds challengePayload — don't run it twice (double-wrap broke saves).
+  create: (body) => challengeResource.create(
+    isPreparedChallengeBody(body) ? body : challengePayload(body),
+  ),
   update: async (id, body) => {
     // Toggle hide — no need to fetch the full document.
     if (body.active === false && Object.keys(body).length === 1) {
@@ -31,13 +39,19 @@ export const challengesApi = {
     }
     // Form saves already run challengePayload; avoid extra GET before PATCH.
     if (body.gameId != null || Array.isArray(body.variations) || body.title != null) {
-      return challengeResource.update(id, body)
+      return challengeResource.update(
+        id,
+        isPreparedChallengeBody(body) ? body : challengePayload(body),
+      )
     }
     // Partial patches (e.g. activate from list) still need a merge.
     const existing = await challengeResource.get(id)
     return challengeResource.update(id, challengePayload({ ...existing, ...body }))
   },
-  replace: (id, body) => challengeResource.replace(id, challengePayload(body)),
+  replace: (id, body) => challengeResource.replace(
+    id,
+    isPreparedChallengeBody(body) ? body : challengePayload(body),
+  ),
 }
 export const seasonsApi = createResource(endpoints.seasons)
 export const lineupsApi = createResource(endpoints.lineups)

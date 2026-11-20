@@ -1,7 +1,10 @@
+import { useState } from 'react'
 import { ChevronUp, GripVertical, Trash2 } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
 import { Dropzone } from '@/components/ui/Dropzone'
 import { TextArea, TextField } from '@/components/ui/Fields'
 import { PillGroup } from '@/components/ui/PillGroup'
+import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { createId } from '@/features/content/data/store'
 
 const contentTypes = ['Text', 'Image', 'Video', 'Audio']
@@ -65,6 +68,9 @@ export function VariationFields({
   lockContentType = '',
   lockAnswerType = '',
 }) {
+  const [selectedIds, setSelectedIds] = useState([])
+  const [confirmDelete, setConfirmDelete] = useState(false)
+
   function update(id, patch) {
     onChange(variations.map((item) => (item.id === id ? { ...item, ...patch } : item)))
   }
@@ -94,6 +100,29 @@ export function VariationFields({
     return base
   }
 
+  const allIds = variations.map((item) => item.id)
+  const selectedSet = new Set(selectedIds)
+  const allSelected = allIds.length > 0 && allIds.every((id) => selectedSet.has(id))
+  const someSelected = selectedIds.length > 0
+
+  function toggleOne(id) {
+    setSelectedIds((prev) => (
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    ))
+  }
+
+  function toggleAll() {
+    setSelectedIds(allSelected ? [] : allIds)
+  }
+
+  function confirmBulkDelete() {
+    const keep = variations.filter((item) => !selectedSet.has(item.id))
+    // Always keep at least one content item.
+    onChange(keep.length ? keep : [makeVariation()])
+    setSelectedIds([])
+    setConfirmDelete(false)
+  }
+
   const playLabel = lockContentType === 'Image'
     ? 'Play image'
     : lockContentType === 'Video'
@@ -108,10 +137,25 @@ export function VariationFields({
   return (
     <section className="form-block">
       <div className="section-head">
-        <h3>Challenge content</h3>
-        <button type="button" className="text-link" onClick={() => onChange([...variations, makeVariation()])}>
-          + Add More
-        </button>
+        <div className="challenge-content-heading">
+          <h3>Challenge content</h3>
+          {variations.length > 1 ? (
+            <label className="select-all-check">
+              <input type="checkbox" checked={allSelected} onChange={toggleAll} />
+              <span>Select all</span>
+            </label>
+          ) : null}
+        </div>
+        <div className="icon-row">
+          {someSelected ? (
+            <Button type="button" variant="danger-ghost" onClick={() => setConfirmDelete(true)}>
+              <Trash2 size={16} /> Delete ({selectedIds.length})
+            </Button>
+          ) : null}
+          <button type="button" className="text-link" onClick={() => onChange([...variations, makeVariation()])}>
+            + Add More
+          </button>
+        </div>
       </div>
       {answerMediaHint ? <p className="field-hint">{answerMediaHint}</p> : null}
       {variations.map((item, index) => {
@@ -125,10 +169,20 @@ export function VariationFields({
         const answerIsVideo = String(answerType).toLowerCase().includes('video')
         const answerIsMedia = answerIsImage || answerIsVideo
         const showItemLabel = variations.length > 1
+        const isChecked = selectedSet.has(item.id)
         return (
-          <div key={item.id} className="variation-card">
+          <div key={item.id} className={isChecked ? 'variation-card is-selected' : 'variation-card'}>
             <div className="section-head">
-              <strong>{showItemLabel ? `Item ${index + 1}` : 'Content'}</strong>
+              <label className="variation-select-label">
+                {variations.length > 1 ? (
+                  <input
+                    type="checkbox"
+                    checked={isChecked}
+                    onChange={() => toggleOne(item.id)}
+                  />
+                ) : null}
+                <strong>{showItemLabel ? `Item ${index + 1}` : 'Content'}</strong>
+              </label>
               <div className="icon-row">
                 <button type="button" className="icon-btn ghost" onClick={() => update(item.id, { open: !item.open })}>
                   <ChevronUp size={16} className={item.open ? '' : 'chevron'} />
@@ -137,7 +191,11 @@ export function VariationFields({
                   <button
                     type="button"
                     className="icon-btn ghost danger-icon"
-                    onClick={() => onChange(variations.filter((row) => row.id !== item.id))}
+                    onClick={() => {
+                      setSelectedIds([item.id])
+                      setConfirmDelete(true)
+                    }}
+                    aria-label={`Delete item ${index + 1}`}
                   >
                     <Trash2 size={16} />
                   </button>
@@ -277,6 +335,20 @@ export function VariationFields({
           </div>
         )
       })}
+
+      <DeleteGameModal
+        open={confirmDelete}
+        gameName={selectedIds.length === 1 ? 'this item' : `${selectedIds.length} items`}
+        title="Are you sure you want to delete?"
+        message={
+          selectedIds.length === 1
+            ? 'This will remove the selected content item. This action cannot be undone.'
+            : `This will remove ${selectedIds.length} selected content items. This action cannot be undone.`
+        }
+        confirmLabel="Delete"
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={confirmBulkDelete}
+      />
     </section>
   )
 }

@@ -32,7 +32,6 @@ function groupHasActive(group, pathname) {
 function itemIsActive(item, pathname) {
   if (item.path === pathname) return true
   if (item.path === paths.games && (pathname === paths.games || pathname.startsWith('/content/games/'))) return true
-  if (item.path === paths.challenges && pathname.startsWith('/content/challenges')) return true
   if (item.path === paths.howToPlay && (pathname.startsWith('/content/howtoplay') || pathname.startsWith('/system/howtoplay'))) return true
   if (item.path === paths.seasons && pathname.startsWith('/campaigns/seasons')) return true
   if (item.path === paths.lineups && pathname.startsWith('/campaigns/lineups')) return true

@@ -4,7 +4,6 @@ const SECTION_BY_NAV = {
   Dashboard: 'Dashboard',
   Categories: 'Content (Categories, Games, Challenges)',
   Games: 'Content (Categories, Games, Challenges)',
-  Challenges: 'Content (Categories, Games, Challenges)',
   'Media Library': 'Content (Categories, Games, Challenges)',
   'How to Play': 'Content (Categories, Games, Challenges)',
   Seasons: 'Campaigns (Seasons, Lineups, Banners)',

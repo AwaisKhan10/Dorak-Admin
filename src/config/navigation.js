@@ -13,7 +13,6 @@ export const navigation = [
     items: [
       { label: 'Categories', path: paths.categories, enabled: true },
       { label: 'Games', path: paths.games, enabled: true },
-      { label: 'Challenges', path: paths.challenges, enabled: true },
       { label: 'How to Play', path: paths.howToPlay, enabled: true },
       { label: 'Media Library', path: paths.media, enabled: true },
     ],
