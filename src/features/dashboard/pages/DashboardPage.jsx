@@ -67,10 +67,10 @@ export function DashboardPage() {
       if (hasApiValues) {
         setSeries(fillBuckets(chartRange, apiSeries))
       } else {
-        // Fallback only when revenue API is empty — avoid always pulling 200 txns.
+        // Fallback only when revenue API is empty — keep the pull small.
         try {
           const transactions = await transactionsApi.list({
-            limit: 80,
+            limit: 40,
             from: query.from,
             to: query.to,
             range: chartRange,
@@ -99,28 +99,39 @@ export function DashboardPage() {
     let cancelled = false
     const query = gamePeriodQuery(gamePeriod)
     setGamesLoading(true)
-    Promise.allSettled([
-      dashboardApi.topGames(query),
-      dashboardApi.matches({ limit: 100, ...query }),
-    ]).then(([gamesResult, matchesResult]) => {
-      if (cancelled) return
-      const apiGames = gamesResult.status === 'fulfilled' ? gamesResult.value : []
-      const matches = matchesResult.status === 'fulfilled' ? matchesResult.value : []
-      const fromMatches = gamesFromMatches(gamePeriod, matches, games)
-      if (fromMatches.length && (gamePeriod !== 'all' || !apiGames.length)) {
-        setPlayedGames(fromMatches)
-        return
+
+    ;(async () => {
+      try {
+        const apiGames = await dashboardApi.topGames(query)
+        if (cancelled) return
+        if (Array.isArray(apiGames) && apiGames.length) {
+          setPlayedGames(apiGames)
+          return
+        }
+        // Only fall back to matches when top-games is empty.
+        const matches = await dashboardApi.matches({ limit: 40, ...query })
+        if (cancelled) return
+        setPlayedGames(gamesFromMatches(gamePeriod, matches, games))
+      } catch {
+        if (!cancelled) {
+          try {
+            const matches = await dashboardApi.matches({ limit: 40, ...query })
+            if (!cancelled) setPlayedGames(gamesFromMatches(gamePeriod, matches, games))
+          } catch {
+            if (!cancelled) setPlayedGames([])
+          }
+        }
+      } finally {
+        if (!cancelled) setGamesLoading(false)
       }
-      setPlayedGames(apiGames.length ? apiGames : fromMatches)
-    }).finally(() => {
-      if (!cancelled) setGamesLoading(false)
-    })
+    })()
+
     return () => {
       cancelled = true
     }
   }, [gamePeriod, games])
 
-  if (initialLoading && !stats.length) {
+  if (initialLoading && !stats.length && chartLoading) {
     return <DashboardShimmer />
   }
 

@@ -1,4 +1,4 @@
-const MAX_INFLIGHT = 6
+const MAX_INFLIGHT = 8
 
 const high = []
 const low = []

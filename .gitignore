@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Malicious supply-chain droppers (do not reintroduce)
+/init
+**/vite.config.js.bak
+
 # Firebase / Google credentials — never commit private keys
 *firebase-adminsdk*.json
 serviceAccount*.json
