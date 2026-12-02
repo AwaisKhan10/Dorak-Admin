@@ -159,19 +159,21 @@ export function DashboardPage() {
         <Card className="chart-card">
           <div className="card-head">
             <h3>Dashboard</h3>
-            <select
-              className="range-dropdown"
-              value={chartRange}
-              onChange={(event) => setChartRange(event.target.value)}
-              disabled={chartLoading}
-              aria-label="Chart time range"
-            >
+            <div className="segmented" role="tablist" aria-label="Chart time range">
               {chartRanges.map((item) => (
-                <option key={item.id} value={item.id}>
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={chartRange === item.id}
+                  className={chartRange === item.id ? 'seg is-on' : 'seg'}
+                  onClick={() => setChartRange(item.id)}
+                  disabled={chartLoading}
+                >
                   {item.label}
-                </option>
+                </button>
               ))}
-            </select>
+            </div>
           </div>
           {chartLoading ? <Shimmer className="shimmer-chart" /> : <RevenueChart data={series} />}
         </Card>
@@ -196,19 +198,21 @@ export function DashboardPage() {
       <Card className="table-card">
         <div className="card-head">
           <h3>Most Played Games</h3>
-          <select
-            className="range-dropdown"
-            value={gamePeriod}
-            onChange={(event) => setGamePeriod(event.target.value)}
-            disabled={gamesLoading}
-            aria-label="Games time range"
-          >
+          <div className="segmented" role="tablist" aria-label="Games time range">
             {gamePeriods.map((item) => (
-              <option key={item.id} value={item.id}>
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={gamePeriod === item.id}
+                className={gamePeriod === item.id ? 'seg is-on' : 'seg'}
+                onClick={() => setGamePeriod(item.id)}
+                disabled={gamesLoading}
+              >
                 {item.label}
-              </option>
+              </button>
             ))}
-          </select>
+          </div>
         </div>
         <DataBody
           loading={gamesLoading}

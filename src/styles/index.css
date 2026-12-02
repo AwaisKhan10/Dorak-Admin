@@ -267,8 +267,10 @@ button {
   border: 0;
   border-radius: 0;
   padding: 12px 8px;
-  font-weight: 600;
+  font-family: var(--font);
+  font-weight: 500;
   font-size: 16px;
+  line-height: 1;
   color: #6b7280;
 }
 
@@ -289,8 +291,10 @@ button {
   padding: 11px 22px;
   border-radius: var(--pill);
   color: #4b5563;
-  font-weight: 600;
+  font-family: var(--font);
+  font-weight: 500;
   font-size: 16px;
+  line-height: 1;
   background: #efe6ff;
 }
 
@@ -380,8 +384,10 @@ button {
 }
 
 .header h1 {
+  font-family: var(--font);
   font-size: 36px;
   font-weight: 500;
+  font-style: normal;
   line-height: 1;
   letter-spacing: 0;
 }
@@ -393,10 +399,19 @@ button {
   box-shadow: var(--shadow);
 }
 
+.admin-chip strong {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
 .admin-chip small {
   display: block;
   color: var(--grey);
   font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
 }
 
 .avatar-img,
@@ -1016,7 +1031,7 @@ button {
 .stat-metric {
   background: var(--white);
   border-radius: 24px;
-  padding: 20px 20px 18px;
+  padding: 22px 22px 18px;
   box-shadow: var(--shadow);
   min-height: 148px;
   display: flex;
@@ -1030,6 +1045,7 @@ button {
   color: var(--grey);
   font-weight: 500;
   font-size: 14px;
+  line-height: 1;
 }
 
 .stat-metric-top p {
@@ -1048,11 +1064,12 @@ button {
 }
 
 .stat-metric h2 {
-  font-size: 34px;
+  font-size: 36px;
   font-weight: 600;
   letter-spacing: 0;
-  margin: 16px 0 auto;
+  margin: 18px 0 auto;
   line-height: 1;
+  color: var(--ink);
 }
 
 .stat-metric-foot {
@@ -1061,8 +1078,9 @@ button {
   align-items: center;
   color: var(--grey);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   margin-top: 14px;
+  line-height: 1;
 }
 
 .trend-up {
@@ -1125,17 +1143,20 @@ button {
 }
 
 .card-head h3 {
+  font-family: var(--font);
   font-size: 24px;
   font-weight: 500;
+  font-style: normal;
   line-height: 1;
   letter-spacing: 0;
 }
 
 .segmented {
   display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
+  gap: 2px;
+  flex-wrap: nowrap;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .seg {
@@ -1144,8 +1165,11 @@ button {
   color: var(--grey);
   border-radius: var(--pill);
   padding: 8px 14px;
-  font-weight: 700;
+  font-family: var(--font);
+  font-weight: 500;
   font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
@@ -1153,44 +1177,16 @@ button {
   color: var(--ink);
 }
 
-.seg.is-on {
-  background: #ececec;
-  color: var(--ink);
-}
-
+.seg.is-on,
 .seg.is-week {
   background: #ffe7c2;
   color: var(--ink);
+  font-weight: 500;
 }
 
-.range-dropdown {
-  appearance: none;
-  border: 0;
-  background-color: #ffe7c2;
-  color: var(--ink);
-  border-radius: var(--pill);
-  padding: 10px 40px 10px 16px;
-  font-weight: 700;
-  font-size: 13px;
-  line-height: 1.2;
-  min-width: 118px;
-  max-width: 100%;
-  box-shadow: none;
-  cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23111018' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 14px center;
-  flex-shrink: 0;
-}
-
-.range-dropdown:disabled {
+.seg:disabled {
   opacity: 0.65;
   cursor: not-allowed;
-}
-
-.range-dropdown:focus {
-  outline: 2px solid rgba(123, 57, 253, 0.35);
-  outline-offset: 2px;
 }
 
 .chart-wrap {
@@ -1231,14 +1227,15 @@ button {
   display: block;
   font-size: 15px;
   font-weight: 500;
-  line-height: 1.25;
+  line-height: 1.2;
+  color: var(--ink);
 }
 
 .activity-row p {
   color: var(--grey);
   font-size: 12px;
   margin-top: 4px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.35;
   white-space: nowrap;
   overflow: hidden;
@@ -1271,16 +1268,24 @@ button {
   text-align: left;
   color: var(--grey);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
+  line-height: 1;
   padding: 6px 12px 14px 0;
   border-bottom: 1px solid transparent;
 }
 
 .games-table td {
   padding: 16px 12px 16px 0;
-  font-weight: 700;
+  font-weight: 500;
   font-size: 15px;
+  line-height: 1.2;
   vertical-align: middle;
+  color: var(--ink);
+}
+
+.games-table td:nth-child(2),
+.games-table td:nth-child(3) {
+  font-weight: 600;
 }
 
 .games-table tbody tr:not(:last-child) td {
@@ -1292,7 +1297,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .logout-btn {

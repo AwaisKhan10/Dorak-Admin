@@ -43,7 +43,7 @@ export function RevenueChart({ data }) {
             dataKey="label"
             axisLine={false}
             tickLine={false}
-            tick={{ fill: '#6a7282', fontSize: 12, fontWeight: 600 }}
+            tick={{ fill: '#6a7282', fontSize: 12, fontWeight: 500, fontFamily: 'General Sans, sans-serif' }}
             dy={6}
           />
           <YAxis
@@ -52,7 +52,7 @@ export function RevenueChart({ data }) {
             tickFormatter={formatAxis}
             axisLine={false}
             tickLine={false}
-            tick={{ fill: '#6a7282', fontSize: 12, fontWeight: 600 }}
+            tick={{ fill: '#6a7282', fontSize: 12, fontWeight: 500, fontFamily: 'General Sans, sans-serif' }}
             width={44}
           />
           <Tooltip
@@ -64,7 +64,8 @@ export function RevenueChart({ data }) {
               border: 0,
               boxShadow: '0 10px 28px rgba(28,10,61,0.14)',
               padding: '10px 14px',
-              fontWeight: 700,
+              fontFamily: 'General Sans, sans-serif',
+              fontWeight: 500,
             }}
           />
           <Area
