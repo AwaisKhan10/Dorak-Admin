@@ -37,7 +37,7 @@ export function FirebasePushBanner() {
         border: '1px solid #f59e0b',
         color: '#92400e',
         fontSize: 13,
-        fontWeight: 600,
+        fontWeight: 500,
       }}
     >
       Push disabled: server Firebase not ready

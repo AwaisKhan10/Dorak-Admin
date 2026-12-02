@@ -35,6 +35,10 @@ body,
 html,
 body {
   font-family: var(--font);
+  font-weight: 500;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
@@ -42,11 +46,23 @@ body {
   color: var(--ink);
 }
 
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+strong,
+b {
+  font-weight: 500;
+}
+
 button,
 input,
 select,
 textarea {
   font: inherit;
+  font-weight: 500;
 }
 
 a {
@@ -153,7 +169,7 @@ button {
   border: 0;
   border-radius: var(--pill);
   padding: 10px 22px;
-  font-weight: 700;
+  font-weight: 500;
   box-shadow: var(--shadow);
 }
 
@@ -477,7 +493,7 @@ button {
   border: 0;
   border-radius: 14px;
   padding: 12px 18px;
-  font-weight: 700;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -553,7 +569,7 @@ button {
   background: var(--white);
   border-radius: var(--pill);
   padding: 10px 16px;
-  font-weight: 700;
+  font-weight: 500;
   box-shadow: var(--shadow);
 }
 
@@ -600,7 +616,7 @@ button {
 .list-row-meta {
   color: var(--grey);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .list-row.is-clickable {
@@ -648,7 +664,7 @@ button {
 .context-chip small {
   color: var(--grey);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -712,7 +728,7 @@ button {
   display: grid;
   place-items: center;
   font-size: 34px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .game-tile-preview strong {
@@ -721,7 +737,7 @@ button {
 
 .game-tile-preview small {
   color: var(--grey);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .confirm-modal {
@@ -738,7 +754,7 @@ button {
   padding: 22px 18px;
   box-shadow: var(--shadow);
   color: var(--grey);
-  font-weight: 600;
+  font-weight: 500;
   text-align: center;
 }
 
@@ -756,7 +772,7 @@ button {
   place-items: center;
   background: var(--purple-soft);
   color: var(--purple);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .row-actions {
@@ -767,7 +783,7 @@ button {
   border-radius: var(--pill);
   padding: 6px 12px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .status-badge.is-hidden {
@@ -784,7 +800,7 @@ button {
   background: var(--yellow-soft);
   border-radius: var(--pill);
   padding: 6px 10px;
-  font-weight: 700;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -887,7 +903,7 @@ button {
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.55);
   color: var(--grey);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .dropzone.is-dragging {
@@ -904,7 +920,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .toggle-track {
@@ -1356,7 +1372,7 @@ button {
 .empty-state h3 {
   margin: 0;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .empty-state p {
@@ -1402,12 +1418,12 @@ button {
 
 .status-green {
   color: #21852d;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .status-red {
   color: #b91c1c;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .status-muted {
@@ -1440,7 +1456,7 @@ button {
   background: var(--white);
   border-radius: var(--pill);
   padding: 8px 16px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .choice-pill.is-on {
@@ -1455,7 +1471,7 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-weight: 700;
+  font-weight: 500;
   margin: 10px 0 6px;
 }
 
@@ -1498,7 +1514,7 @@ button {
   border: 0;
   background: transparent;
   color: var(--purple);
-  font-weight: 700;
+  font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -1600,7 +1616,7 @@ button {
   color: var(--muted, #6b7280);
   font-size: 12px;
   line-height: 1.35;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .challenge-form .pill-group {
@@ -1657,7 +1673,7 @@ button {
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .select-all-check {
@@ -1684,7 +1700,7 @@ button {
 }
 
 .challenge-form .field-optional {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--grey);
 }
 
@@ -1725,7 +1741,7 @@ button {
   background: var(--yellow);
   display: grid;
   place-items: center;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .pts {
@@ -1821,7 +1837,7 @@ button {
   border: 0;
   background: transparent;
   color: var(--grey);
-  font-weight: 700;
+  font-weight: 500;
   padding-bottom: 6px;
 }
 
@@ -1860,7 +1876,7 @@ button {
   place-items: center;
   background: #ece6f5;
   color: #7a7190;
-  font-weight: 700;
+  font-weight: 500;
   border-radius: 16px 16px 0 0;
 }
 
@@ -1952,7 +1968,7 @@ button {
   background: #efe6ff;
   border-radius: var(--pill);
   padding: 6px 10px;
-  font-weight: 700;
+  font-weight: 500;
   font-size: 13px;
 }
 
@@ -1965,7 +1981,7 @@ button {
 
 .link-blue {
   color: #3b6fd4;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .form-modal {
@@ -2013,7 +2029,7 @@ button {
 
 .added-challenges-list li span {
   color: var(--grey);
-  font-weight: 700;
+  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -2052,7 +2068,7 @@ button {
   font-style: normal;
   font-size: 14px;
   color: var(--grey);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .header-left {
@@ -2082,13 +2098,13 @@ button {
 
 .status-pink {
   color: #e35d7a;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .link-purple,
 .text-link {
   color: var(--purple);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .text-link {
@@ -2301,7 +2317,7 @@ button {
   background: transparent;
   border-radius: var(--pill);
   padding: 6px 12px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .settings-page {
@@ -2320,7 +2336,7 @@ button {
   background: none;
   border: 0;
   padding: 8px 0 12px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--grey);
 }
 
@@ -2506,7 +2522,7 @@ button {
   gap: 14px;
   background: var(--cream);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .boot-screen img {
@@ -2528,12 +2544,12 @@ button {
   border-radius: 14px;
   background: #ffe8e8;
   color: var(--danger);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .sync-ok {
   color: #1f7a3a;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .integration-grid {
@@ -2578,7 +2594,7 @@ button {
 .integration-meta dt {
   color: var(--muted);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .integration-meta dd {
@@ -2590,7 +2606,7 @@ button {
   border-radius: var(--pill);
   padding: 4px 10px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   background: var(--cream-deep);
   color: var(--grey);
 }
@@ -2625,7 +2641,7 @@ button {
   font-style: normal;
   color: var(--grey);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .integration-checklist svg {
@@ -2647,7 +2663,7 @@ button {
   background: var(--purple);
   color: var(--white);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 500;
   display: grid;
   place-items: center;
 }
@@ -2853,7 +2869,7 @@ tr.is-pending {
   text-align: left;
   padding: 10px 12px;
   border-radius: 12px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .more-menu-list button:hover {
@@ -2894,7 +2910,7 @@ tr.is-pending {
   margin: 0;
   font-size: 14px;
   line-height: 1.4;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .snackbar-icon {
@@ -2983,7 +2999,7 @@ tr.is-pending {
   margin-top: 2px;
   color: var(--grey);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .btn.is-loading .btn-label {
