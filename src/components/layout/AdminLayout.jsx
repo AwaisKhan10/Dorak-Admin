@@ -94,6 +94,7 @@ function InitialPageShimmer({ pathname }) {
 
 export function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [override, setOverride] = useState(null)
   const { pathname } = useLocation()
   const { hydrating, ready, syncError, ensureResources } = useContent()
@@ -108,8 +109,13 @@ export function AdminLayout() {
 
   return (
     <PageHeaderContext.Provider value={setOverride}>
-      <div className="admin-shell">
-        <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <div className={`admin-shell${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
+        <Sidebar
+          open={sidebarOpen}
+          collapsed={sidebarCollapsed}
+          onClose={() => setSidebarOpen(false)}
+          onToggleCollapse={() => setSidebarCollapsed((current) => !current)}
+        />
         <div className="admin-main">
           {hydrating || !ready ? <div className="top-loader" /> : null}
           <Header

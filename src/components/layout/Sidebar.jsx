@@ -1,11 +1,59 @@
 import { Fragment, useEffect, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { ChevronDown } from 'lucide-react'
+import {
+  Activity,
+  BadgePercent,
+  Bell,
+  ChevronDown,
+  ClipboardList,
+  FolderKanban,
+  Gamepad2,
+  HelpCircle,
+  Image,
+  Inbox,
+  LayoutDashboard,
+  LayoutTemplate,
+  ListOrdered,
+  Package,
+  Receipt,
+  Scale,
+  Settings,
+  Shield,
+  Ticket,
+  Trophy,
+  Users,
+  Wand2,
+} from 'lucide-react'
 import { navigation } from '@/config/navigation'
 import { WavyDivider } from '@/components/ui/WavyDivider'
 import { paths } from '@/app/router/paths'
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { canAccessNavItem } from '@/lib/permissions'
+
+const NAV_ICONS = {
+  Dashboard: LayoutDashboard,
+  Categories: FolderKanban,
+  Games: Gamepad2,
+  'How to Play': HelpCircle,
+  'Media Library': Image,
+  Seasons: Trophy,
+  'Official Lineups': ListOrdered,
+  Banners: LayoutTemplate,
+  Helpers: Wand2,
+  'Game Modes': Gamepad2,
+  Punishments: Scale,
+  'Round Packages': Package,
+  Coupons: BadgePercent,
+  Transactions: Receipt,
+  Users: Users,
+  'Support Tickets': Ticket,
+  Notifications: Bell,
+  Inbox: Inbox,
+  Reports: Activity,
+  Settings: Settings,
+  'Roles & Permissions': Shield,
+  'Activity Log': ClipboardList,
+}
 
 function MenuGlyph() {
   return (
@@ -42,7 +90,12 @@ function itemIsActive(item, pathname) {
   return false
 }
 
-export function Sidebar({ open, onClose }) {
+function NavItemIcon({ label }) {
+  const Icon = NAV_ICONS[label] || LayoutDashboard
+  return <Icon size={18} strokeWidth={2} aria-hidden="true" />
+}
+
+export function Sidebar({ open, collapsed, onClose, onToggleCollapse }) {
   const { pathname } = useLocation()
   const { admin } = useAuth()
   const [openGroups, setOpenGroups] = useState({})
@@ -58,14 +111,27 @@ export function Sidebar({ open, onClose }) {
     setOpenGroups((prev) => ({ ...prev, [id]: !prev[id] }))
   }
 
+  function handleGlyphClick() {
+    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 980px)').matches) {
+      onClose?.()
+      return
+    }
+    onToggleCollapse?.()
+  }
+
   return (
     <>
       {open ? <button className="sidebar-backdrop" onClick={onClose} aria-label="Close menu" /> : null}
 
-      <aside className={open ? 'sidebar is-open' : 'sidebar'}>
+      <aside className={`sidebar${open ? ' is-open' : ''}${collapsed ? ' is-collapsed' : ''}`}>
         <div className="sidebar-brand">
           <img src="/sidebar-logo.png" alt="Dorak" className="sidebar-logo" />
-          <button type="button" className="menu-glyph-btn" onClick={onClose} aria-label="Menu">
+          <button
+            type="button"
+            className="menu-glyph-btn"
+            onClick={handleGlyphClick}
+            aria-label={collapsed ? 'Expand menu' : 'Collapse menu'}
+          >
             <MenuGlyph />
           </button>
         </div>
@@ -74,7 +140,7 @@ export function Sidebar({ open, onClose }) {
           {navigation.map((group, index) => {
             const visibleItems = group.items.filter((item) => canAccessNavItem(admin, item.label))
             if (!visibleItems.length) return null
-            const expanded = group.alwaysOpen || openGroups[group.id]
+            const expanded = collapsed || group.alwaysOpen || openGroups[group.id]
 
             return (
               <Fragment key={group.id}>
@@ -90,12 +156,13 @@ export function Sidebar({ open, onClose }) {
                 )}
 
                 {expanded && visibleItems.length > 0 ? (
-                  <div className={group.alwaysOpen ? 'nav-sub' : 'nav-sub is-accordion'}>
+                  <div className={group.alwaysOpen || collapsed ? 'nav-sub' : 'nav-sub is-accordion'}>
                     {visibleItems.map((item) => {
                       if (!item.enabled) {
                         return (
-                          <span key={item.label} className="nav-item is-disabled">
-                            {item.label}
+                          <span key={item.label} className="nav-item is-disabled" title={item.label}>
+                            <NavItemIcon label={item.label} />
+                            <span className="nav-item-label">{item.label}</span>
                           </span>
                         )
                       }
@@ -105,10 +172,12 @@ export function Sidebar({ open, onClose }) {
                           key={item.path}
                           to={item.path}
                           end={item.path === '/'}
+                          title={item.label}
                           className={() => (itemIsActive(item, pathname) ? 'nav-item is-active' : 'nav-item')}
                           onClick={onClose}
                         >
-                          {item.label}
+                          <NavItemIcon label={item.label} />
+                          <span className="nav-item-label">{item.label}</span>
                         </NavLink>
                       )
                     })}

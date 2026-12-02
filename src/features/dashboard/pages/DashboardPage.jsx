@@ -148,19 +148,19 @@ export function DashboardPage() {
         <Card className="chart-card">
           <div className="card-head">
             <h3>Dashboard</h3>
-            <div className="segmented">
+            <select
+              className="range-dropdown"
+              value={chartRange}
+              onChange={(event) => setChartRange(event.target.value)}
+              disabled={chartLoading}
+              aria-label="Chart time range"
+            >
               {chartRanges.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                className={chartRange === item.id ? 'seg is-on is-week' : 'seg'}
-                onClick={() => setChartRange(item.id)}
-                disabled={chartLoading}
-                >
+                <option key={item.id} value={item.id}>
                   {item.label}
-                </button>
+                </option>
               ))}
-            </div>
+            </select>
           </div>
           {chartLoading ? <Shimmer className="shimmer-chart" /> : <RevenueChart data={series} />}
         </Card>
@@ -185,19 +185,19 @@ export function DashboardPage() {
       <Card className="table-card">
         <div className="card-head">
           <h3>Most Played Games</h3>
-          <div className="segmented">
+          <select
+            className="range-dropdown"
+            value={gamePeriod}
+            onChange={(event) => setGamePeriod(event.target.value)}
+            disabled={gamesLoading}
+            aria-label="Games time range"
+          >
             {gamePeriods.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={gamePeriod === item.id ? 'seg is-on is-week' : 'seg'}
-                onClick={() => setGamePeriod(item.id)}
-                disabled={gamesLoading}
-              >
+              <option key={item.id} value={item.id}>
                 {item.label}
-              </button>
+              </option>
             ))}
-          </div>
+          </select>
         </div>
         <DataBody
           loading={gamesLoading}
