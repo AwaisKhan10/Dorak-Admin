@@ -17,7 +17,7 @@
   --sidebar: 278px;
   --radius: 18px;
   --pill: 999px;
-  --font: 'Poppins', sans-serif;
+  --font: 'General Sans', sans-serif;
 }
 
 * {
@@ -252,7 +252,8 @@ button {
 
 .nav-section-title {
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 500;
+  line-height: 1;
   color: var(--ink);
   padding: 0 8px 10px;
 }
@@ -379,8 +380,10 @@ button {
 }
 
 .header h1 {
-  font-size: 34px;
-  font-weight: 700;
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
 }
 
 .admin-chip {
@@ -1025,7 +1028,7 @@ button {
   justify-content: space-between;
   align-items: flex-start;
   color: var(--grey);
-  font-weight: 700;
+  font-weight: 500;
   font-size: 14px;
 }
 
@@ -1046,10 +1049,10 @@ button {
 
 .stat-metric h2 {
   font-size: 34px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: 0;
   margin: 16px 0 auto;
-  line-height: 1.1;
+  line-height: 1;
 }
 
 .stat-metric-foot {
@@ -1122,9 +1125,10 @@ button {
 }
 
 .card-head h3 {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
 }
 
 .segmented {
@@ -1226,7 +1230,7 @@ button {
 .activity-row strong {
   display: block;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.25;
 }
 
