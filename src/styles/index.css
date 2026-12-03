@@ -3155,3 +3155,27 @@ html[dir='rtl'] .filter-pills {
     transform: translateX(0);
   }
 }
+
+.custom-range-fields {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.custom-range-fields .field {
+  min-width: 150px;
+}
+
+.activity-toolbar,
+.reports-toolbar {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.reports-toolbar .segmented {
+  background: var(--white);
+  border-radius: var(--pill);
+  padding: 4px;
+  box-shadow: var(--shadow);
+}

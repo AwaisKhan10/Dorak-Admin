@@ -14,6 +14,7 @@ const CACHE_KEY = 'dorak_admin_api_cache_v1'
 const LIST_LIMITS = {
   transactions: 80,
   inbox: 30,
+  activity: 200,
 }
 
 /**

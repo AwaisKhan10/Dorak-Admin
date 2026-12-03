@@ -113,8 +113,8 @@ export const dashboardApi = {
   },
   activity: async (limit = 20) => unwrapList(await httpClient.get(endpoints.dashboardActivity, { limit })).map(mapDashboardActivity),
   topGames: async (query) => unwrapList(await httpClient.get(endpoints.topGames, query)).map(mapTopGame),
-  reports: async () => unwrapData(await httpClient.get(endpoints.reports)) || {},
-  reportsSummary: async () => unwrapData(await httpClient.get(endpoints.reportsSummary)) || {},
+  reports: async (query) => unwrapData(await httpClient.get(endpoints.reports, query)) || {},
+  reportsSummary: async (query) => unwrapData(await httpClient.get(endpoints.reportsSummary, query)) || {},
   matches: async (query) => unwrapList(await httpClient.get(endpoints.matches, query)),
 }
 

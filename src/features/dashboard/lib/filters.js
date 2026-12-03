@@ -11,6 +11,43 @@ export const gamePeriods = [
   { id: 'all', label: 'All Time' },
 ]
 
+/** Reports page: weekly / monthly / yearly / custom. */
+export const reportRanges = [
+  { id: '7d', label: 'Weekly' },
+  { id: '30d', label: 'Monthly' },
+  { id: 'year', label: 'Yearly' },
+  { id: 'custom', label: 'Custom' },
+]
+
+export const activityDateRanges = [
+  { id: '7d', label: 'Last 7 days' },
+  { id: '30d', label: 'Last 30 days' },
+  { id: 'year', label: 'Last year' },
+  { id: 'all', label: 'All time' },
+  { id: 'custom', label: 'Custom' },
+]
+
+export function customRangeQuery(from, to) {
+  const fromDate = from ? startOfDay(new Date(from)) : null
+  let toDate = to ? new Date(to) : new Date()
+  if (to) {
+    toDate = new Date(to)
+    toDate.setHours(23, 59, 59, 999)
+  }
+  return {
+    range: 'custom',
+    period: 'custom',
+    from: fromDate && !Number.isNaN(fromDate.getTime()) ? fromDate.toISOString() : undefined,
+    to: toDate && !Number.isNaN(toDate.getTime()) ? toDate.toISOString() : undefined,
+  }
+}
+
+export function reportRangeQuery(rangeId, customFrom = '', customTo = '') {
+  if (rangeId === 'custom') return customRangeQuery(customFrom, customTo)
+  if (rangeId === 'all') return { range: 'all', period: 'all', from: undefined, to: undefined }
+  return rangeQuery(rangeId === 'weekly' ? '7d' : rangeId === 'monthly' ? '30d' : rangeId === 'yearly' ? 'year' : rangeId)
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000
 
 function startOfDay(date) {
