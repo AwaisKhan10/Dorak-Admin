@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Tx } from '@/components/ui/Tx'
+import { Label } from '@/components/ui/Label'
 import { ChevronUp, GripVertical, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Dropzone } from '@/components/ui/Dropzone'
@@ -138,7 +140,7 @@ export function VariationFields({
     <section className="form-block">
       <div className="section-head">
         <div className="challenge-content-heading">
-          <h3>Challenge content</h3>
+          <h3><Tx>Challenge content</Tx></h3>
           {variations.length > 1 ? (
             <label className="select-all-check">
               <input type="checkbox" checked={allSelected} onChange={toggleAll} />
@@ -265,7 +267,7 @@ export function VariationFields({
                   <>
                     {answerIsImage ? (
                       <>
-                        <label className="field-label">Answer image 2 (optional)</label>
+                        <Label>Answer image 2 (optional)</Label>
                         <Dropzone
                           value={item.answerSecondary || ''}
                           onChange={(answerSecondary) => update(item.id, { answerSecondary })}
@@ -274,7 +276,7 @@ export function VariationFields({
                         />
                       </>
                     ) : null}
-                    <label className="field-label">Answer label (optional)</label>
+                    <Label>Answer label (optional)</Label>
                     <TextField
                       className="cream-field"
                       placeholder={answerIsVideo ? 'e.g. Final frame / spoiler clip' : 'e.g. Correct scene'}
@@ -285,7 +287,7 @@ export function VariationFields({
                 ) : null}
                 {showOptions ? (
                   <>
-                    <label className="field-label">Multiple Choice Options</label>
+                    <Label>Multiple Choice Options</Label>
                     {(item.options || ['', '', '', '']).slice(0, 4).map((option, optionIndex) => (
                       <TextField
                         key={`${item.id}-opt-${optionIndex}`}
@@ -299,7 +301,7 @@ export function VariationFields({
                 ) : null}
                 {!hideModes ? (
                   <>
-                    <label className="field-label">Supported Game Modes</label>
+                    <Label>Supported Game Modes</Label>
                     <div className="pill-group">
                       {gameModes.map((mode) => {
                         const active = modes.includes(mode)
@@ -357,17 +359,17 @@ export function QrFields({ form, update }) {
   return (
     <section className="form-block white-card">
       <div className="section-head">
-        <h3>QR Content</h3>
+        <h3><Tx>QR Content</Tx></h3>
         <PillGroup options={['Text', 'Image']} value={form.qrMode} onChange={(qrMode) => update({ qrMode })} />
       </div>
-      <label className="field-label">Word / Element to Draw</label>
+      <Label>Word / Element to Draw</Label>
       <ContentInput
         type={form.qrMode}
         value={form.qrPrompt}
         onChange={(qrPrompt) => update({ qrPrompt })}
         placeholder="Enter the question or content shown to the player."
       />
-      <label className="field-label">Answer</label>
+      <Label>Answer</Label>
       <TextField className="cream-field" placeholder="The correct answer" value={form.qrAnswer} onChange={(event) => update({ qrAnswer: event.target.value })} />
     </section>
   )
@@ -380,7 +382,7 @@ export function OrderingFields({ form, update }) {
 
   return (
     <section className="form-block">
-      <label className="field-label">Question</label>
+      <Label>Question</Label>
       <TextField
         className="cream-field"
         placeholder="e.g. Order these planets from closest to furthest from the sun."
@@ -389,7 +391,7 @@ export function OrderingFields({ form, update }) {
       />
       <div className="white-card">
         <div className="section-head">
-          <h3>Items & Correct Order</h3>
+          <h3><Tx>Items & Correct Order</Tx></h3>
           <button
             type="button"
             className="text-link"
@@ -416,9 +418,9 @@ export function OrderingFields({ form, update }) {
 export function CharacterFields({ form, update }) {
   return (
     <section className="form-block white-card">
-      <h3>Character</h3>
+      <h3><Tx>Character</Tx></h3>
       <Dropzone value={form.characterImage} onChange={(characterImage) => update({ characterImage })} />
-      <label className="field-label">Character Name (correct answer)</label>
+      <Label>Character Name (correct answer)</Label>
       <TextField className="cream-field" placeholder="The correct answer" value={form.characterName} onChange={(event) => update({ characterName: event.target.value })} />
     </section>
   )
@@ -428,28 +430,28 @@ export function SpotFields({ form, update }) {
   return (
     <section className="form-block">
       <div className="section-head">
-        <h3>Spot the Differences</h3>
+        <h3><Tx>Spot the Differences</Tx></h3>
       </div>
-      <p className="field-hint">Players see the two clean images. When the answer is revealed, the circled pair is shown — same as the app.</p>
+      <p className="field-hint"><Tx>Players see the two clean images. When the answer is revealed, the circled pair is shown — same as the app.</Tx></p>
       <div className="spot-grid">
         <div className="white-card">
-          <label className="field-label">Play image 1</label>
+          <Label>Play image 1</Label>
           <Dropzone value={form.spotImage1} onChange={(spotImage1) => update({ spotImage1 })} label="+ Image A (no circles)" />
         </div>
         <div className="white-card">
-          <label className="field-label">Play image 2</label>
+          <Label>Play image 2</Label>
           <Dropzone value={form.spotImage2} onChange={(spotImage2) => update({ spotImage2 })} label="+ Image B (no circles)" />
         </div>
         <div className="white-card">
-          <label className="field-label">Answer image 1 (with circles)</label>
+          <Label>Answer image 1 (with circles)</Label>
           <Dropzone value={form.spotAnswer1} onChange={(spotAnswer1) => update({ spotAnswer1 })} label="+ Circled answer A" />
         </div>
         <div className="white-card">
-          <label className="field-label">Answer image 2 (with circles)</label>
+          <Label>Answer image 2 (with circles)</Label>
           <Dropzone value={form.spotAnswer2} onChange={(spotAnswer2) => update({ spotAnswer2 })} label="+ Circled answer B" />
         </div>
       </div>
-      <label className="field-label">Answer note (optional)</label>
+      <Label>Answer note (optional)</Label>
       <TextField
         className="cream-field"
         placeholder="e.g. 3 differences"
@@ -463,12 +465,12 @@ export function SpotFields({ form, update }) {
 export function HintsFields({ form, update }) {
   return (
     <section className="form-block white-card">
-      <label className="field-label">Correct Answer</label>
+      <Label>Correct Answer</Label>
       <TextField className="cream-field" placeholder="The correct answer" value={form.answer} onChange={(event) => update({ answer: event.target.value })} />
       {form.hints.map((hint, index) => (
         <div key={hint.pts}>
           <div className="section-head">
-            <label className="field-label">Hint {index + 1}</label>
+            <Label>Hint {index + 1}</Label>
             <span className="pts">{hint.pts} pts</span>
           </div>
           <TextField
@@ -492,15 +494,15 @@ export function HintsFields({ form, update }) {
 export function NoWordsFields({ form, update, challengeType = '' }) {
   return (
     <section className="form-block white-card">
-      <label className="field-label">Correct Answer</label>
+      <Label>Correct Answer</Label>
       <TextField className="cream-field" placeholder="The correct answer" value={form.answer} onChange={(event) => update({ answer: event.target.value })} />
-      <label className="field-label">Type</label>
+      <Label>Type</Label>
       <PillGroup options={noWordTypes} value={form.noWordsType} onChange={(noWordsType) => update({ noWordsType })} />
-      <label className="field-label">Title</label>
+      <Label>Title</Label>
       <TextField className="cream-field" placeholder="e.g. The Lion King" value={form.title} onChange={(event) => update({ title: event.target.value })} />
       {challengeType === 'Describe' ? (
         <>
-          <label className="field-label">Banned words</label>
+          <Label>Banned words</Label>
           <TextArea
             className="cream-field"
             rows={2}
@@ -527,7 +529,7 @@ export function QuestionsFields({ form, update }) {
           Add Question
         </button>
       </div>
-      <p className="field-hint">Add at least 2 prompt + answer pairs. The app picks one challenge set and shows these prompts; answers appear on the review screen.</p>
+      <p className="field-hint"><Tx>Add at least 2 prompt + answer pairs. The app picks one challenge set and shows these prompts; answers appear on the review screen.</Tx></p>
       {form.questions.map((item, index) => (
         <div key={item.id} className="white-card question-card">
           <div className="section-head">
@@ -550,7 +552,7 @@ export function QuestionsFields({ form, update }) {
               questions: form.questions.map((row) => (row.id === item.id ? { ...row, prompt: event.target.value } : row)),
             })}
           />
-          <label className="field-label">Correct Answer</label>
+          <Label>Correct Answer</Label>
           <TextField
             className="cream-field"
             placeholder="The correct answer"

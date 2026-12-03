@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
+import { Tx } from '@/components/ui/Tx'
+import { Label } from '@/components/ui/Label'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Dropzone } from '@/components/ui/Dropzone'
-import { SelectField, TextField } from '@/components/ui/Fields'
+import { SelectField, TextField, Option } from '@/components/ui/Fields'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { FormShimmer } from '@/components/ui/Shimmer'
@@ -85,33 +87,33 @@ export function BannerFormPage() {
   return (
     <form className="game-form" onSubmit={handleSave}>
       <section>
-        <label className="field-label">Banner Name (Internal label only)</label>
+        <Label>Banner Name (Internal label only)</Label>
         <TextField placeholder="Lineup Name" value={form.name} onChange={(event) => update({ name: event.target.value })} />
       </section>
       <section>
         <div className="form-grid">
           <div>
-            <label className="field-label">Start Date</label>
+            <Label>Start Date</Label>
             <TextField type="date" value={form.startDate} onChange={(event) => update({ startDate: event.target.value })} />
           </div>
           <div>
-            <label className="field-label">End Date</label>
+            <Label>End Date</Label>
             <TextField type="date" value={form.endDate} onChange={(event) => update({ endDate: event.target.value })} />
           </div>
         </div>
       </section>
       <section>
-        <label className="field-label">Cover Image Or Video</label>
+        <Label>Cover Image Or Video</Label>
         <Dropzone value={form.image} onChange={(image) => update({ image })} />
       </section>
       <section>
-        <h3>Click Destination</h3>
-        <p className="field-hint">
+        <h3><Tx>Click Destination</Tx></h3>
+        <p className="field-hint"><Tx>
           Pick an in-app page, or paste an external link. When players tap the banner, they open this destination.
-        </p>
+        </Tx></p>
         <div className="form-grid">
           <div>
-            <label className="field-label">Destination type</label>
+            <Label>Destination type</Label>
             <SelectField
               value={form.destinationType}
               onChange={(event) => {
@@ -123,13 +125,13 @@ export function BannerFormPage() {
                 })
               }}
             >
-              <option>Internal page</option>
-              <option>External URL</option>
+              <Option>Internal page</Option>
+              <Option>External URL</Option>
             </SelectField>
           </div>
           {isExternal ? (
             <div>
-              <label className="field-label">Link URL</label>
+              <Label>Link URL</Label>
               <TextField
                 type="url"
                 placeholder="https://example.com/page"
@@ -139,18 +141,18 @@ export function BannerFormPage() {
             </div>
           ) : (
             <div>
-              <label className="field-label">Internal page</label>
+              <Label>Internal page</Label>
               <SelectField value={form.destination} onChange={(event) => update({ destination: event.target.value, link: '' })}>
-                <option>Rounds purchase page</option>
-                <option>Store</option>
-                <option>Home</option>
-                <option>Seasons</option>
+                <Option>Rounds purchase page</Option>
+                <Option>Store</Option>
+                <Option>Home</Option>
+                <Option>Seasons</Option>
               </SelectField>
             </div>
           )}
         </div>
         {isExternal ? (
-          <p className="field-hint">Must start with http:// or https:// so the app can open it.</p>
+          <p className="field-hint"><Tx>Must start with http:// or https:// so the app can open it.</Tx></p>
         ) : null}
       </section>
       <div className="form-actions">

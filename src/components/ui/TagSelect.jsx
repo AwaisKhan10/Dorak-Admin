@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { TextField } from '@/components/ui/Fields'
+import { useLocale } from '@/i18n/locale'
 
 export function TagSelect({ placeholder, options, value, onChange }) {
   const [query, setQuery] = useState('')
+  const { t } = useLocale()
 
   function add(tag) {
     if (!tag || value.includes(tag)) return
@@ -42,7 +44,7 @@ export function TagSelect({ placeholder, options, value, onChange }) {
           {value.map((tag) => (
             <span key={tag} className="tag">
               {tag}
-              <button type="button" onClick={() => onChange(value.filter((item) => item !== tag))} aria-label="Remove">
+              <button type="button" onClick={() => onChange(value.filter((item) => item !== tag))} aria-label={t('Remove')}>
                 <X size={12} />
               </button>
             </span>

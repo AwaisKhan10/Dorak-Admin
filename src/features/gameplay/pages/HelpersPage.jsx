@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { Tx } from '@/components/ui/Tx'
+import { Label } from '@/components/ui/Label'
 import { Eye, EyeOff, Pencil, Plus, Trash2, Sparkles} from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
-import { SelectField, TextField } from '@/components/ui/Fields'
+import { SelectField, TextField, Option } from '@/components/ui/Fields'
 import { Toggle } from '@/components/ui/Toggle'
 import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
@@ -79,13 +81,13 @@ export function HelpersPage() {
         <table className="data-table">
           <thead>
             <tr>
-              <th>#</th>
-              <th>Helper</th>
-              <th>Rule</th>
-              <th>Uses / Session</th>
-              <th>Window</th>
-              <th>Visible</th>
-              <th>Actions</th>
+              <th><Tx>#</Tx></th>
+              <th><Tx>Helper</Tx></th>
+              <th><Tx>Rule</Tx></th>
+              <th><Tx>Uses / Session</Tx></th>
+              <th><Tx>Window</Tx></th>
+              <th><Tx>Visible</Tx></th>
+              <th><Tx>Actions</Tx></th>
             </tr>
           </thead>
           <tbody>
@@ -121,25 +123,25 @@ export function HelpersPage() {
       <Modal open={open} onClose={() => setOpen(false)} className="form-modal">
         <h2>{editing ? 'Edit Helper' : 'Add Helper'}</h2>
         {editing ? <p className="modal-copy">{form.name || 'Double Points'}</p> : null}
-        <label className="field-label">Name</label>
+        <Label>Name</Label>
         <TextField value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
-        <label className="field-label">Description (shown to users)</label>
+        <Label>Description (shown to users)</Label>
         <TextField value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
         <div className="form-grid">
           <div>
-            <label className="field-label">Uses per session</label>
+            <Label>Uses per session</Label>
             <TextField value={form.uses} onChange={(event) => setForm({ ...form, uses: event.target.value })} />
           </div>
           <div>
-            <label className="field-label">Available window</label>
+            <Label>Available window</Label>
             <SelectField value={form.window} onChange={(event) => setForm({ ...form, window: event.target.value })}>
-              <option>First 10 seconds</option>
-              <option>Whole session</option>
-              <option>Last 10 seconds</option>
+              <Option>First 10 seconds</Option>
+              <Option>Whole session</Option>
+              <Option>Last 10 seconds</Option>
             </SelectField>
           </div>
         </div>
-        <label className="field-label">Visible to users</label>
+        <Label>Visible to users</Label>
         <Toggle checked={form.visible} onChange={(visible) => setForm({ ...form, visible })} />
         <Button className="btn-pill" onClick={save} loading={saving} disabled={!form.name.trim()} style={{ marginTop: 16 }}>
           {saving ? 'Saving...' : 'Save Changes'}

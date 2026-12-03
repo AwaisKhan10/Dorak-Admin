@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Tx } from '@/components/ui/Tx'
+import { Label } from '@/components/ui/Label'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Dropzone } from '@/components/ui/Dropzone'
-import { SelectField, TextArea, TextField } from '@/components/ui/Fields'
+import { SelectField, TextArea, TextField, Option } from '@/components/ui/Fields'
 import { PillGroup } from '@/components/ui/PillGroup'
 import { Toggle } from '@/components/ui/Toggle'
 import { FormShimmer } from '@/components/ui/Shimmer'
@@ -189,8 +191,8 @@ export function HowToPlayFormPage() {
   return (
     <form className="challenge-form howto-form" onSubmit={handleSave}>
       <section className="challenge-details">
-        <h3>Guide details</h3>
-        <label className="field-label">Game / challenge type</label>
+        <h3><Tx>Guide details</Tx></h3>
+        <Label>Game / challenge type</Label>
         {isEdit && linkedGame ? (
           <TextField value={form.title} readOnly />
         ) : (
@@ -210,12 +212,12 @@ export function HowToPlayFormPage() {
                 })
               }}
             >
-              <option value="">Select challenge type</option>
+              <Option value="">Select challenge type</Option>
               {titleOptions.map((name) => (
                 <option key={name} value={name}>{name}</option>
               ))}
             </SelectField>
-            <label className="field-label">Or custom name</label>
+            <Label>Or custom name</Label>
             <TextField
               placeholder="New challenge name (if not in the list)"
               value={form.title}
@@ -223,14 +225,14 @@ export function HowToPlayFormPage() {
             />
           </>
         )}
-        <p className="field-hint">
+        <p className="field-hint"><Tx>
           Outside cover and inside How to Play media are separate — the home tile never reuses the detail media.
-        </p>
+        </Tx></p>
       </section>
 
       <section className="form-block white-card">
-        <h3>Cover image (outside)</h3>
-        <p className="field-hint">Shown on the Home “How to play” grid only. Not used inside the guide.</p>
+        <h3><Tx>Cover image (outside)</Tx></h3>
+        <p className="field-hint"><Tx>Shown on the Home “How to play” grid only. Not used inside the guide.</Tx></p>
         <Dropzone
           accept="image/*"
           label="+ Drop cover / thumbnail image"
@@ -240,9 +242,9 @@ export function HowToPlayFormPage() {
       </section>
 
       <section className="form-block white-card">
-        <h3>How to Play media (inside)</h3>
-        <p className="field-hint">Shown at the top of the How to Play detail screen after the player opens the tile.</p>
-        <label className="field-label">Media type</label>
+        <h3><Tx>How to Play media (inside)</Tx></h3>
+        <p className="field-hint"><Tx>Shown at the top of the How to Play detail screen after the player opens the tile.</Tx></p>
+        <Label>Media type</Label>
         <PillGroup
           options={['Image', 'Video']}
           value={form.mediaType}
@@ -267,12 +269,12 @@ export function HowToPlayFormPage() {
 
       <section className="form-block white-card">
         <div className="section-head">
-          <h3>How to play</h3>
+          <h3><Tx>How to play</Tx></h3>
           <button type="button" className="text-link" onClick={addStep}>
             + Add step
           </button>
         </div>
-        <p className="field-hint">Numbered steps shown in the app under “How to play”.</p>
+        <p className="field-hint"><Tx>Numbered steps shown in the app under “How to play”.</Tx></p>
         <div className="howto-steps">
           {form.steps.map((step, index) => (
             <div key={`step-${index}`} className="howto-step-row">

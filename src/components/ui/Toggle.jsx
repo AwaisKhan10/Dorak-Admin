@@ -1,4 +1,7 @@
+import { useLocale } from '@/i18n/locale'
+
 export function Toggle({ checked, onChange, label, tone = 'dark' }) {
+  const { t } = useLocale()
   const onClass = checked ? `toggle-track is-on${tone === 'success' ? ' is-green' : ''}` : 'toggle-track'
 
   return (
@@ -12,7 +15,7 @@ export function Toggle({ checked, onChange, label, tone = 'dark' }) {
       >
         <span className="toggle-thumb" />
       </button>
-      {label ? <span>{label}</span> : null}
+      {label ? <span>{typeof label === 'string' ? t(label) : label}</span> : null}
     </label>
   )
 }

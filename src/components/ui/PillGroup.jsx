@@ -1,4 +1,7 @@
+import { useLocale } from '@/i18n/locale'
+
 export function PillGroup({ options, value, onChange }) {
+  const { t } = useLocale()
   return (
     <div className="pill-group">
       {options.map((option) => (
@@ -8,7 +11,7 @@ export function PillGroup({ options, value, onChange }) {
           className={value === option ? 'choice-pill is-on' : 'choice-pill'}
           onClick={() => onChange(option)}
         >
-          {option}
+          {t(option)}
         </button>
       ))}
     </div>

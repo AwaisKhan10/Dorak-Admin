@@ -17,7 +17,7 @@
   --sidebar: 278px;
   --radius: 18px;
   --pill: 999px;
-  --font: 'General Sans', sans-serif;
+  --font: 'General Sans', 'Noto Sans Arabic', sans-serif;
 }
 
 * {
@@ -3015,4 +3015,143 @@ tr.is-pending {
 .btn-danger-ghost .spinner-sm {
   border-color: rgba(17, 16, 24, 0.2);
   border-top-color: currentColor;
+}
+
+/* Language switch */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--pill);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.lang-btn {
+  border: 0;
+  background: transparent;
+  color: var(--grey);
+  min-width: 34px;
+  height: 28px;
+  border-radius: var(--pill);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.lang-btn.is-on {
+  background: var(--purple-soft);
+  color: var(--purple-dark);
+}
+
+.lang-switch-icon {
+  color: var(--muted);
+  margin-inline: 4px 6px;
+}
+
+.auth-lang-switch {
+  align-self: flex-end;
+  margin-bottom: 12px;
+}
+
+/* Arabic RTL layout mirrors — keep English LTR visuals intact */
+html[dir='rtl'] body {
+  font-family: 'Noto Sans Arabic', 'General Sans', sans-serif;
+}
+
+html[dir='rtl'] .admin-shell {
+  flex-direction: row-reverse;
+}
+
+html[dir='rtl'] .header-left,
+html[dir='rtl'] .header-right,
+html[dir='rtl'] .admin-chip,
+html[dir='rtl'] .row-actions,
+html[dir='rtl'] .toolbar-actions,
+html[dir='rtl'] .filter-pills,
+html[dir='rtl'] .form-actions,
+html[dir='rtl'] .card-head,
+html[dir='rtl'] .page-header,
+html[dir='rtl'] .context-bar,
+html[dir='rtl'] .stat-metric-top,
+html[dir='rtl'] .stat-metric-foot,
+html[dir='rtl'] .activity-row,
+html[dir='rtl'] .toolbar {
+  flex-direction: row-reverse;
+}
+
+html[dir='rtl'] .header h1,
+html[dir='rtl'] .page-header h1,
+html[dir='rtl'] .card-head h3,
+html[dir='rtl'] table th,
+html[dir='rtl'] table td,
+html[dir='rtl'] .field,
+html[dir='rtl'] .field-area,
+html[dir='rtl'] .field-select,
+html[dir='rtl'] .field-label,
+html[dir='rtl'] .field-hint,
+html[dir='rtl'] .empty-state,
+html[dir='rtl'] .empty-copy,
+html[dir='rtl'] .auth-form,
+html[dir='rtl'] .auth-copy,
+html[dir='rtl'] .activity-copy,
+html[dir='rtl'] .stat-metric,
+html[dir='rtl'] .nav-item,
+html[dir='rtl'] .nav-section-title {
+  text-align: right;
+}
+
+html[dir='rtl'] .admin-chip {
+  padding: 6px 6px 6px 12px;
+}
+
+html[dir='rtl'] .field-password-toggle {
+  right: auto;
+  left: 14px;
+}
+
+html[dir='rtl'] .inbox-badge {
+  right: auto;
+  left: -4px;
+}
+
+html[dir='rtl'] .snackbar-stack {
+  right: auto;
+  left: 20px;
+}
+
+html[dir='rtl'] .auth-layout {
+  direction: rtl;
+}
+
+html[dir='rtl'] .auth-hero {
+  background-position: left center;
+}
+
+html[dir='rtl'] .sidebar-nav,
+html[dir='rtl'] .nav-sub {
+  text-align: right;
+}
+
+html[dir='rtl'] .nav-item {
+  flex-direction: row-reverse;
+}
+
+html[dir='rtl'] .segmented,
+html[dir='rtl'] .pill-group,
+html[dir='rtl'] .filter-pills {
+  direction: rtl;
+}
+
+@media (max-width: 960px) {
+  html[dir='rtl'] .sidebar {
+    left: auto;
+    right: 0;
+    transform: translateX(110%);
+  }
+
+  html[dir='rtl'] .sidebar.is-open {
+    transform: translateX(0);
+  }
 }

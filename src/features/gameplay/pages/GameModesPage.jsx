@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Tx } from '@/components/ui/Tx'
+import { Label } from '@/components/ui/Label'
 import { Eye, EyeOff, Pencil, Plus, Trash2, Layers} from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
@@ -72,12 +74,12 @@ export function GameModesPage() {
         <table className="data-table">
           <thead>
             <tr>
-              <th>#</th>
-              <th>Mode</th>
-              <th>Description</th>
-              <th>Compatible Variations</th>
-              <th>Visible</th>
-              <th>Actions</th>
+              <th><Tx>#</Tx></th>
+              <th><Tx>Mode</Tx></th>
+              <th><Tx>Description</Tx></th>
+              <th><Tx>Compatible Variations</Tx></th>
+              <th><Tx>Visible</Tx></th>
+              <th><Tx>Actions</Tx></th>
             </tr>
           </thead>
           <tbody>
@@ -112,13 +114,13 @@ export function GameModesPage() {
       <Modal open={open} onClose={() => setOpen(false)} className="form-modal">
         <h2>{editing ? 'Edit Game Mode' : 'Add Game Mode'}</h2>
         {editing ? <p className="modal-copy">{form.name || 'Double Points'}</p> : null}
-        <label className="field-label">Name</label>
+        <Label>Name</Label>
         <TextField value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
-        <label className="field-label">Description (shown to users)</label>
+        <Label>Description (shown to users)</Label>
         <TextField value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
-        <label className="field-label">Supported Game Modes</label>
+        <Label>Supported Game Modes</Label>
         <PillGroup options={variationOptions} value={form.supported} onChange={(supported) => setForm({ ...form, supported })} />
-        <label className="field-label">Visible to users</label>
+        <Label>Visible to users</Label>
         <Toggle checked={form.visible} onChange={(visible) => setForm({ ...form, visible })} />
         <Button className="btn-pill" onClick={save} loading={saving} disabled={!form.name.trim()} style={{ marginTop: 16 }}>
           {saving ? 'Saving...' : 'Save Changes'}

@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { SearchInput } from '@/components/ui/SearchInput'
+import { Tx } from '@/components/ui/Tx'
 import { useNavigate } from 'react-router-dom'
 import { LifeBuoy, Search } from 'lucide-react'
 import { FilterPills } from '@/components/ui/FilterPills'
@@ -25,7 +27,7 @@ export function TicketsPage() {
         <div className="toolbar">
           <label className="search-field">
             <Search size={18} />
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by user or ticket ID..." />
+            <SearchInput value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by user or ticket ID..." />
           </label>
           <FilterPills options={['All', 'New', 'In Progress', 'Resolved']} value={status} onChange={setStatus} />
         </div>
@@ -41,12 +43,12 @@ export function TicketsPage() {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Ticket</th>
-                  <th>Subject</th>
-                  <th>User</th>
-                  <th>Submitted</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th><Tx>Ticket</Tx></th>
+                  <th><Tx>Subject</Tx></th>
+                  <th><Tx>User</Tx></th>
+                  <th><Tx>Submitted</Tx></th>
+                  <th><Tx>Status</Tx></th>
+                  <th><Tx>Actions</Tx></th>
                 </tr>
               </thead>
               <tbody>

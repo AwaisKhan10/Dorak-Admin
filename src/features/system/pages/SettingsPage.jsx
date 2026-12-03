@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import { Tx } from '@/components/ui/Tx'
+import { Label } from '@/components/ui/Label'
 import { Button } from '@/components/ui/Button'
-import { SelectField, TextField } from '@/components/ui/Fields'
+import { SelectField, TextField, Option } from '@/components/ui/Fields'
 import { Toggle } from '@/components/ui/Toggle'
 import { Shimmer, StatCardsShimmer } from '@/components/ui/Shimmer'
 import { IntegrationsPanel } from '@/features/system/components/IntegrationsPanel'
@@ -69,44 +71,44 @@ export function SettingsPage() {
       </div>
 
       <section id="App Settings">
-        <h3>Default App Language</h3>
+        <h3><Tx>Default App Language</Tx></h3>
         <SelectField value={draft.language} onChange={(event) => setDraft({ ...draft, language: event.target.value })}>
-          <option>Arabic</option>
-          <option>English</option>
+          <Option>Arabic</Option>
+          <Option>English</Option>
         </SelectField>
       </section>
 
       <section id="Session Defaults" className="stack">
-        <h3>Session Defaults</h3>
+        <h3><Tx>Session Defaults</Tx></h3>
         <SelectField value={draft.sessionLanguage} onChange={(event) => setDraft({ ...draft, sessionLanguage: event.target.value })}>
-          <option>Arabic</option>
-          <option>English</option>
+          <Option>Arabic</Option>
+          <Option>English</Option>
         </SelectField>
         <div className="form-grid">
           <div>
-            <label className="field-label">Team 1 Timer (seconds)</label>
+            <Label>Team 1 Timer (seconds)</Label>
             <TextField value={draft.team1Timer} onChange={(event) => setDraft({ ...draft, team1Timer: event.target.value })} />
           </div>
           <div>
-            <label className="field-label">Team 2 Timer (seconds)</label>
+            <Label>Team 2 Timer (seconds)</Label>
             <TextField value={draft.team2Timer} onChange={(event) => setDraft({ ...draft, team2Timer: event.target.value })} />
           </div>
         </div>
-        <h3>Default Active Game Modes</h3>
+        <h3><Tx>Default Active Game Modes</Tx></h3>
         {modeNames.map((name) => (
           <Toggle key={name} checked={Boolean(draft.modes?.[name])} onChange={(on) => setMode(name, on)} label={name} />
         ))}
       </section>
 
       <section id="Legal & Links" className="stack">
-        <h3>Legal & Links</h3>
-        <label className="field-label">Privacy Policy URL</label>
+        <h3><Tx>Legal & Links</Tx></h3>
+        <Label>Privacy Policy URL</Label>
         <TextField placeholder="Link" value={draft.privacy} onChange={(event) => setDraft({ ...draft, privacy: event.target.value })} />
-        <label className="field-label">Terms & Conditions URL</label>
+        <Label>Terms & Conditions URL</Label>
         <TextField placeholder="Link" value={draft.terms} onChange={(event) => setDraft({ ...draft, terms: event.target.value })} />
-        <label className="field-label">Twitter / X</label>
+        <Label>Twitter / X</Label>
         <TextField placeholder="Link" value={draft.twitter} onChange={(event) => setDraft({ ...draft, twitter: event.target.value })} />
-        <label className="field-label">Instagram</label>
+        <Label>Instagram</Label>
         <TextField placeholder="Link" value={draft.instagram} onChange={(event) => setDraft({ ...draft, instagram: event.target.value })} />
       </section>
 

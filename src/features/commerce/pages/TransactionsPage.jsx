@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { SearchInput } from '@/components/ui/SearchInput'
+import { Tx } from '@/components/ui/Tx'
 import { Calendar, Search, Receipt} from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { FilterPills } from '@/components/ui/FilterPills'
@@ -54,7 +56,7 @@ export function TransactionsPage() {
         </Button>
         <label className="search-field">
           <Search size={18} />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by user or phone..." />
+          <SearchInput value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by user or phone..." />
         </label>
         <FilterPills options={['All Types', 'Purchases', 'Gifts', 'Coupon Redemptions']} value={type} onChange={setType} />
         <button type="button" className="pill">
@@ -80,15 +82,15 @@ export function TransactionsPage() {
         <table className="data-table">
           <thead>
             <tr>
-              <th>#</th>
-              <th>Date & Time</th>
-              <th>User</th>
-              <th>Type</th>
-              <th>Package</th>
-              <th>Rounds</th>
-              <th>Amount</th>
-              <th>Coupon</th>
-              <th>Recipient (gifts)</th>
+              <th><Tx>#</Tx></th>
+              <th><Tx>Date & Time</Tx></th>
+              <th><Tx>User</Tx></th>
+              <th><Tx>Type</Tx></th>
+              <th><Tx>Package</Tx></th>
+              <th><Tx>Rounds</Tx></th>
+              <th><Tx>Amount</Tx></th>
+              <th><Tx>Coupon</Tx></th>
+              <th><Tx>Recipient (gifts)</Tx></th>
             </tr>
           </thead>
           <tbody>

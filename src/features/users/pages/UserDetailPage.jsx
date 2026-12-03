@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { useLocale } from '@/i18n/locale'
+import { Tx } from '@/components/ui/Tx'
+import { Label } from '@/components/ui/Label'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
@@ -21,6 +24,7 @@ const userTickets = [
 ]
 
 export function UserDetailPage() {
+  const { t } = useLocale()
   const { userId } = useParams()
   const navigate = useNavigate()
   const { appUsers, updateAppUser, deleteAppUser, isResourceLoading, isLoaded } = useContent()
@@ -76,15 +80,15 @@ export function UserDetailPage() {
           <p className="status-green">{user.status}</p>
         </article>
         <article className="stat-metric">
-          <p>Total Sessions</p>
+          <p>{t('Total Sessions')}</p>
           <h2>{user.sessions}</h2>
         </article>
         <article className="stat-metric">
-          <p>Rounds Purchased</p>
+          <p>{t('Rounds Purchased')}</p>
           <h2>50</h2>
         </article>
         <article className="stat-metric">
-          <p>Total Spent</p>
+          <p>{t('Total Spent')}</p>
           <h2>{user.spent}</h2>
         </article>
       </div>
@@ -107,14 +111,14 @@ export function UserDetailPage() {
         </div>
 
         <article className="card">
-          <h3 className="card-title">Recent Sessions</h3>
+          <h3 className="card-title">{t('Recent Sessions')}</h3>
           <table className="data-table">
             <thead>
               <tr>
-                <th>Session Title</th>
-                <th>Date</th>
-                <th>Duration</th>
-                <th>Result</th>
+                <th><Tx>Session Title</Tx></th>
+                <th><Tx>Date</Tx></th>
+                <th><Tx>Duration</Tx></th>
+                <th><Tx>Result</Tx></th>
               </tr>
             </thead>
             <tbody>
@@ -131,13 +135,13 @@ export function UserDetailPage() {
         </article>
 
         <article className="card">
-          <h3 className="card-title">Support Tickets</h3>
+          <h3 className="card-title">{t('Support Tickets')}</h3>
           <table className="data-table">
             <thead>
               <tr>
-                <th>Session Title</th>
-                <th>Date</th>
-                <th>Result</th>
+                <th><Tx>Session Title</Tx></th>
+                <th><Tx>Date</Tx></th>
+                <th><Tx>Result</Tx></th>
               </tr>
             </thead>
             <tbody>
@@ -166,7 +170,7 @@ export function UserDetailPage() {
 
       <Modal open={roundsOpen} onClose={() => { if (!savingRounds) setRoundsOpen(false) }} className="form-modal">
         <form onSubmit={addRounds}>
-          <h2>Add Rounds</h2>
+          <h2>{t('Add Rounds')}</h2>
           <p>Current balance: {user.rounds} rounds</p>
           <label className="field-label" htmlFor="rounds-to-add">Rounds to add</label>
           <TextField id="rounds-to-add" type="number" min="1" step="1" required autoFocus value={roundsToAdd} disabled={savingRounds} onChange={(event) => { setRoundsToAdd(event.target.value); setRoundsError('') }} aria-describedby={roundsError ? 'rounds-error' : undefined} aria-invalid={Boolean(roundsError)} />
@@ -179,8 +183,8 @@ export function UserDetailPage() {
       </Modal>
 
       <Modal open={nameOpen} onClose={() => setNameOpen(false)} className="form-modal">
-        <h2>Edit Name</h2>
-        <label className="field-label">Name</label>
+        <h2>{t('Edit Name')}</h2>
+        <Label>Name</Label>
         <TextField value={name} onChange={(event) => setName(event.target.value)} />
         <Button className="btn-pill" onClick={saveName} style={{ marginTop: 16 }}>Save</Button>
         <button type="button" className="modal-x" onClick={() => setNameOpen(false)} aria-label="Close">×</button>

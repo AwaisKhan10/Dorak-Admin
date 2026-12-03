@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { CheckCircle2, CircleAlert, X } from 'lucide-react'
+import { useLocale } from '@/i18n/locale'
 
 const ToastContext = createContext(null)
 
@@ -15,6 +16,7 @@ export function getToast() {
 
 export function ToastProvider({ children }) {
   const [items, setItems] = useState([])
+  const { t } = useLocale()
 
   const dismiss = useCallback((id) => {
     setItems((prev) => prev.filter((item) => item.id !== id))
@@ -23,11 +25,11 @@ export function ToastProvider({ children }) {
   const push = useCallback((message, tone = 'info') => {
     if (!message) return
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
-    setItems((prev) => [...prev.slice(-3), { id, message, tone }])
+    setItems((prev) => [...prev.slice(-3), { id, message: t(String(message)), tone }])
     window.setTimeout(() => {
       setItems((prev) => prev.filter((item) => item.id !== id))
     }, 3200)
-  }, [])
+  }, [t])
 
   const value = useMemo(
     () => ({
@@ -51,7 +53,7 @@ export function ToastProvider({ children }) {
               {item.tone === 'error' ? <CircleAlert size={18} /> : <CheckCircle2 size={18} />}
             </span>
             <p>{item.message}</p>
-            <button type="button" className="snackbar-close" onClick={() => dismiss(item.id)} aria-label="Dismiss">
+            <button type="button" className="snackbar-close" onClick={() => dismiss(item.id)} aria-label={t('Dismiss')}>
               <X size={16} />
             </button>
           </div>

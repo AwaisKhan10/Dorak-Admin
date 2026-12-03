@@ -1,16 +1,19 @@
 import { ArrowUp } from 'lucide-react'
+import { Tx } from '@/components/ui/Tx'
+import { useLocale } from '@/i18n/locale'
 
 export function PlayedGamesTable({ rows }) {
+  const { t, locale } = useLocale()
   return (
     <div className="games-table-wrap">
       <table className="games-table">
         <thead>
           <tr>
-            <th>#</th>
-            <th>Game</th>
-            <th>Category</th>
-            <th>Sessions</th>
-            <th>Trend</th>
+            <th><Tx>#</Tx></th>
+            <th>{t('Game')}</th>
+            <th>{t('Category')}</th>
+            <th>{t('Sessions')}</th>
+            <th>{t('Trend')}</th>
           </tr>
         </thead>
         <tbody>
@@ -19,7 +22,7 @@ export function PlayedGamesTable({ rows }) {
               <td>{row.rank}</td>
               <td>{row.game}</td>
               <td>{row.category || '—'}</td>
-              <td>{Number(row.sessions).toLocaleString('en-US')}</td>
+              <td>{Number(row.sessions).toLocaleString(locale === 'ar' ? 'ar' : 'en-US')}</td>
               <td>
                 <span className="trend-cell">
                   <ArrowUp size={14} strokeWidth={2.6} /> {row.trend ?? 0}%
@@ -28,7 +31,7 @@ export function PlayedGamesTable({ rows }) {
             </tr>
           )) : (
             <tr>
-              <td colSpan={5} className="empty-copy">No games played in this period.</td>
+              <td colSpan={5} className="empty-copy">{t('No games played in this period.')}</td>
             </tr>
           )}
         </tbody>

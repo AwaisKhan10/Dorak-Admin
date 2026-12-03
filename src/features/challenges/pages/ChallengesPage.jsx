@@ -1,9 +1,11 @@
 import { EmptyState } from '@/components/ui/EmptyState'
+import { Tx } from '@/components/ui/Tx'
+import { Label } from '@/components/ui/Label'
 import { useMemo, useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Pencil, Plus, Target, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import { SelectField, TextField } from '@/components/ui/Fields'
+import { SelectField, TextField, Option } from '@/components/ui/Fields'
 import { Modal } from '@/components/ui/Modal'
 import { ContextBar } from '@/components/ui/ContextBar'
 import { usePageHeader } from '@/components/layout/pageHeader'
@@ -192,9 +194,9 @@ export function ChallengesPage() {
           <table className="data-table">
             <thead>
               <tr>
-                <th>Type of challenge</th>
-                <th>Difficulty</th>
-                <th>Actions</th>
+                <th><Tx>Type of challenge</Tx></th>
+                <th><Tx>Difficulty</Tx></th>
+                <th><Tx>Actions</Tx></th>
               </tr>
             </thead>
             <tbody>
@@ -255,14 +257,14 @@ export function ChallengesPage() {
           )}
         </div>
 
-        <label className="field-label">Type of challenge</label>
+        <Label>Type of challenge</Label>
         <SelectField value={addType} onChange={(event) => { setAddType(event.target.value); setDialogError('') }}>
-          <option value="">Select challenge type</option>
+          <Option value="">Select challenge type</Option>
           {CHALLENGE_TYPES.map((type) => (
             <option key={type} value={type}>{type}</option>
           ))}
         </SelectField>
-        <label className="field-label">Difficulty</label>
+        <Label>Difficulty</Label>
         <TextField
           placeholder="e.g. 200, 400, 600 or custom"
           value={addDifficulty}
@@ -293,7 +295,7 @@ export function ChallengesPage() {
         <p className="modal-copy">
           {editOpen ? `${editOpen.typeLabel} — pick a difficulty that is not already used for this type.` : ''}
         </p>
-        <label className="field-label">Difficulty</label>
+        <Label>Difficulty</Label>
         <TextField
           placeholder="e.g. 200, 400, 600 or custom"
           value={editDifficulty}

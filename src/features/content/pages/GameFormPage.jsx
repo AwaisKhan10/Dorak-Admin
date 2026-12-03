@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Tx } from '@/components/ui/Tx'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Dropzone } from '@/components/ui/Dropzone'
@@ -105,18 +106,18 @@ export function GameFormPage() {
       ) : null}
 
       <section>
-        <h3>Game name</h3>
+        <h3><Tx>Game name</Tx></h3>
         <TextField
           placeholder="e.g. Spot the Differences"
           value={form.name}
           onChange={(event) => update({ name: event.target.value })}
           autoFocus
         />
-        <p className="field-hint">Category is already selected. Just give the game a clear name.</p>
+        <p className="field-hint"><Tx>Category is already selected. Just give the game a clear name.</Tx></p>
       </section>
 
       <section>
-        <h3>Game image</h3>
+        <h3><Tx>Game image</Tx></h3>
         <div className="game-image-layout">
           <Dropzone value={form.image} onChange={(image) => update({ image })} />
           <div className="game-image-preview-card">
@@ -135,7 +136,7 @@ export function GameFormPage() {
       </section>
 
       <section>
-        <h3>Status</h3>
+        <h3><Tx>Status</Tx></h3>
         <Toggle
           checked={form.active}
           onChange={(active) => update({ active })}

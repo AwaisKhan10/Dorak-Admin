@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { mediaApi } from '@/services/admin'
+import { useLocale } from '@/i18n/locale'
 
 export function Dropzone({
   value,
@@ -8,6 +9,7 @@ export function Dropzone({
   label = '+ Drop image here or browse media library',
 }) {
   const inputRef = useRef(null)
+  const { t } = useLocale()
   const [dragging, setDragging] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
@@ -28,7 +30,7 @@ export function Dropzone({
       const uploaded = await mediaApi.upload(file)
       onChange(uploaded.src || uploaded.url || uploaded.image)
     } catch (err) {
-      setError(err.message || 'Upload failed')
+      setError(err.message || t('Upload failed'))
     } finally {
       setUploading(false)
     }
@@ -55,15 +57,15 @@ export function Dropzone({
         }}
       >
         {uploading ? (
-          <span>Uploading to media library...</span>
+          <span>{t('Uploading to media library...')}</span>
         ) : value ? (
           isVideo ? (
             <video src={value} className="dropzone-preview" controls />
           ) : (
-            <img src={value} alt="Uploaded preview" className="dropzone-preview" />
+            <img src={value} alt={t('Uploaded preview')} className="dropzone-preview" />
           )
         ) : (
-          <span>{label}</span>
+          <span>{t(label)}</span>
         )}
         <input
           ref={inputRef}

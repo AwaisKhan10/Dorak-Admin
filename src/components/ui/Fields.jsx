@@ -1,15 +1,19 @@
 import { useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
+import { useLocale } from '@/i18n/locale'
 
-export function TextField({ className = '', type = 'text', ...props }) {
+export function TextField({ className = '', type = 'text', placeholder, ...props }) {
+  const { t } = useLocale()
+  const resolvedPlaceholder = placeholder != null ? t(placeholder) : placeholder
   if (type === 'password') {
-    return <PasswordField className={className} {...props} />
+    return <PasswordField className={className} placeholder={resolvedPlaceholder} {...props} />
   }
-  return <input type={type} className={`field ${className}`.trim()} {...props} />
+  return <input type={type} className={`field ${className}`.trim()} placeholder={resolvedPlaceholder} {...props} />
 }
 
 function PasswordField({ className = '', ...props }) {
   const [visible, setVisible] = useState(false)
+  const { t } = useLocale()
 
   return (
     <div className="field-password">
@@ -22,8 +26,8 @@ function PasswordField({ className = '', ...props }) {
         type="button"
         className="field-password-toggle"
         onClick={() => setVisible((current) => !current)}
-        aria-label={visible ? 'Hide password' : 'Show password'}
-        title={visible ? 'Hide password' : 'Show password'}
+        aria-label={visible ? t('Hide password') : t('Show password')}
+        title={visible ? t('Hide password') : t('Show password')}
       >
         {visible ? <EyeOff size={18} strokeWidth={2} /> : <Eye size={18} strokeWidth={2} />}
       </button>
@@ -31,8 +35,15 @@ function PasswordField({ className = '', ...props }) {
   )
 }
 
-export function TextArea({ className = '', ...props }) {
-  return <textarea className={`field field-area ${className}`.trim()} {...props} />
+export function TextArea({ className = '', placeholder, ...props }) {
+  const { t } = useLocale()
+  return (
+    <textarea
+      className={`field field-area ${className}`.trim()}
+      placeholder={placeholder != null ? t(placeholder) : placeholder}
+      {...props}
+    />
+  )
 }
 
 export function SelectField({ children, className = '', ...props }) {
@@ -40,5 +51,17 @@ export function SelectField({ children, className = '', ...props }) {
     <select className={`field field-select ${className}`.trim()} {...props}>
       {children}
     </select>
+  )
+}
+
+/** Keeps English value for form logic; shows translated label. */
+export function Option({ value, children, ...props }) {
+  const { t } = useLocale()
+  const label = children ?? value
+  const resolvedValue = value ?? (typeof label === 'string' ? label : undefined)
+  return (
+    <option value={resolvedValue} {...props}>
+      {typeof label === 'string' ? t(label) : label}
+    </option>
   )
 }

@@ -19,8 +19,10 @@ import {
 } from '@/features/dashboard/lib/filters'
 import { useContent } from '@/features/content/context/ContentContext'
 import { dashboardApi, transactionsApi } from '@/services/admin'
+import { useLocale } from '@/i18n/locale'
 
 export function DashboardPage() {
+  const { t } = useLocale()
   const { games } = useContent()
   const [chartRange, setChartRange] = useState('30d')
   const [gamePeriod, setGamePeriod] = useState('week')
@@ -158,8 +160,8 @@ export function DashboardPage() {
       <div className="dashboard-mid">
         <Card className="chart-card">
           <div className="card-head">
-            <h3>Dashboard</h3>
-            <div className="segmented" role="tablist" aria-label="Chart time range">
+            <h3>{t('Dashboard')}</h3>
+            <div className="segmented" role="tablist" aria-label={t('Chart time range')}>
               {chartRanges.map((item) => (
                 <button
                   key={item.id}
@@ -170,7 +172,7 @@ export function DashboardPage() {
                   onClick={() => setChartRange(item.id)}
                   disabled={chartLoading}
                 >
-                  {item.label}
+                  {t(item.label)}
                 </button>
               ))}
             </div>
@@ -180,7 +182,7 @@ export function DashboardPage() {
 
         <Card className="activity-card">
           <div className="card-head">
-            <h3>Recent Activity</h3>
+            <h3>{t('Recent Activity')}</h3>
           </div>
           <DataBody
             loading={activityLoading}
@@ -197,8 +199,8 @@ export function DashboardPage() {
 
       <Card className="table-card">
         <div className="card-head">
-          <h3>Most Played Games</h3>
-          <div className="segmented" role="tablist" aria-label="Games time range">
+          <h3>{t('Most Played Games')}</h3>
+          <div className="segmented" role="tablist" aria-label={t('Games time range')}>
             {gamePeriods.map((item) => (
               <button
                 key={item.id}
@@ -209,7 +211,7 @@ export function DashboardPage() {
                 onClick={() => setGamePeriod(item.id)}
                 disabled={gamesLoading}
               >
-                {item.label}
+                {t(item.label)}
               </button>
             ))}
           </div>

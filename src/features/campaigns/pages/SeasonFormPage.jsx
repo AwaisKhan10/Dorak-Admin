@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { Tx } from '@/components/ui/Tx'
+import { Label } from '@/components/ui/Label'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Dropzone } from '@/components/ui/Dropzone'
@@ -57,47 +59,47 @@ export function SeasonFormPage() {
   return (
     <form className="game-form" onSubmit={handleSave}>
       <section>
-        <h3>Season Details</h3>
+        <h3><Tx>Season Details</Tx></h3>
         <TextField placeholder="Season Name" value={form.name} onChange={(event) => update({ name: event.target.value })} />
-        <label className="field-label">Description (optional)</label>
+        <Label>Description (optional)</Label>
         <TextArea rows={4} placeholder="Brief description of the game" value={form.description} onChange={(event) => update({ description: event.target.value })} />
       </section>
 
       <section>
         <div className="form-grid">
           <div>
-            <label className="field-label">Start Date</label>
+            <Label>Start Date</Label>
             <TextField type="date" value={form.startDate} onChange={(event) => update({ startDate: event.target.value })} />
           </div>
           <div>
-            <label className="field-label">End Date</label>
+            <Label>End Date</Label>
             <TextField type="date" value={form.endDate} onChange={(event) => update({ endDate: event.target.value })} />
           </div>
         </div>
       </section>
 
       <section>
-        <h3>Season Image</h3>
+        <h3><Tx>Season Image</Tx></h3>
         <Dropzone value={form.image} onChange={(image) => update({ image })} />
       </section>
 
       <section>
-        <h3>Linked Content</h3>
-        <label className="field-label">Games</label>
+        <h3><Tx>Linked Content</Tx></h3>
+        <Label>Games</Label>
         <TagSelect
           placeholder="Search and select games..."
           options={games.map((item) => item.name)}
           value={form.games}
           onChange={(next) => update({ games: next })}
         />
-        <label className="field-label">Official Lineups</label>
+        <Label>Official Lineups</Label>
         <TagSelect
           placeholder="Search and select lineups..."
           options={['World Cup Trivia Pack', 'Ramadan Pack', 'Sports Pack']}
           value={form.lineups}
           onChange={(next) => update({ lineups: next })}
         />
-        <label className="field-label">Challenges</label>
+        <Label>Challenges</Label>
         <TagSelect
           placeholder="Search and select challenges..."
           options={challenges.map((item) => item.title)}

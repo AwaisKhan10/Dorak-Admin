@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Tx } from '@/components/ui/Tx'
 import { useNavigate } from 'react-router-dom'
 import { Pencil, Plus, Trash2, Image} from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -67,12 +68,12 @@ export function BannersPage() {
           <thead>
             <tr>
               <th></th>
-              <th>Banner</th>
-              <th>Type</th>
-              <th>Date Range</th>
-              <th>Destination</th>
-              <th>Status</th>
-              <th>Actions</th>
+              <th><Tx>Banner</Tx></th>
+              <th><Tx>Type</Tx></th>
+              <th><Tx>Date Range</Tx></th>
+              <th><Tx>Destination</Tx></th>
+              <th><Tx>Status</Tx></th>
+              <th><Tx>Actions</Tx></th>
             </tr>
           </thead>
           <tbody>

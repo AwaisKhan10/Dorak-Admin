@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Tx } from '@/components/ui/Tx'
 import { useNavigate } from 'react-router-dom'
 import { Bell, Eye, Link2, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -53,14 +54,14 @@ export function NotificationsPage() {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Notification</th>
-                  <th>Audience</th>
-                  <th>Sent / Scheduled</th>
-                  <th>Delivered</th>
-                  <th>Tray push</th>
-                  <th>Failed</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th><Tx>Notification</Tx></th>
+                  <th><Tx>Audience</Tx></th>
+                  <th><Tx>Sent / Scheduled</Tx></th>
+                  <th><Tx>Delivered</Tx></th>
+                  <th><Tx>Tray push</Tx></th>
+                  <th><Tx>Failed</Tx></th>
+                  <th><Tx>Status</Tx></th>
+                  <th><Tx>Actions</Tx></th>
                 </tr>
               </thead>
               <tbody>

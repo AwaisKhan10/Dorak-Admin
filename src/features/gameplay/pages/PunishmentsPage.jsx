@@ -1,4 +1,7 @@
 import { useMemo, useState } from 'react'
+import { SearchInput } from '@/components/ui/SearchInput'
+import { Tx } from '@/components/ui/Tx'
+import { Label } from '@/components/ui/Label'
 import { Eye, EyeOff, Pencil, Plus, Search, Trash2, Flame} from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
@@ -61,7 +64,7 @@ export function PunishmentsPage() {
       <div className="toolbar">
         <label className="search-field">
           <Search size={18} />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search punishments..." />
+          <SearchInput value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search punishments..." />
         </label>
         <div className="filter-pills">
           {filters.map((item) => (
@@ -91,10 +94,10 @@ export function PunishmentsPage() {
         <table className="data-table">
           <thead>
             <tr>
-              <th>#</th>
-              <th>Punishment Text</th>
-              <th>Visible</th>
-              <th>Actions</th>
+              <th><Tx>#</Tx></th>
+              <th><Tx>Punishment Text</Tx></th>
+              <th><Tx>Visible</Tx></th>
+              <th><Tx>Actions</Tx></th>
             </tr>
           </thead>
           <tbody>
@@ -127,7 +130,7 @@ export function PunishmentsPage() {
       <Modal open={open} onClose={() => setOpen(false)} className="form-modal">
         <h2>{editing ? 'Edit Punishment' : 'Add Punishments'}</h2>
         <p className="modal-copy">Will be randomly assigned to the losing team when Punishment mode is active.</p>
-        <label className="field-label">Punishment Text</label>
+        <Label>Punishment Text</Label>
         <TextArea
           rows={4}
           placeholder="e.g. The losing team must speak in a funny accent for the next 10 minutes"

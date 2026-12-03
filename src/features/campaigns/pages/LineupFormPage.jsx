@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
+import { Tx } from '@/components/ui/Tx'
+import { Label } from '@/components/ui/Label'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Dropzone } from '@/components/ui/Dropzone'
-import { SelectField, TextArea, TextField } from '@/components/ui/Fields'
+import { SelectField, TextArea, TextField, Option } from '@/components/ui/Fields'
 import { TagSelect } from '@/components/ui/TagSelect'
 import { Toggle } from '@/components/ui/Toggle'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
@@ -54,13 +56,13 @@ export function LineupFormPage() {
   return (
     <form className="game-form" onSubmit={handleSave}>
       <section>
-        <h3>Lineup Details</h3>
+        <h3><Tx>Lineup Details</Tx></h3>
         <TextField placeholder="Lineup Name" value={form.name} onChange={(event) => update({ name: event.target.value })} />
-        <label className="field-label">Description (optional)</label>
+        <Label>Description (optional)</Label>
         <TextArea rows={4} placeholder="Brief description of the game" value={form.description} onChange={(event) => update({ description: event.target.value })} />
-        <label className="field-label">Season (optional)</label>
+        <Label>Season (optional)</Label>
         <SelectField value={form.seasonId} onChange={(event) => update({ seasonId: event.target.value })}>
-          <option value="">No season — standalone lineup</option>
+          <Option value="">No season — standalone lineup</Option>
           {seasons.map((season) => (
             <option key={season.id} value={season.id}>{season.name}</option>
           ))}
@@ -68,12 +70,12 @@ export function LineupFormPage() {
       </section>
 
       <section>
-        <h3>Cover Image</h3>
+        <h3><Tx>Cover Image</Tx></h3>
         <Dropzone value={form.image} onChange={(image) => update({ image })} />
       </section>
 
       <section>
-        <label className="field-label">Games</label>
+        <Label>Games</Label>
         <TagSelect
           placeholder="Search and select games..."
           options={games.map((item) => item.name)}

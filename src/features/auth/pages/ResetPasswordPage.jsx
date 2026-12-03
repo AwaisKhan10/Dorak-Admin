@@ -5,11 +5,13 @@ import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/Fields'
 import { paths } from '@/app/router/paths'
 import { confirmResetPassword, resetPasswordRequest } from '@/features/auth/api/authApi'
+import { useLocale } from '@/i18n/locale'
 
 export function ResetPasswordPage() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const token = params.get('token')
+  const { t } = useLocale()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -29,7 +31,7 @@ export function ResetPasswordPage() {
       sessionStorage.setItem('dorak_reset_email', email)
       navigate(paths.checkEmail)
     } catch (err) {
-      setError(err.message || 'Unable to send reset email')
+      setError(err.message || t('Unable to send reset email'))
     } finally {
       setLoading(false)
     }
@@ -41,7 +43,7 @@ export function ResetPasswordPage() {
     >
       <form className="auth-form" onSubmit={handleSubmit}>
         <AuthMark />
-        <h1>{token ? 'Set a new password' : 'Reset Password'}</h1>
+        <h1>{t(token ? 'Set a new password' : 'Reset Password')}</h1>
         {token ? (
           <TextField
             type="password"

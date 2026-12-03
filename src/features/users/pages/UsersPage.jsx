@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { SearchInput } from '@/components/ui/SearchInput'
+import { Tx } from '@/components/ui/Tx'
 import { useNavigate } from 'react-router-dom'
 import { Ban, Calendar, Eye, Pencil, Search, Trash2, Users } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -37,7 +39,7 @@ export function UsersPage() {
           </Button>
           <label className="search-field">
             <Search size={18} />
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by name, phone or email..." />
+            <SearchInput value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by name, phone or email..." />
           </label>
           <FilterPills options={['All', 'Active', 'Suspended']} value={status} onChange={setStatus} />
           <button type="button" className="pill">
@@ -56,14 +58,14 @@ export function UsersPage() {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>#</th>
-                  <th>User</th>
-                  <th>Contact</th>
-                  <th>Rounds</th>
-                  <th>Sessions</th>
-                  <th>Joined</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th><Tx>#</Tx></th>
+                  <th><Tx>User</Tx></th>
+                  <th><Tx>Contact</Tx></th>
+                  <th><Tx>Rounds</Tx></th>
+                  <th><Tx>Sessions</Tx></th>
+                  <th><Tx>Joined</Tx></th>
+                  <th><Tx>Status</Tx></th>
+                  <th><Tx>Actions</Tx></th>
                 </tr>
               </thead>
               <tbody>

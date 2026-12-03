@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
+import { Tx } from '@/components/ui/Tx'
 import { Button } from '@/components/ui/Button'
-import { SelectField } from '@/components/ui/Fields'
+import { SelectField, Option } from '@/components/ui/Fields'
 import { useContent } from '@/features/content/context/ContentContext'
 import { downloadCsv } from '@/lib/utils/csv'
 import { DataBody, PageDataGate } from '@/components/ui/DataReady'
@@ -30,21 +31,21 @@ export function ActivityLogPage() {
           Export CSV
         </Button>
         <SelectField value={admin} onChange={(event) => setAdmin(event.target.value)}>
-          <option>All admins</option>
+          <Option>All admins</Option>
           {[...new Set(admins.map((item) => item.name))].map((name) => (
             <option key={name}>{name}</option>
           ))}
         </SelectField>
         <SelectField value={action} onChange={(event) => setAction(event.target.value)}>
-          <option>All actions</option>
-          <option>Created</option>
-          <option>Updated</option>
-          <option>Deleted</option>
+          <Option>All actions</Option>
+          <Option>Created</Option>
+          <Option>Updated</Option>
+          <Option>Deleted</Option>
         </SelectField>
         <SelectField defaultValue="Date range">
-          <option>Date range</option>
-          <option>Last 7 days</option>
-          <option>Last 30 days</option>
+          <Option>Date range</Option>
+          <Option>Last 7 days</Option>
+          <Option>Last 30 days</Option>
         </SelectField>
       </div>
 
@@ -59,10 +60,10 @@ export function ActivityLogPage() {
         <table className="data-table">
           <thead>
             <tr>
-              <th>Date & Time</th>
-              <th>Admin</th>
-              <th>Action</th>
-              <th>Details</th>
+              <th><Tx>Date & Time</Tx></th>
+              <th><Tx>Admin</Tx></th>
+              <th><Tx>Action</Tx></th>
+              <th><Tx>Details</Tx></th>
             </tr>
           </thead>
           <tbody>

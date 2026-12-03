@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { MoreVertical } from 'lucide-react'
+import { useLocale } from '@/i18n/locale'
 
 export function MoreMenu({ items = [], ariaLabel = 'More' }) {
   const [open, setOpen] = useState(false)
   const buttonRef = useRef(null)
-  const [pos, setPos] = useState({ top: 0, right: 0 })
+  const [pos, setPos] = useState({ top: 0, insetInlineEnd: 0 })
+  const { t, isRtl } = useLocale()
 
   useEffect(() => {
     if (!open) return undefined
@@ -21,7 +23,10 @@ export function MoreMenu({ items = [], ariaLabel = 'More' }) {
     event.preventDefault()
     if (!open && buttonRef.current) {
       const box = buttonRef.current.getBoundingClientRect()
-      setPos({ top: box.bottom + 8, right: Math.max(12, window.innerWidth - box.right) })
+      setPos({
+        top: box.bottom + 8,
+        insetInlineEnd: Math.max(12, isRtl ? box.left : window.innerWidth - box.right),
+      })
     }
     setOpen((current) => !current)
   }
@@ -35,7 +40,7 @@ export function MoreMenu({ items = [], ariaLabel = 'More' }) {
         type="button"
         className="icon-btn ghost"
         onClick={toggle}
-        aria-label={ariaLabel}
+        aria-label={t(ariaLabel)}
         aria-expanded={open}
       >
         <MoreVertical size={16} />
@@ -43,8 +48,8 @@ export function MoreMenu({ items = [], ariaLabel = 'More' }) {
       {open
         ? createPortal(
             <>
-              <button type="button" className="more-menu-backdrop" aria-label="Close menu" onClick={() => setOpen(false)} />
-              <ul className="more-menu-list" style={{ top: pos.top, right: pos.right }}>
+              <button type="button" className="more-menu-backdrop" aria-label={t('Close menu')} onClick={() => setOpen(false)} />
+              <ul className="more-menu-list" style={{ top: pos.top, insetInlineEnd: pos.insetInlineEnd, right: 'auto' }}>
                 {visibleItems.map((item) => (
                   <li key={item.label}>
                     <button
@@ -56,7 +61,7 @@ export function MoreMenu({ items = [], ariaLabel = 'More' }) {
                       }}
                     >
                       {item.icon}
-                      {item.label}
+                      {t(item.label)}
                     </button>
                   </li>
                 ))}

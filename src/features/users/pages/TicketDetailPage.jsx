@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
-import { SelectField, TextArea } from '@/components/ui/Fields'
+import { SelectField, TextArea, Option } from '@/components/ui/Fields'
 import { useContent } from '@/features/content/context/ContentContext'
 import { usePageHeader } from '@/components/layout/pageHeader'
 import { DetailShimmer } from '@/components/ui/Shimmer'
@@ -50,9 +50,9 @@ export function TicketDetailPage() {
         />
         <div className="form-actions">
           <SelectField value={status} onChange={(event) => { setStatus(event.target.value); updateTicket(ticket.id, { status: event.target.value }) }}>
-            <option>New</option>
-            <option>In Progress</option>
-            <option>Resolved</option>
+            <Option>New</Option>
+            <Option>In Progress</Option>
+            <Option>Resolved</Option>
           </SelectField>
           <Button variant="ghost" onClick={() => { setStatus('Resolved'); updateTicket(ticket.id, { status: 'Resolved' }) }}>
             Mark Resolved

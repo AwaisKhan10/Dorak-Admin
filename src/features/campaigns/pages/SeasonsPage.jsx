@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { SearchInput } from '@/components/ui/SearchInput'
+import { Tx } from '@/components/ui/Tx'
 import { useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, Pencil, Plus, Search, Trash2, CalendarRange} from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -36,7 +38,7 @@ export function SeasonsPage() {
       <div className="toolbar">
         <label className="search-field">
           <Search size={18} />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search seasons..." />
+          <SearchInput value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search seasons..." />
         </label>
         <div className="filter-pills">
           {filters.map((item) => (
@@ -67,12 +69,12 @@ export function SeasonsPage() {
           <thead>
             <tr>
               <th></th>
-              <th>Season</th>
-              <th>Status</th>
-              <th>Date range</th>
-              <th>Lineups</th>
-              <th>Challenges</th>
-              <th>Actions</th>
+              <th><Tx>Season</Tx></th>
+              <th><Tx>Status</Tx></th>
+              <th><Tx>Date range</Tx></th>
+              <th><Tx>Lineups</Tx></th>
+              <th><Tx>Challenges</Tx></th>
+              <th><Tx>Actions</Tx></th>
             </tr>
           </thead>
           <tbody>

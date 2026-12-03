@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Tx } from '@/components/ui/Tx'
 import { BarChart3 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -93,13 +94,13 @@ export function ReportsPage() {
       <div className="dashboard-mid">
         <Card className="chart-card">
           <div className="card-head">
-            <h3>Sessions</h3>
+            <h3><Tx>Sessions</Tx></h3>
           </div>
           <RevenueChart data={series} />
         </Card>
         <Card className="chart-card">
           <div className="card-head">
-            <h3>Revenue Over Time</h3>
+            <h3><Tx>Revenue Over Time</Tx></h3>
           </div>
           <RevenueChart data={series} />
         </Card>

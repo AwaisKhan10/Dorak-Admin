@@ -1,9 +1,12 @@
 import { useMemo, useState } from 'react'
+import { SearchInput } from '@/components/ui/SearchInput'
+import { Tx } from '@/components/ui/Tx'
+import { Label } from '@/components/ui/Label'
 import { Pencil, Plus, Search, Trash2, TicketPercent} from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { FilterPills } from '@/components/ui/FilterPills'
 import { Modal } from '@/components/ui/Modal'
-import { SelectField, TextField } from '@/components/ui/Fields'
+import { SelectField, TextField, Option } from '@/components/ui/Fields'
 import { useContent } from '@/features/content/context/ContentContext'
 import { formatLongDate } from '@/lib/utils/csv'
 import { usePersist } from '@/hooks/usePersist'
@@ -84,7 +87,7 @@ export function CouponsPage() {
       <div className="toolbar">
         <label className="search-field">
           <Search size={18} />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by code..." />
+          <SearchInput value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by code..." />
         </label>
         <FilterPills options={['All', 'Active', 'Expired', 'Disabled']} value={filter} onChange={setFilter} />
         <Button onClick={openAdd}>
@@ -103,15 +106,15 @@ export function CouponsPage() {
         <table className="data-table">
           <thead>
             <tr>
-              <th>#</th>
-              <th>Code</th>
-              <th>Type</th>
-              <th>Value</th>
-              <th>Used / Limit</th>
-              <th>Expiry</th>
-              <th>Target Audience</th>
-              <th>Status</th>
-              <th>Actions</th>
+              <th><Tx>#</Tx></th>
+              <th><Tx>Code</Tx></th>
+              <th><Tx>Type</Tx></th>
+              <th><Tx>Value</Tx></th>
+              <th><Tx>Used / Limit</Tx></th>
+              <th><Tx>Expiry</Tx></th>
+              <th><Tx>Target Audience</Tx></th>
+              <th><Tx>Status</Tx></th>
+              <th><Tx>Actions</Tx></th>
             </tr>
           </thead>
           <tbody>
@@ -147,31 +150,31 @@ export function CouponsPage() {
 
       <Modal open={open} onClose={() => setOpen(false)} className="form-modal">
         <h2>{editing ? 'Edit Coupon' : 'Create Coupon'}</h2>
-        <label className="field-label">Coupon Code</label>
+        <Label>Coupon Code</Label>
         <TextField placeholder="e.g. SUMMER24" value={form.code} onChange={(event) => setForm({ ...form, code: event.target.value })} />
-        <label className="field-label">Type</label>
+        <Label>Type</Label>
         <SelectField value={form.type} onChange={(event) => setForm({ ...form, type: event.target.value })}>
-          <option>% Discount</option>
-          <option>Fixed amount</option>
-          <option>Free rounds</option>
+          <Option>% Discount</Option>
+          <Option>Fixed amount</Option>
+          <Option>Free rounds</Option>
         </SelectField>
-        <label className="field-label">Value</label>
+        <Label>Value</Label>
         <TextField placeholder="e.g. 20 (for 20%)" value={form.value} onChange={(event) => setForm({ ...form, value: event.target.value })} />
-        <label className="field-label">Expiry Date</label>
+        <Label>Expiry Date</Label>
         <TextField type="date" placeholder="Select date" value={form.expiry} onChange={(event) => setForm({ ...form, expiry: event.target.value })} />
-        <label className="field-label">Usage Limit (total)</label>
+        <Label>Usage Limit (total)</Label>
         <TextField placeholder="e.g. 500 · Leave blank for unlimited" value={form.limit} onChange={(event) => setForm({ ...form, limit: event.target.value })} />
-        <label className="field-label">Uses per User</label>
+        <Label>Uses per User</Label>
         <SelectField value={form.usesPerUser} onChange={(event) => setForm({ ...form, usesPerUser: event.target.value })}>
-          <option>1 time</option>
-          <option>Unlimited</option>
-          <option>3 times</option>
+          <Option>1 time</Option>
+          <Option>Unlimited</Option>
+          <Option>3 times</Option>
         </SelectField>
-        <label className="field-label">Target Audience</label>
+        <Label>Target Audience</Label>
         <SelectField value={form.audience} onChange={(event) => setForm({ ...form, audience: event.target.value })}>
-          <option>All users</option>
-          <option>New users</option>
-          <option>Returning users</option>
+          <Option>All users</Option>
+          <Option>New users</Option>
+          <Option>Returning users</Option>
         </SelectField>
         <Button className="btn-pill" onClick={save} loading={saving} disabled={!form.code.trim()} style={{ marginTop: 16 }}>
           {saving ? 'Saving...' : editing ? 'Save Coupon' : 'Create Coupon'}

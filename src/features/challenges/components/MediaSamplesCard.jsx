@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Tx } from '@/components/ui/Tx'
 import { Button } from '@/components/ui/Button'
 import { useContent } from '@/features/content/context/ContentContext'
 import { challengesApi, gamesApi } from '@/services/admin'
@@ -110,7 +111,7 @@ export function MediaSamplesCard() {
 
   return (
     <section className="card" style={{ padding: 20, marginBottom: 16 }}>
-      <h3>Image / Video Show Answer samples</h3>
+      <h3><Tx>Image / Video Show Answer samples</Tx></h3>
       <p>
         Adds playable sample challenges with <strong>answer image / answer video</strong> media
         (and Spot circled answers), plus How to Play copy. Existing titles with answer media are kept.

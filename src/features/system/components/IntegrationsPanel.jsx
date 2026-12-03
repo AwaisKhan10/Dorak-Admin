@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Tx } from '@/components/ui/Tx'
 import { CheckCircle2, CircleAlert, Database, KeyRound, Wifi } from 'lucide-react'
 import { env, firebaseConfigStatus } from '@/config/env'
 import { Button } from '@/components/ui/Button'
@@ -21,7 +22,7 @@ export function IntegrationsPanel() {
 
   return (
     <section id="Integrations" className="stack">
-      <h3>Integrations</h3>
+      <h3><Tx>Integrations</Tx></h3>
       <p className="modal-copy">
         Admin data is loaded from the Dorak API. Images upload through <code>/admin/media/upload</code> to Supabase. Web push uses Firebase only for the FCM device token.
       </p>
@@ -75,7 +76,7 @@ export function IntegrationsPanel() {
         <p className={test.ok ? 'sync-ok' : 'form-error'}>{test.message}</p>
       ) : null}
 
-      <h3>Web SDK checklist</h3>
+      <h3><Tx>Web SDK checklist</Tx></h3>
       <ul className="integration-checklist">
         {[
           ['API URL', Boolean(env.apiUrl)],

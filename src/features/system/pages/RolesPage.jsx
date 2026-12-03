@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { useLocale } from '@/i18n/locale'
+import { Tx } from '@/components/ui/Tx'
+import { Label } from '@/components/ui/Label'
 import { Check, Pencil, Shield, Trash2, Users } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
@@ -16,6 +19,7 @@ const roles = ['Super Admin', 'Admin', 'Content', 'Support', 'Reports']
 const emptyAdmin = { name: '', email: '', password: '', role: 'Admin' }
 
 export function RolesPage() {
+  const { t } = useLocale()
   const { admins, addAdmin, addRole, deleteAdmin, roles: apiRoles, isResourceLoading, isLoaded } = useContent()
   const [roleOpen, setRoleOpen] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
@@ -86,11 +90,11 @@ export function RolesPage() {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Role</th>
-                  <th>Last Active</th>
-                  <th>Actions</th>
+                  <th><Tx>Name</Tx></th>
+                  <th><Tx>Email</Tx></th>
+                  <th><Tx>Role</Tx></th>
+                  <th><Tx>Last Active</Tx></th>
+                  <th><Tx>Actions</Tx></th>
                 </tr>
               </thead>
               <tbody>
@@ -129,7 +133,7 @@ export function RolesPage() {
             <table className="data-table perm-table">
               <thead>
                 <tr>
-                  <th>Section</th>
+                  <th><Tx>Section</Tx></th>
                   {roles.map((role) => <th key={role}>{role}</th>)}
                 </tr>
               </thead>
@@ -150,8 +154,8 @@ export function RolesPage() {
         </section>
 
         <Modal open={roleOpen} onClose={() => setRoleOpen(false)} className="form-modal wide-modal">
-          <h2>Create Role</h2>
-          <label className="field-label">Role Name</label>
+          <h2>{t('Create Role')}</h2>
+          <Label>Role Name</Label>
           <TextField placeholder="Here ..." value={roleName} onChange={(event) => setRoleName(event.target.value)} />
           <div className="perm-columns">
             <div>
@@ -172,14 +176,14 @@ export function RolesPage() {
         </Modal>
 
         <Modal open={adminOpen} onClose={() => setAdminOpen(false)} className="form-modal">
-          <h2>Add Admin</h2>
-          <label className="field-label">Admin Name</label>
+          <h2>{t('Add Admin')}</h2>
+          <Label>Admin Name</Label>
           <TextField placeholder="Here..." value={admin.name} onChange={(event) => setAdmin({ ...admin, name: event.target.value })} />
-          <label className="field-label">Admin Email</label>
+          <Label>Admin Email</Label>
           <TextField placeholder="Here..." value={admin.email} onChange={(event) => setAdmin({ ...admin, email: event.target.value })} />
-          <label className="field-label">Password</label>
+          <Label>Password</Label>
           <TextField type="password" placeholder="Here..." value={admin.password} onChange={(event) => setAdmin({ ...admin, password: event.target.value })} />
-          <label className="field-label">Roles</label>
+          <Label>Roles</Label>
           <SelectField value={admin.role} onChange={(event) => setAdmin({ ...admin, role: event.target.value })}>
             {roleNames.map((role) => <option key={role}>{role}</option>)}
           </SelectField>

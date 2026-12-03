@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Label } from '@/components/ui/Label'
 import { Package, Pencil, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
@@ -108,19 +109,19 @@ export function PackagesPage() {
         <h2>{editing ? 'Edit Package' : 'Add Package'}</h2>
         <div className="form-grid">
           <div>
-            <label className="field-label">Label (internal)</label>
+            <Label>Label (internal)</Label>
             <TextField value={form.label} onChange={(event) => setForm({ ...form, label: event.target.value })} />
           </div>
           <div>
-            <label className="field-label">Rounds</label>
+            <Label>Rounds</Label>
             <TextField value={form.rounds} onChange={(event) => setForm({ ...form, rounds: event.target.value })} />
           </div>
           <div>
-            <label className="field-label">Price</label>
+            <Label>Price</Label>
             <TextField value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} />
           </div>
           <div>
-            <label className="field-label">Original Price (if offer)</label>
+            <Label>Original Price (if offer)</Label>
             <TextField value={form.originalPrice} onChange={(event) => setForm({ ...form, originalPrice: event.target.value })} />
           </div>
         </div>

@@ -1,4 +1,7 @@
+import { useLocale } from '@/i18n/locale'
+
 export function FilterPills({ options, value, onChange }) {
+  const { t } = useLocale()
   return (
     <div className="filter-pills">
       {options.map((option) => (
@@ -8,7 +11,7 @@ export function FilterPills({ options, value, onChange }) {
           className={value === option ? 'pill is-selected' : 'pill'}
           onClick={() => onChange(option)}
         >
-          {option}
+          {t(option)}
         </button>
       ))}
     </div>

@@ -1,5 +1,6 @@
 import { ChevronLeft } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useLocale } from '@/i18n/locale'
 
 export function AuthLayout({ children, footer }) {
   return (
@@ -22,10 +23,12 @@ export function AuthMark() {
 }
 
 export function AuthBackButton({ onClick, to, children = 'Back' }) {
+  const { t, isRtl } = useLocale()
+  const label = typeof children === 'string' ? t(children) : children
   const content = (
     <>
-      <ChevronLeft size={16} />
-      {children}
+      <ChevronLeft size={16} style={isRtl ? { transform: 'scaleX(-1)' } : undefined} />
+      {label}
     </>
   )
 

@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { Tx } from '@/components/ui/Tx'
+import { Label } from '@/components/ui/Label'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { PillGroup } from '@/components/ui/PillGroup'
-import { SelectField, TextArea, TextField } from '@/components/ui/Fields'
+import { SelectField, TextArea, TextField, Option } from '@/components/ui/Fields'
 import { useContent } from '@/features/content/context/ContentContext'
 import { paths } from '@/app/router/paths'
 import { usePersist } from '@/hooks/usePersist'
@@ -63,33 +65,33 @@ export function SendNotificationPage() {
         <FirebasePushBanner />
 
         <section>
-          <h3>Content</h3>
-          <label className="field-label">Title</label>
+          <h3><Tx>Content</Tx></h3>
+          <Label>Title</Label>
           <TextField value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} disabled={saving} />
-          <label className="field-label">Body</label>
+          <Label>Body</Label>
           <TextArea placeholder="Here..." value={form.body} onChange={(event) => setForm({ ...form, body: event.target.value })} disabled={saving} />
         </section>
 
         <section>
-          <h3>Audience</h3>
+          <h3><Tx>Audience</Tx></h3>
           <SelectField value={form.audience} onChange={(event) => setForm({ ...form, audience: event.target.value })} disabled={saving}>
-            <option>All users</option>
-            <option>New users</option>
-            <option>Active users</option>
+            <Option>All users</Option>
+            <Option>New users</Option>
+            <Option>Active users</Option>
           </SelectField>
         </section>
 
         <section>
-          <h3>Delivery</h3>
+          <h3><Tx>Delivery</Tx></h3>
           <PillGroup options={['Send now', 'Schedule']} value={form.delivery} onChange={(delivery) => setForm({ ...form, delivery })} />
           {form.delivery === 'Schedule' ? (
             <div className="form-grid" style={{ marginTop: 14 }}>
               <div>
-                <label className="field-label">Start Date</label>
+                <Label>Start Date</Label>
                 <TextField type="date" value={form.startDate} onChange={(event) => setForm({ ...form, startDate: event.target.value })} disabled={saving} />
               </div>
               <div>
-                <label className="field-label">End Date</label>
+                <Label>End Date</Label>
                 <TextField type="date" value={form.endDate} onChange={(event) => setForm({ ...form, endDate: event.target.value })} disabled={saving} />
               </div>
             </div>
@@ -102,7 +104,7 @@ export function SendNotificationPage() {
 
         {lastResult ? (
           <section style={{ fontSize: 13 }}>
-            <h3>Last send result</h3>
+            <h3><Tx>Last send result</Tx></h3>
             <p><strong>Delivered:</strong> {lastResult.delivered}</p>
             <p><strong>Failed:</strong> {lastResult.failed}</p>
             <p><strong>Status:</strong> {lastResult.status}</p>

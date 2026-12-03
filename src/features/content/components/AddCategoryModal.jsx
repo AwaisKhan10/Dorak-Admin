@@ -4,9 +4,11 @@ import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/Fields'
 import { useContent } from '@/features/content/context/ContentContext'
 import { usePersist } from '@/hooks/usePersist'
+import { useLocale } from '@/i18n/locale'
 
 export function AddCategoryModal({ open, onClose, category = null }) {
   const { addCategory, updateCategory } = useContent()
+  const { t } = useLocale()
   const [name, setName] = useState('')
   const [saving, persist] = usePersist()
   const isEdit = Boolean(category?.id)
@@ -30,7 +32,7 @@ export function AddCategoryModal({ open, onClose, category = null }) {
 
   return (
     <Modal open={open} onClose={onClose} className="form-modal">
-      <h2>{isEdit ? 'Edit Category' : 'Add Category'}</h2>
+      <h2>{t(isEdit ? 'Edit Category' : 'Add Category')}</h2>
       <form onSubmit={handleSubmit} className="stack">
         <TextField
           placeholder="Category name"

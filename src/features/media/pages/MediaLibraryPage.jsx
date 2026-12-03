@@ -1,10 +1,12 @@
 import { useMemo, useRef, useState } from 'react'
+import { SearchInput } from '@/components/ui/SearchInput'
 import { ImagePlus, Plus, Search } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { createId } from '@/features/content/data/store'
 import { DataBody, PageDataGate } from '@/components/ui/DataReady'
+import { useLocale } from '@/i18n/locale'
 
 function formatFileSize(bytes) {
   return `${Math.max(bytes / (1024 * 1024), 0.1).toFixed(1)} MB`
@@ -33,12 +35,13 @@ function fileType(file) {
 }
 
 export function MediaCard({ item, selected, onClick }) {
+  const { t } = useLocale()
   return (
     <button type="button" className={selected ? 'media-card is-selected' : 'media-card'} onClick={onClick}>
       <div className="media-thumb">{item.type === 'image' ? 'IMG' : item.type === 'video' ? 'VID' : 'AUD'}</div>
       <strong>{item.name}</strong>
       <p>
-        {item.size} - Used in {item.usedIn} challenges
+        {item.size} - {t('Used in {{count}} challenges', { count: item.usedIn })}
       </p>
     </button>
   )
@@ -46,6 +49,7 @@ export function MediaCard({ item, selected, onClick }) {
 
 export function UploadMediaModal({ open, onClose }) {
   const { addMedia } = useContent()
+  const { t } = useLocale()
   const inputRef = useRef(null)
   const [queue, setQueue] = useState([])
   const [uploading, setUploading] = useState(false)
@@ -72,7 +76,7 @@ export function UploadMediaModal({ open, onClose }) {
       setQueue([])
       onClose()
     } catch (err) {
-      setError(err.message || 'Upload failed')
+      setError(err.message || t('Upload failed'))
     } finally {
       setUploading(false)
     }
@@ -80,8 +84,8 @@ export function UploadMediaModal({ open, onClose }) {
 
   return (
     <Modal open={open} onClose={onClose} className="media-modal">
-      <h2>Upload Media</h2>
-      <p className="modal-copy">Supported: Images (JPG, PNG, WebP) - Videos (MP4) - Audio (MP3) - Max 50MB per file</p>
+      <h2>{t('Upload Media')}</h2>
+      <p className="modal-copy">{t('Supported: Images (JPG, PNG, WebP) - Videos (MP4) - Audio (MP3) - Max 50MB per file')}</p>
       <button
         type="button"
         className="dropzone"
@@ -92,7 +96,7 @@ export function UploadMediaModal({ open, onClose }) {
           addFiles(event.dataTransfer.files)
         }}
       >
-        + Drop files here or click to browse
+        {t('Drop files here or click to browse')}
       </button>
       <input
         ref={inputRef}
@@ -119,7 +123,7 @@ export function UploadMediaModal({ open, onClose }) {
       <Button className="btn-pill" loading={uploading} disabled={!queue.length} onClick={uploadAll}>
         {uploading ? 'Uploading...' : 'Upload All'}
       </Button>
-      <button type="button" className="modal-x" onClick={onClose} aria-label="Close">
+      <button type="button" className="modal-x" onClick={onClose} aria-label={t('Close')}>
         ×
       </button>
     </Modal>
@@ -128,6 +132,7 @@ export function UploadMediaModal({ open, onClose }) {
 
 export function SelectMediaModal({ open, onClose, onSelect }) {
   const { media, isResourceLoading } = useContent()
+  const { t } = useLocale()
   const [tab, setTab] = useState('all')
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState(null)
@@ -137,18 +142,18 @@ export function SelectMediaModal({ open, onClose, onSelect }) {
 
   return (
     <Modal open={open} onClose={onClose} className="media-modal wide">
-      <h2>Select Media</h2>
-      <p className="modal-copy">Choose from library or upload new</p>
+      <h2>{t('Select Media')}</h2>
+      <p className="modal-copy">{t('Choose from library or upload new')}</p>
       <div className="media-tabs">
         {tabs.map((item) => (
           <button key={item.id} type="button" className={tab === item.id ? 'tab is-on' : 'tab'} onClick={() => setTab(item.id)}>
-            {item.label} ({tally[item.id]})
+            {t(item.label)} ({tally[item.id]})
           </button>
         ))}
       </div>
       <label className="search-field">
         <Search size={16} />
-        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search media..." />
+        <SearchInput value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search media..." />
       </label>
       {loading ? (
         <div className="media-grid compact" aria-busy="true">
@@ -166,7 +171,7 @@ export function SelectMediaModal({ open, onClose, onSelect }) {
             <MediaCard key={item.id} item={item} selected={selected === item.id} onClick={() => setSelected(item.id)} />
           ))}
           {!rows.length ? (
-            <p className="modal-copy" style={{ gridColumn: '1 / -1' }}>No media in this tab yet.</p>
+            <p className="modal-copy" style={{ gridColumn: '1 / -1' }}>{t('No media in this tab yet.')}</p>
           ) : null}
         </div>
       )}
@@ -180,7 +185,7 @@ export function SelectMediaModal({ open, onClose, onSelect }) {
       >
         Select
       </Button>
-      <button type="button" className="modal-x" onClick={onClose} aria-label="Close">
+      <button type="button" className="modal-x" onClick={onClose} aria-label={t('Close')}>
         ×
       </button>
     </Modal>
@@ -189,6 +194,7 @@ export function SelectMediaModal({ open, onClose, onSelect }) {
 
 export function MediaLibraryPage() {
   const { media, isResourceLoading, isLoaded } = useContent()
+  const { t } = useLocale()
   const [tab, setTab] = useState('all')
   const [query, setQuery] = useState('')
   const [uploadOpen, setUploadOpen] = useState(false)
@@ -205,16 +211,16 @@ export function MediaLibraryPage() {
           <div className="media-tabs">
             {tabs.map((item) => (
               <button key={item.id} type="button" className={tab === item.id ? 'tab is-on' : 'tab'} onClick={() => setTab(item.id)}>
-                {item.label} ({tally[item.id]})
+                {t(item.label)} ({tally[item.id]})
               </button>
             ))}
           </div>
           <label className="search-field">
             <Search size={18} />
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search media..." />
+            <SearchInput value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search media..." />
           </label>
           <Button onClick={() => setUploadOpen(true)}>
-            <Plus size={16} /> Upload Media
+            <Plus size={16} /> {t('Upload Media')}
           </Button>
         </div>
         <DataBody
@@ -225,7 +231,7 @@ export function MediaLibraryPage() {
           emptyDescription={media.length ? 'Try another tab or search term.' : 'Upload images, videos, or audio to use across games and challenges.'}
           emptyAction={(
             <Button onClick={() => setUploadOpen(true)}>
-              <Plus size={16} /> Upload Media
+              <Plus size={16} /> {t('Upload Media')}
             </Button>
           )}
         >

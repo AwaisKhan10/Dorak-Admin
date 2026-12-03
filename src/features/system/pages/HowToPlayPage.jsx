@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Tx } from '@/components/ui/Tx'
 import { useNavigate } from 'react-router-dom'
 import { BookOpen, ChevronRight, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -154,11 +155,11 @@ export function HowToPlayPage() {
             <thead>
               <tr>
                 <th></th>
-                <th>Game / Challenge</th>
-                <th>Steps</th>
-                <th>Media</th>
-                <th>Visible</th>
-                <th>Actions</th>
+                <th><Tx>Game / Challenge</Tx></th>
+                <th><Tx>Steps</Tx></th>
+                <th><Tx>Media</Tx></th>
+                <th><Tx>Visible</Tx></th>
+                <th><Tx>Actions</Tx></th>
               </tr>
             </thead>
             <tbody>
