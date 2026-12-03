@@ -112,6 +112,7 @@ export const seedBanners = Array.from({ length: 12 }, (_, index) => ({
   endDate: '2026-07-31',
   destinationType: 'Internal page',
   destination: 'Rounds purchase page',
+  link: 'store',
   image: null,
   status: 'Active',
 }))

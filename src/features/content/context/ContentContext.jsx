@@ -262,7 +262,7 @@ export function ContentProvider({ children }) {
   const addLineup = useCallback((payload) => addTo('lineups', { active: true, games: [], timesUsed: 0, image: null, seasonId: '' }, payload), [addTo])
   const updateLineup = useCallback((id, patch) => patchList('lineups', id, patch), [patchList])
   const deleteLineup = useCallback((id) => removeFrom('lineups', id), [removeFrom])
-  const addBanner = useCallback((payload) => addTo('banners', { type: 'Image', status: 'Active', destinationType: 'Internal page' }, payload), [addTo])
+  const addBanner = useCallback((payload) => addTo('banners', { type: 'Image', status: 'Active', destinationType: 'Internal page', link: '' }, payload), [addTo])
   const updateBanner = useCallback((id, patch) => patchList('banners', id, patch), [patchList])
   const deleteBanner = useCallback((id) => removeFrom('banners', id), [removeFrom])
   const addHelper = useCallback((payload) => addTo('helpers', { visible: true, uses: 1, window: 'First 10s', rule: 'Used once ...' }, payload), [addTo])

@@ -82,7 +82,7 @@ export function BannersPage() {
                 <td><strong>{item.name}</strong></td>
                 <td className="link-blue">{item.type}</td>
                 <td>{formatRange(item.startDate, item.endDate)}</td>
-                <td>{item.destination}</td>
+                <td>{item.link || item.destination || '—'}</td>
                 <td className="status-green">{item.status}</td>
                 <td>
                   <div className="icon-row">
