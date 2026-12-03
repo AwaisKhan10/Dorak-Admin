@@ -12,6 +12,7 @@ import { dashboardApi } from '@/services/admin'
 import { mapChartSeries, mapStats } from '@/services/admin/mappers'
 
 function RankCard({ title, rows, loading = false }) {
+  const list = Array.isArray(rows) ? rows : []
   return (
     <Card>
       <div className="card-head">
@@ -19,17 +20,17 @@ function RankCard({ title, rows, loading = false }) {
       </div>
       <DataBody
         loading={loading}
-        items={rows || []}
+        items={list}
         emptyIcon={BarChart3}
         emptyTitle="No data yet"
         emptyDescription={`${title} will appear once enough sessions are recorded.`}
         shimmerRows={4}
       >
         <ul className="rank-list">
-          {(rows || []).slice(0, 6).map((item, index) => (
+          {list.slice(0, 6).map((item, index) => (
             <li key={`${title}-${item.id || index}`}>
               <span>{item.name || item.game || item.label || '—'}</span>
-              <strong>{item.sessions ?? item.count ?? item.value ?? 0}</strong>
+              <strong>{item.sessions ?? item.plays ?? item.count ?? item.value ?? 0}</strong>
             </li>
           ))}
         </ul>
@@ -73,8 +74,17 @@ export function ReportsPage() {
     }
   }, [])
 
-  const commerce = summary.commerce || reports.commerce || {}
-  const seasons = summary.seasons || reports.seasons || []
+  const commerce = summary.commerce || reports.commerce || {
+    purchases: reports.purchaseTransactions,
+    gifts: reports.giftTransactions,
+    coupons: reports.activeCoupons,
+    savings: 0,
+  }
+  const seasons = Array.isArray(summary.seasons)
+    ? summary.seasons
+    : Array.isArray(reports.seasons)
+      ? reports.seasons
+      : []
 
   if (loading) return <DashboardShimmer />
 
