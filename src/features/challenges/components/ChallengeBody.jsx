@@ -99,7 +99,6 @@ export function VariationFields({
   hideModes = false,
   lockContentType = '',
   lockAnswerType = '',
-  onAddMore,
 }) {
   const [selectedIds, setSelectedIds] = useState([])
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -176,11 +175,6 @@ export function VariationFields({
           {someSelected ? (
             <Button type="button" variant="danger-ghost" onClick={() => setConfirmDelete(true)}>
               <Trash2 size={16} /> Delete ({selectedIds.length})
-            </Button>
-          ) : null}
-          {onAddMore ? (
-            <Button type="button" onClick={onAddMore}>
-              + Add More
             </Button>
           ) : null}
         </div>
@@ -629,7 +623,7 @@ const LOCKED_ANSWER_TYPES = {
   'Video Challenge': 'Video',
 }
 
-export function ChallengeBody({ layout, form, update, challengeType = '', onAddMore }) {
+export function ChallengeBody({ layout, form, update, challengeType = '' }) {
   if (layout === 'qr') return <QrFields form={form} update={update} />
   if (layout === 'ordering') return <OrderingFields form={form} update={update} />
   if (layout === 'character') return <CharacterFields form={form} update={update} />
@@ -644,7 +638,6 @@ export function ChallengeBody({ layout, form, update, challengeType = '', onAddM
       hideModes={LOCKED_MODE_TYPES.has(challengeType)}
       lockContentType={LOCKED_CONTENT_TYPES[challengeType] || ''}
       lockAnswerType={LOCKED_ANSWER_TYPES[challengeType] || ''}
-      onAddMore={onAddMore}
     />
   )
 }

@@ -537,7 +537,12 @@ export function ChallengeFormPage() {
                 Cancel
               </Button>
               {canAddQuestions ? (
-                <Button type="button" variant="ghost" onClick={openAddQuestion}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="challenge-add-more-btn"
+                  onClick={openAddQuestion}
+                >
                   + Add More
                 </Button>
               ) : null}
@@ -554,7 +559,6 @@ export function ChallengeFormPage() {
             form={form}
             update={update}
             challengeType={form.challengeType}
-            onAddMore={canAddQuestions ? openAddQuestion : undefined}
           />
         ) : (
           <section className="challenge-type-empty">

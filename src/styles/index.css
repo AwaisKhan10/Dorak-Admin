@@ -1556,6 +1556,12 @@ button {
   flex-wrap: wrap;
 }
 
+.challenge-top-actions .challenge-add-more-btn:hover:not(:disabled) {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: var(--white);
+}
+
 .challenge-top-actions .field-label {
   margin: 0;
   font-size: 13px;
