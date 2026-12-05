@@ -7,6 +7,7 @@ import { Pencil, Plus, Target, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { SelectField, TextField, Option } from '@/components/ui/Fields'
 import { Modal } from '@/components/ui/Modal'
+import { Toggle } from '@/components/ui/Toggle'
 import { ContextBar } from '@/components/ui/ContextBar'
 import { usePageHeader } from '@/components/layout/pageHeader'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
@@ -15,6 +16,7 @@ import { paths } from '@/app/router/paths'
 import { TableShimmer } from '@/components/ui/Shimmer'
 import { getToast } from '@/components/ui/Toast'
 import { CHALLENGE_TYPES, inferChallengeType } from '../challengeTypes'
+import { useLocale } from '@/i18n/locale'
 
 const MAX_CHALLENGES_PER_GAME = 6
 
@@ -31,20 +33,24 @@ function typeDifficultyKey(type, difficulty) {
   return `${String(type || '').trim().toLowerCase()}::${String(difficulty || '').trim().toLowerCase()}`
 }
 
+function isChallengeActive(item) {
+  return item?.active !== false
+}
+
 export function ChallengesPage() {
   const { challenges, categories, games, updateChallenge, deleteChallenge, isResourceLoading } = useContent()
+  const { t } = useLocale()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const scopedGameId = searchParams.get('game') || ''
   const scopedCategoryId = searchParams.get('category') || ''
 
   const [addOpen, setAddOpen] = useState(false)
-  const [editOpen, setEditOpen] = useState(null)
   const [addType, setAddType] = useState('')
   const [addDifficulty, setAddDifficulty] = useState('200')
-  const [editDifficulty, setEditDifficulty] = useState('')
   const [dialogError, setDialogError] = useState('')
   const [confirm, setConfirm] = useState(null)
+  const [togglingId, setTogglingId] = useState('')
 
   const gameById = useMemo(() => new Map(games.map((row) => [String(row.id), row])), [games])
   const categoryById = useMemo(() => new Map(categories.map((row) => [String(row.id), row])), [categories])
@@ -72,6 +78,7 @@ export function ChallengesPage() {
         ...item,
         typeLabel: typeOfChallenge(item, scopedGame?.name),
         difficultyLabel: item.difficulty || '—',
+        isActive: isChallengeActive(item),
       }))
   }, [challenges, scopedGame?.name, scopedGameId])
 
@@ -83,6 +90,15 @@ export function ChallengesPage() {
     navigate(paths.games)
   }
 
+  function openChallengeEditor(item) {
+    const params = new URLSearchParams()
+    if (scopedGameId) params.set('game', String(scopedGameId))
+    const category = scopedCategory?.id || scopedGame?.categoryId
+    if (category) params.set('category', String(category))
+    const query = params.toString()
+    navigate(`${paths.editChallenge(item.id)}${query ? `?${query}` : ''}`)
+  }
+
   function openAddDialog() {
     if (rows.length >= MAX_CHALLENGES_PER_GAME) {
       getToast().error(`Maximum ${MAX_CHALLENGES_PER_GAME} challenges allowed for this game.`)
@@ -92,12 +108,6 @@ export function ChallengesPage() {
     setAddDifficulty('200')
     setDialogError('')
     setAddOpen(true)
-  }
-
-  function openEditDifficulty(item) {
-    setEditOpen(item)
-    setEditDifficulty(String(item.difficulty || '200'))
-    setDialogError('')
   }
 
   function validatePair(type, difficulty, exceptId = null) {
@@ -135,16 +145,17 @@ export function ChallengesPage() {
     navigate(`${paths.addChallenge}?${params.toString()}`)
   }
 
-  async function saveDifficulty() {
-    if (!editOpen) return
-    const error = validatePair(editOpen.typeLabel, editDifficulty, editOpen.id)
-    if (error) {
-      setDialogError(error)
-      return
+  async function toggleActive(item, nextActive) {
+    if (togglingId) return
+    setTogglingId(String(item.id))
+    try {
+      await updateChallenge(item.id, { active: nextActive })
+      getToast().success(nextActive ? 'Challenge activated' : 'Challenge deactivated')
+    } catch (error) {
+      getToast().error(error?.message || t('Unable to update challenge status'))
+    } finally {
+      setTogglingId('')
     }
-    await updateChallenge(editOpen.id, { difficulty: String(editDifficulty).trim() })
-    getToast().success('Difficulty updated')
-    setEditOpen(null)
   }
 
   if (!isScoped) {
@@ -152,7 +163,7 @@ export function ChallengesPage() {
   }
 
   if (isResourceLoading('challenges', challenges) && !challenges.length) {
-    return <TableShimmer columns={3} rows={5} />
+    return <TableShimmer columns={4} rows={5} />
   }
 
   const atLimit = rows.length >= MAX_CHALLENGES_PER_GAME
@@ -196,6 +207,7 @@ export function ChallengesPage() {
               <tr>
                 <th><Tx>Type of challenge</Tx></th>
                 <th><Tx>Difficulty</Tx></th>
+                <th><Tx>Status</Tx></th>
                 <th><Tx>Actions</Tx></th>
               </tr>
             </thead>
@@ -205,13 +217,21 @@ export function ChallengesPage() {
                   <td><strong>{item.typeLabel}</strong></td>
                   <td>{item.difficultyLabel}</td>
                   <td>
+                    <Toggle
+                      tone="success"
+                      checked={item.isActive}
+                      label={item.isActive ? 'Active' : 'Inactive'}
+                      onChange={(active) => toggleActive(item, active)}
+                    />
+                  </td>
+                  <td>
                     <div className="icon-row">
                       <button
                         type="button"
                         className="icon-btn ghost"
-                        onClick={() => openEditDifficulty(item)}
-                        aria-label="Change difficulty"
-                        title="Change difficulty"
+                        onClick={() => openChallengeEditor(item)}
+                        aria-label={t('Edit')}
+                        title={t('Edit challenge')}
                       >
                         <Pencil size={16} />
                       </button>
@@ -219,7 +239,8 @@ export function ChallengesPage() {
                         type="button"
                         className="icon-btn ghost danger-icon"
                         onClick={() => setConfirm(item)}
-                        aria-label="Delete"
+                        aria-label={t('Delete')}
+                        disabled={togglingId === String(item.id)}
                       >
                         <Trash2 size={16} />
                       </button>
@@ -233,7 +254,7 @@ export function ChallengesPage() {
       )}
 
       <Modal open={addOpen} onClose={() => setAddOpen(false)} className="form-modal">
-        <h2>Add Challenge</h2>
+        <h2>{t('Add Challenge')}</h2>
         <p className="modal-copy">
           Pick the challenge type and difficulty first. You can add up to {MAX_CHALLENGES_PER_GAME} challenges
           ({rows.length}/{MAX_CHALLENGES_PER_GAME} used).
@@ -253,7 +274,7 @@ export function ChallengesPage() {
               ))}
             </ul>
           ) : (
-            <p className="field-hint" style={{ margin: 0 }}>No challenges added yet.</p>
+            <p className="field-hint" style={{ margin: 0 }}>{t('No challenges added yet.')}</p>
           )}
         </div>
 
@@ -287,38 +308,7 @@ export function ChallengesPage() {
           <Button variant="ghost" type="button" onClick={() => setAddOpen(false)}>Cancel</Button>
           <Button type="button" onClick={continueAdd}>Continue</Button>
         </div>
-        <button type="button" className="modal-x" onClick={() => setAddOpen(false)} aria-label="Close">×</button>
-      </Modal>
-
-      <Modal open={Boolean(editOpen)} onClose={() => setEditOpen(null)} className="form-modal">
-        <h2>Change difficulty</h2>
-        <p className="modal-copy">
-          {editOpen ? `${editOpen.typeLabel} — pick a difficulty that is not already used for this type.` : ''}
-        </p>
-        <Label>Difficulty</Label>
-        <TextField
-          placeholder="e.g. 200, 400, 600 or custom"
-          value={editDifficulty}
-          onChange={(event) => { setEditDifficulty(event.target.value); setDialogError('') }}
-        />
-        <div className="pill-group" style={{ marginTop: 8 }}>
-          {['200', '400', '600'].map((value) => (
-            <button
-              key={value}
-              type="button"
-              className={String(editDifficulty) === value ? 'choice-pill is-on' : 'choice-pill'}
-              onClick={() => { setEditDifficulty(value); setDialogError('') }}
-            >
-              {value}
-            </button>
-          ))}
-        </div>
-        {dialogError ? <p role="alert" className="form-error">{dialogError}</p> : null}
-        <div className="form-actions" style={{ marginTop: 16 }}>
-          <Button variant="ghost" type="button" onClick={() => setEditOpen(null)}>Cancel</Button>
-          <Button type="button" onClick={saveDifficulty}>Save</Button>
-        </div>
-        <button type="button" className="modal-x" onClick={() => setEditOpen(null)} aria-label="Close">×</button>
+        <button type="button" className="modal-x" onClick={() => setAddOpen(false)} aria-label={t('Close')}>×</button>
       </Modal>
 
       <DeleteGameModal

@@ -3,8 +3,8 @@ import { inboxApi, resources, settingsApi } from '@/services/admin'
 import { isBusyError } from '@/lib/errors/appError'
 import { paths } from '@/app/router/paths'
 
-/** Needed before the shell feels usable. */
-export const CRITICAL_KEYS = ['categories', 'games', 'topics']
+/** Needed before the shell feels usable. Catalog loads on-demand per route. */
+export const CRITICAL_KEYS = []
 
 /** Heavy lists — only load when the route needs them. */
 export const DEFERRED_KEYS = ['transactions', 'activity', 'media', 'notifications', 'tickets', 'appUsers']

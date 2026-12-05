@@ -157,7 +157,10 @@ export function ContentProvider({ children }) {
     const timer = setInterval(async () => {
       try {
         const unreadCount = await inboxApi.unreadCount()
-        setStore((prev) => ({ ...prev, unreadCount }))
+        // Same reference when unchanged — avoids full admin tree re-render.
+        setStore((prev) =>
+          prev.unreadCount === unreadCount ? prev : { ...prev, unreadCount },
+        )
       } catch {
         // Keep last count.
       }

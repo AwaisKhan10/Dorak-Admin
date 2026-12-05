@@ -15,8 +15,8 @@ import { CHALLENGE_TYPES } from '@/features/challenges/challengeTypes'
 
 function thumb(title, coverImage, image, video) {
   // Admin list shows the outside cover first (same as the app home tile).
-  if (coverImage) return <img src={coverImage} alt="" className="row-thumb" />
-  if (image) return <img src={image} alt="" className="row-thumb" />
+  if (coverImage) return <img src={coverImage} alt="" className="row-thumb" loading="lazy" decoding="async" />
+  if (image) return <img src={image} alt="" className="row-thumb" loading="lazy" decoding="async" />
   if (video) return <span className="row-thumb row-thumb-fallback">▶</span>
   return <span className="row-thumb row-thumb-fallback">{(title || '?').charAt(0)}</span>
 }

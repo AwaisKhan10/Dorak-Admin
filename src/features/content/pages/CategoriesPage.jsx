@@ -19,7 +19,7 @@ const filters = [
 ]
 
 function thumb(name, image) {
-  if (image) return <img src={image} alt="" className="row-thumb" />
+  if (image) return <img src={image} alt="" className="row-thumb" loading="lazy" decoding="async" />
   return <span className="row-thumb row-thumb-fallback">{name.charAt(0)}</span>
 }
 

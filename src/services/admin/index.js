@@ -33,8 +33,8 @@ export const challengesApi = {
     isPreparedChallengeBody(body) ? body : challengePayload(body),
   ),
   update: async (id, body) => {
-    // Toggle hide — no need to fetch the full document.
-    if (body.active === false && Object.keys(body).length === 1) {
+    // List Active/Inactive toggle — patch only that field.
+    if (typeof body.active === 'boolean' && Object.keys(body).length === 1) {
       return challengeResource.update(id, body)
     }
     // Form saves already run challengePayload; avoid extra GET before PATCH.

@@ -665,4 +665,9 @@ export const ar = {
   'Players open this screen inside the Dorak app when they tap the banner.':
     'عند نقر اللاعبين على اللافتة تُفتح هذه الشاشة داخل تطبيق دوراك.',
   Lineups: 'التشكيلات',
+  'Edit challenge': 'تعديل التحدي',
+  'Challenge activated': 'تم تفعيل التحدي',
+  'Challenge deactivated': 'تم إلغاء تفعيل التحدي',
+  'Unable to update challenge status': 'تعذر تحديث حالة التحدي',
+  'No challenges added yet.': 'لم تُضف تحديات بعد.',
 }

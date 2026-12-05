@@ -1,9 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { getToken, readSession, writeSession } from '@/lib/api/session'
 import { loginRequest, logoutRequest, restoreSession } from '@/features/auth/api/authApi'
-import { registerAdminPush, unregisterAdminPush } from '@/services/fcm/webPush'
 
 const AuthContext = createContext(null)
+
+async function loadWebPush() {
+  return import('@/services/fcm/webPush')
+}
 
 export function AuthProvider({ children }) {
   const [admin, setAdmin] = useState(() => (getToken() ? readSession() : null))
@@ -21,7 +24,11 @@ export function AuthProvider({ children }) {
       .then((nextAdmin) => {
         if (cancelled) return
         setAdmin(nextAdmin)
-        if (nextAdmin) registerAdminPush().catch(() => {})
+        if (nextAdmin) {
+          loadWebPush()
+            .then(({ registerAdminPush }) => registerAdminPush())
+            .catch(() => {})
+        }
       })
       .finally(() => {
         if (!cancelled) setInitializing(false)
@@ -38,7 +45,9 @@ export function AuthProvider({ children }) {
       const nextAdmin = await loginRequest(credentials)
       writeSession(nextAdmin)
       setAdmin(nextAdmin)
-      registerAdminPush().catch(() => {})
+      loadWebPush()
+        .then(({ registerAdminPush }) => registerAdminPush())
+        .catch(() => {})
       return nextAdmin
     } finally {
       setLoading(false)
@@ -46,7 +55,12 @@ export function AuthProvider({ children }) {
   }, [])
 
   const logout = useCallback(async () => {
-    await unregisterAdminPush()
+    try {
+      const { unregisterAdminPush } = await loadWebPush()
+      await unregisterAdminPush()
+    } catch {
+      // Ignore push cleanup failures on logout.
+    }
     await logoutRequest()
     setAdmin(null)
   }, [])
