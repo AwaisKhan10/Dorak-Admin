@@ -4,7 +4,11 @@ import { Button } from '@/components/ui/Button'
 import { Toggle } from '@/components/ui/Toggle'
 import { ContextBar } from '@/components/ui/ContextBar'
 import { usePageHeader } from '@/components/layout/pageHeader'
-import { ChallengeBody, emptyVariation } from '@/features/challenges/components/ChallengeBody'
+import { ChallengeBody, emptyVariation, seedVariation } from '@/features/challenges/components/ChallengeBody'
+import { Modal } from '@/components/ui/Modal'
+import { Label } from '@/components/ui/Label'
+import { Tx } from '@/components/ui/Tx'
+import { useLocale } from '@/i18n/locale'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { createId } from '@/features/content/data/store'
@@ -78,6 +82,8 @@ function normalizeVariation(item = {}) {
     ...emptyVariation(),
     ...editable,
     id: item.id || createId('var'),
+    name: contentText(item.name || editable.name || ''),
+    active: item.active !== false,
     open: item.open !== false,
     content1Type: editable.content1Type || item.content1Type || 'Text',
     content1: editable.content1,
@@ -299,15 +305,20 @@ export function ChallengeFormPage() {
     return games.find((item) => String(item.id) === String(record.gameId))?.name || ''
   }
 
+  const { t } = useLocale()
   const [form, setForm] = useState(() => formFromExisting(existing, seed, gameNameFor(existing)))
   const [remote, setRemote] = useState(null)
   const [remoteFailed, setRemoteFailed] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [addQuestionOpen, setAddQuestionOpen] = useState(false)
+  const [pendingQuestionName, setPendingQuestionName] = useState('')
+  const [questionNameError, setQuestionNameError] = useState('')
   const [validationError, setValidationError] = useState('')
   const [dirty, setDirty] = useState(false)
   const [saving, persist] = usePersist()
   const seededFor = useRef(existing ? challengeId : null)
   const savedSnapshot = useRef(JSON.stringify(formFromExisting(existing, seed, gameNameFor(existing))))
+  const questionNameRef = useRef(null)
 
   useEffect(() => {
     seededFor.current = null
@@ -385,6 +396,7 @@ export function ChallengeFormPage() {
   const selectedGame = games.find((game) => String(game.id) === String(form.gameId))
   const selectedCategory = categories.find((category) => String(category.id) === String(form.categoryId))
   const layout = form.challengeType ? layoutForChallengeType(form.challengeType) : ''
+  const canAddQuestions = layout === 'variations'
   const listPath = form.gameId
     ? `${paths.challenges}?game=${form.gameId}${form.categoryId ? `&category=${form.categoryId}` : ''}`
     : paths.challenges
@@ -393,6 +405,55 @@ export function ChallengeFormPage() {
     () => form.categoryId && form.gameId && form.challengeType,
     [form.categoryId, form.challengeType, form.gameId],
   )
+
+  useEffect(() => {
+    if (!addQuestionOpen) return undefined
+    const timer = window.setTimeout(() => questionNameRef.current?.focus(), 40)
+    return () => window.clearTimeout(timer)
+  }, [addQuestionOpen])
+
+  function closeAddQuestion() {
+    setAddQuestionOpen(false)
+    setPendingQuestionName('')
+    setQuestionNameError('')
+  }
+
+  function confirmAddQuestion(event) {
+    event?.preventDefault?.()
+    const name = pendingQuestionName.trim()
+    if (!name) {
+      setQuestionNameError(t('Enter a question name'))
+      questionNameRef.current?.focus()
+      return
+    }
+    const challengeType = form.challengeType || ''
+    const next = seedVariation(form.variations || [], {
+      name,
+      hideModes: [
+        'True or False',
+        'Multiple Choice',
+        'Situations',
+        'Audio Challenge',
+        'Video Challenge',
+        'Image Challenge',
+      ].includes(challengeType),
+      lockContentType: challengeType === 'Image Challenge'
+        ? 'Image'
+        : challengeType === 'Video Challenge'
+          ? 'Video'
+          : challengeType === 'Audio Challenge'
+            ? 'Audio'
+            : '',
+      lockAnswerType: challengeType === 'Image Challenge'
+        ? 'Image'
+        : challengeType === 'Video Challenge'
+          ? 'Video'
+          : '',
+    })
+    setForm((prev) => ({ ...prev, variations: [...(prev.variations || []), next] }))
+    setDirty(true)
+    closeAddQuestion()
+  }
   const challengesLoading = isResourceLoading('challenges', challenges)
   const record = existing || remote
 
@@ -468,6 +529,15 @@ export function ChallengeFormPage() {
             <Button variant="ghost" type="button" onClick={() => navigate(listPath)}>
               Cancel
             </Button>
+            {canAddQuestions ? (
+              <Button type="button" variant="ghost" onClick={() => {
+                setPendingQuestionName('')
+                setQuestionNameError('')
+                setAddQuestionOpen(true)
+              }}>
+                + Add More
+              </Button>
+            ) : null}
             <Button type="submit" loading={saving} disabled={!canSave}>
               {saving ? 'Submitting...' : 'Submit'}
             </Button>
@@ -496,6 +566,30 @@ export function ChallengeFormPage() {
           navigate(listPath)
         }}
       />
+
+      <Modal open={addQuestionOpen} onClose={closeAddQuestion} className="add-question-modal">
+        <h2><Tx>Add question</Tx></h2>
+        <p><Tx>Give this question a clear name so you can find it later.</Tx></p>
+        <form className="add-question-form" onSubmit={confirmAddQuestion}>
+          <Label>Question name</Label>
+          <input
+            ref={questionNameRef}
+            className="field cream-field"
+            placeholder="e.g. Easy opener, Round 2…"
+            value={pendingQuestionName}
+            onChange={(event) => {
+              setPendingQuestionName(event.target.value)
+              if (questionNameError) setQuestionNameError('')
+            }}
+          />
+          {questionNameError ? <p role="alert" className="form-error">{questionNameError}</p> : null}
+          <div className="add-question-actions">
+            <Button type="button" variant="ghost" onClick={closeAddQuestion}>Cancel</Button>
+            <Button type="submit">Add More</Button>
+          </div>
+        </form>
+        <button type="button" className="modal-x" onClick={closeAddQuestion} aria-label={t('Close')}>×</button>
+      </Modal>
     </form>
   )
 }

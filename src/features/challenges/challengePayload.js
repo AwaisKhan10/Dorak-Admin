@@ -63,6 +63,7 @@ export function challengePayload(form, layout = 'variations') {
     supportedModes: ['Standard Q&A'],
     active: true,
     ...extra,
+    name: contentText(extra.name),
   })
   let variations = (form.variations || []).map(normalizeVariation)
   // Image / Video challenges always store answer media for Show Answer in the app.
@@ -180,6 +181,7 @@ export function challengePayload(form, layout = 'variations') {
     const note = contentText(answerNote)
     const row = {
       type: item.type || 'standard',
+      name: contentText(item.name),
       content1Type: item.content1Type || 'Text',
       content1: item.content1,
       content2Type: item.content2Type || 'Text',

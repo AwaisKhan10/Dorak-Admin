@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { Dropzone } from '@/components/ui/Dropzone'
 import { TextArea, TextField } from '@/components/ui/Fields'
 import { PillGroup } from '@/components/ui/PillGroup'
+import { Toggle } from '@/components/ui/Toggle'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { createId } from '@/features/content/data/store'
 
@@ -14,10 +15,12 @@ const answerTypes = ['Text', 'Image', 'Video']
 const gameModes = ['Standard Q&A', 'True or False', 'Multiple Choice', 'Situations']
 const noWordTypes = ['Movie', 'Series', 'Play', 'Song']
 
-export function emptyVariation() {
+export function emptyVariation(seed = {}) {
   return {
     id: createId('var'),
+    name: 'Question 1',
     open: true,
+    active: true,
     type: 'standard',
     content1Type: 'Text',
     content1: '',
@@ -30,7 +33,34 @@ export function emptyVariation() {
     options: ['', '', '', ''],
     supportedModes: ['Standard Q&A'],
     mode: 'Standard Q&A',
+    ...seed,
   }
+}
+
+/** Build a new question card, inheriting mode locks from the first variation. */
+export function seedVariation(variations = [], {
+  name = '',
+  lockContentType = '',
+  lockAnswerType = '',
+  hideModes = false,
+} = {}) {
+  const base = emptyVariation({
+    name: String(name || '').trim() || `Question ${(variations?.length || 0) + 1}`,
+    active: true,
+    open: true,
+  })
+  if (lockContentType) base.content1Type = lockContentType
+  if (lockAnswerType) base.answerType = lockAnswerType
+  const seed = variations[0]
+  if (hideModes && seed) {
+    base.supportedModes = Array.isArray(seed.supportedModes) ? [...seed.supportedModes] : [seed.mode || 'Standard Q&A']
+    base.mode = seed.mode || base.supportedModes[0]
+    base.type = seed.type || 'standard'
+    if (Array.isArray(seed.options)) base.options = ['', '', '', '']
+    if (seed.answerType) base.answerType = seed.answerType
+  }
+  if (lockAnswerType) base.answerType = lockAnswerType
+  return base
 }
 
 function toggleMode(modes, mode) {
@@ -86,20 +116,13 @@ export function VariationFields({
     update(id, { options })
   }
 
-  function makeVariation() {
-    const base = emptyVariation()
-    if (lockContentType) base.content1Type = lockContentType
-    if (lockAnswerType) base.answerType = lockAnswerType
-    const seed = variations[0]
-    if (hideModes && seed) {
-      base.supportedModes = Array.isArray(seed.supportedModes) ? [...seed.supportedModes] : [seed.mode || 'Standard Q&A']
-      base.mode = seed.mode || base.supportedModes[0]
-      base.type = seed.type || 'standard'
-      if (Array.isArray(seed.options)) base.options = ['', '', '', '']
-      if (seed.answerType) base.answerType = seed.answerType
-    }
-    if (lockAnswerType) base.answerType = lockAnswerType
-    return base
+  function makeVariation(name = '') {
+    return seedVariation(variations, {
+      name,
+      lockContentType,
+      lockAnswerType,
+      hideModes,
+    })
   }
 
   const allIds = variations.map((item) => item.id)
@@ -120,7 +143,7 @@ export function VariationFields({
   function confirmBulkDelete() {
     const keep = variations.filter((item) => !selectedSet.has(item.id))
     // Always keep at least one content item.
-    onChange(keep.length ? keep : [makeVariation()])
+    onChange(keep.length ? keep : [makeVariation('Question 1')])
     setSelectedIds([])
     setConfirmDelete(false)
   }
@@ -154,9 +177,6 @@ export function VariationFields({
               <Trash2 size={16} /> Delete ({selectedIds.length})
             </Button>
           ) : null}
-          <button type="button" className="text-link" onClick={() => onChange([...variations, makeVariation()])}>
-            + Add More
-          </button>
         </div>
       </div>
       {answerMediaHint ? <p className="field-hint">{answerMediaHint}</p> : null}
@@ -170,7 +190,8 @@ export function VariationFields({
         const answerIsImage = String(answerType).toLowerCase().includes('image')
         const answerIsVideo = String(answerType).toLowerCase().includes('video')
         const answerIsMedia = answerIsImage || answerIsVideo
-        const showItemLabel = variations.length > 1
+        const itemName = String(item.name || '').trim() || `Question ${index + 1}`
+        const isActive = item.active !== false
         const isChecked = selectedSet.has(item.id)
         return (
           <div key={item.id} className={isChecked ? 'variation-card is-selected' : 'variation-card'}>
@@ -183,9 +204,14 @@ export function VariationFields({
                     onChange={() => toggleOne(item.id)}
                   />
                 ) : null}
-                <strong>{showItemLabel ? `Item ${index + 1}` : 'Content'}</strong>
+                <strong>{itemName}</strong>
               </label>
-              <div className="icon-row">
+              <div className="icon-row variation-card-actions">
+                <Toggle
+                  checked={isActive}
+                  onChange={(active) => update(item.id, { active })}
+                  label={isActive ? 'Active' : 'Inactive'}
+                />
                 <button type="button" className="icon-btn ghost" onClick={() => update(item.id, { open: !item.open })}>
                   <ChevronUp size={16} className={item.open ? '' : 'chevron'} />
                 </button>
@@ -197,7 +223,7 @@ export function VariationFields({
                       setSelectedIds([item.id])
                       setConfirmDelete(true)
                     }}
-                    aria-label={`Delete item ${index + 1}`}
+                    aria-label={`Delete ${itemName}`}
                   >
                     <Trash2 size={16} />
                   </button>
@@ -206,6 +232,15 @@ export function VariationFields({
             </div>
             {item.open ? (
               <>
+                <div className="content-block">
+                  <span className="field-label"><Tx>Question name</Tx></span>
+                  <TextField
+                    className="cream-field"
+                    placeholder="e.g. Round opener, Easy Q1…"
+                    value={item.name || ''}
+                    onChange={(event) => update(item.id, { name: event.target.value })}
+                  />
+                </div>
                 <div className="content-block">
                   <span className="field-label">{playLabel}</span>
                   {lockContentType ? (
