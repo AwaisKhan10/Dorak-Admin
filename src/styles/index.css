@@ -1556,10 +1556,48 @@ button {
   flex-wrap: wrap;
 }
 
-.challenge-top-actions .challenge-add-more-btn:hover:not(:disabled) {
+.challenge-top-actions .challenge-add-more-btn:hover:not(:disabled),
+.challenge-top-actions .challenge-cancel-btn:hover:not(:disabled) {
   background: var(--purple);
   border-color: var(--purple);
   color: var(--white);
+}
+
+.challenge-top-actions .challenge-delete-btn:hover:not(:disabled) {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--white);
+}
+
+.context-difficulty {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 120px;
+}
+
+.context-difficulty-input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  padding: 0;
+  outline: none;
+}
+
+.context-difficulty-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.context-difficulty-pills .choice-pill {
+  padding: 2px 8px;
+  font-size: 11px;
+  min-height: 24px;
 }
 
 .challenge-top-actions .field-label {

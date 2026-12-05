@@ -522,18 +522,54 @@ export function ChallengeFormPage() {
             selectedCategory ? { eyebrow: 'Category', label: selectedCategory.name } : null,
             selectedGame ? { eyebrow: 'Game', label: selectedGame.name } : null,
             form.challengeType ? { eyebrow: 'Challenge type', label: form.challengeType } : null,
-            form.difficulty ? { eyebrow: 'Difficulty', label: String(form.difficulty) } : null,
+            {
+              eyebrow: 'Difficulty',
+              label: String(form.difficulty || ''),
+              control: (
+                <div className="context-difficulty">
+                  <input
+                    className="context-difficulty-input"
+                    value={form.difficulty || ''}
+                    onChange={(event) => update({ difficulty: event.target.value })}
+                    placeholder="200"
+                    aria-label={t('Difficulty')}
+                  />
+                  <div className="context-difficulty-pills">
+                    {['200', '400', '600'].map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        className={String(form.difficulty) === value ? 'choice-pill is-on' : 'choice-pill'}
+                        onClick={() => update({ difficulty: value })}
+                      >
+                        {value}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ),
+            },
           ].filter(Boolean)}
           actions={(
             <div className="challenge-top-actions">
               <span className="field-label">Status</span>
               <Toggle checked={form.active} onChange={(active) => update({ active })} label="Active" />
               {isEdit ? (
-                <Button variant="danger-ghost" type="button" onClick={() => setDeleteOpen(true)}>
+                <Button
+                  variant="danger-ghost"
+                  type="button"
+                  className="challenge-delete-btn"
+                  onClick={() => setDeleteOpen(true)}
+                >
                   Delete
                 </Button>
               ) : null}
-              <Button variant="ghost" type="button" onClick={() => navigate(listPath)}>
+              <Button
+                variant="ghost"
+                type="button"
+                className="challenge-cancel-btn"
+                onClick={() => navigate(listPath)}
+              >
                 Cancel
               </Button>
               {canAddQuestions ? (
