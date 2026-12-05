@@ -1,13 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Tx } from '@/components/ui/Tx'
 import { Label } from '@/components/ui/Label'
 import { ChevronUp, GripVertical, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Dropzone } from '@/components/ui/Dropzone'
 import { TextArea, TextField } from '@/components/ui/Fields'
-import { Modal } from '@/components/ui/Modal'
 import { PillGroup } from '@/components/ui/PillGroup'
-import { Toggle } from '@/components/ui/Toggle'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { createId } from '@/features/content/data/store'
 
@@ -16,12 +14,10 @@ const answerTypes = ['Text', 'Image', 'Video']
 const gameModes = ['Standard Q&A', 'True or False', 'Multiple Choice', 'Situations']
 const noWordTypes = ['Movie', 'Series', 'Play', 'Song']
 
-export function emptyVariation(seed = {}) {
+export function emptyVariation() {
   return {
     id: createId('var'),
-    name: 'Question 1',
     open: true,
-    active: true,
     type: 'standard',
     content1Type: 'Text',
     content1: '',
@@ -34,7 +30,6 @@ export function emptyVariation(seed = {}) {
     options: ['', '', '', ''],
     supportedModes: ['Standard Q&A'],
     mode: 'Standard Q&A',
-    ...seed,
   }
 }
 
@@ -77,16 +72,6 @@ export function VariationFields({
 }) {
   const [selectedIds, setSelectedIds] = useState([])
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const [nameDialogOpen, setNameDialogOpen] = useState(false)
-  const [pendingName, setPendingName] = useState('')
-  const [nameError, setNameError] = useState('')
-  const nameInputRef = useRef(null)
-
-  useEffect(() => {
-    if (!nameDialogOpen) return undefined
-    const timer = window.setTimeout(() => nameInputRef.current?.focus(), 40)
-    return () => window.clearTimeout(timer)
-  }, [nameDialogOpen])
 
   function update(id, patch) {
     onChange(variations.map((item) => (item.id === id ? { ...item, ...patch } : item)))
@@ -101,12 +86,8 @@ export function VariationFields({
     update(id, { options })
   }
 
-  function makeVariation(name = '') {
-    const base = emptyVariation({
-      name: String(name || '').trim(),
-      active: true,
-      open: true,
-    })
+  function makeVariation() {
+    const base = emptyVariation()
     if (lockContentType) base.content1Type = lockContentType
     if (lockAnswerType) base.answerType = lockAnswerType
     const seed = variations[0]
@@ -119,26 +100,6 @@ export function VariationFields({
     }
     if (lockAnswerType) base.answerType = lockAnswerType
     return base
-  }
-
-  function openAddDialog() {
-    setPendingName('')
-    setNameError('')
-    setNameDialogOpen(true)
-  }
-
-  function confirmAddQuestion(event) {
-    event?.preventDefault?.()
-    const name = pendingName.trim()
-    if (!name) {
-      setNameError('Enter a question name')
-      nameInputRef.current?.focus()
-      return
-    }
-    onChange([...variations, makeVariation(name)])
-    setNameDialogOpen(false)
-    setPendingName('')
-    setNameError('')
   }
 
   const allIds = variations.map((item) => item.id)
@@ -159,7 +120,7 @@ export function VariationFields({
   function confirmBulkDelete() {
     const keep = variations.filter((item) => !selectedSet.has(item.id))
     // Always keep at least one content item.
-    onChange(keep.length ? keep : [makeVariation('Question 1')])
+    onChange(keep.length ? keep : [makeVariation()])
     setSelectedIds([])
     setConfirmDelete(false)
   }
@@ -187,15 +148,15 @@ export function VariationFields({
             </label>
           ) : null}
         </div>
-        <div className="icon-row challenge-add-actions">
+        <div className="icon-row">
           {someSelected ? (
             <Button type="button" variant="danger-ghost" onClick={() => setConfirmDelete(true)}>
               <Trash2 size={16} /> Delete ({selectedIds.length})
             </Button>
           ) : null}
-          <Button type="button" onClick={openAddDialog}>
+          <button type="button" className="text-link" onClick={() => onChange([...variations, makeVariation()])}>
             + Add More
-          </Button>
+          </button>
         </div>
       </div>
       {answerMediaHint ? <p className="field-hint">{answerMediaHint}</p> : null}
@@ -209,8 +170,7 @@ export function VariationFields({
         const answerIsImage = String(answerType).toLowerCase().includes('image')
         const answerIsVideo = String(answerType).toLowerCase().includes('video')
         const answerIsMedia = answerIsImage || answerIsVideo
-        const itemName = String(item.name || '').trim() || `Question ${index + 1}`
-        const isActive = item.active !== false
+        const showItemLabel = variations.length > 1
         const isChecked = selectedSet.has(item.id)
         return (
           <div key={item.id} className={isChecked ? 'variation-card is-selected' : 'variation-card'}>
@@ -223,14 +183,9 @@ export function VariationFields({
                     onChange={() => toggleOne(item.id)}
                   />
                 ) : null}
-                <strong>{itemName}</strong>
+                <strong>{showItemLabel ? `Item ${index + 1}` : 'Content'}</strong>
               </label>
-              <div className="icon-row variation-card-actions">
-                <Toggle
-                  checked={isActive}
-                  onChange={(active) => update(item.id, { active })}
-                  label={isActive ? 'Active' : 'Inactive'}
-                />
+              <div className="icon-row">
                 <button type="button" className="icon-btn ghost" onClick={() => update(item.id, { open: !item.open })}>
                   <ChevronUp size={16} className={item.open ? '' : 'chevron'} />
                 </button>
@@ -242,7 +197,7 @@ export function VariationFields({
                       setSelectedIds([item.id])
                       setConfirmDelete(true)
                     }}
-                    aria-label={`Delete ${itemName}`}
+                    aria-label={`Delete item ${index + 1}`}
                   >
                     <Trash2 size={16} />
                   </button>
@@ -251,15 +206,6 @@ export function VariationFields({
             </div>
             {item.open ? (
               <>
-                <div className="content-block">
-                  <span className="field-label">Question name</span>
-                  <TextField
-                    className="cream-field"
-                    placeholder="e.g. Round opener, Easy Q1…"
-                    value={item.name || ''}
-                    onChange={(event) => update(item.id, { name: event.target.value })}
-                  />
-                </div>
                 <div className="content-block">
                   <span className="field-label">{playLabel}</span>
                   {lockContentType ? (
@@ -405,59 +351,6 @@ export function VariationFields({
         onCancel={() => setConfirmDelete(false)}
         onConfirm={confirmBulkDelete}
       />
-
-      <Modal
-        open={nameDialogOpen}
-        onClose={() => {
-          setNameDialogOpen(false)
-          setPendingName('')
-          setNameError('')
-        }}
-        className="add-question-modal"
-      >
-        <h2><Tx>Add question</Tx></h2>
-        <p><Tx>Give this question a clear name so you can find it later.</Tx></p>
-        <form className="add-question-form" onSubmit={confirmAddQuestion}>
-          <Label>Question name</Label>
-          <input
-            ref={nameInputRef}
-            className="field cream-field"
-            placeholder="e.g. Easy opener, Round 2…"
-            value={pendingName}
-            onChange={(event) => {
-              setPendingName(event.target.value)
-              if (nameError) setNameError('')
-            }}
-          />
-          {nameError ? <p role="alert" className="form-error">{nameError}</p> : null}
-          <div className="add-question-actions">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => {
-                setNameDialogOpen(false)
-                setPendingName('')
-                setNameError('')
-              }}
-            >
-              Cancel
-            </Button>
-            <Button type="submit">Add More</Button>
-          </div>
-        </form>
-        <button
-          type="button"
-          className="modal-x"
-          onClick={() => {
-            setNameDialogOpen(false)
-            setPendingName('')
-            setNameError('')
-          }}
-          aria-label="Close"
-        >
-          ×
-        </button>
-      </Modal>
     </section>
   )
 }

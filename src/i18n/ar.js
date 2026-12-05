@@ -643,11 +643,6 @@ export const ar = {
   'Used in {{count}} challenges': 'مستخدم في {{count}} تحديات',
   'Edit Name': 'تعديل الاسم',
   'Add More': 'إضافة المزيد',
-  'Add question': 'إضافة سؤال',
-  'Give this question a clear name so you can find it later.':
-    'أعطِ هذا السؤال اسماً واضحاً حتى يسهل العثور عليه لاحقاً.',
-  'Question name': 'اسم السؤال',
-  'Enter a question name': 'أدخل اسم السؤال',
   'Add step': 'إضافة خطوة',
   '+ Add More': 'إضافة المزيد',
   '+ Add step': '+ إضافة خطوة',
