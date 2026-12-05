@@ -78,6 +78,8 @@ function normalizeVariation(item = {}) {
     ...emptyVariation(),
     ...editable,
     id: item.id || createId('var'),
+    name: contentText(item.name || editable.name || ''),
+    active: item.active !== false,
     open: item.open !== false,
     content1Type: editable.content1Type || item.content1Type || 'Text',
     content1: editable.content1,
