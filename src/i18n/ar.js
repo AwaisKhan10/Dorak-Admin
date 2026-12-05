@@ -662,4 +662,7 @@ export const ar = {
   'Coupon redemptions': 'استرداد القسائم',
   '{{title}} will appear once enough sessions are recorded.':
     'ستظهر {{title}} بعد تسجيل عدد كافٍ من الجلسات.',
+  'Players open this screen inside the Dorak app when they tap the banner.':
+    'عند نقر اللاعبين على اللافتة تُفتح هذه الشاشة داخل تطبيق دوراك.',
+  Lineups: 'التشكيلات',
 }

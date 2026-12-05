@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Tx } from '@/components/ui/Tx'
 import { Label } from '@/components/ui/Label'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
@@ -16,6 +16,24 @@ const INTERNAL_LINKS = {
   Store: 'store',
   Home: 'home',
   Seasons: 'seasons',
+  Lineups: 'lineups',
+}
+
+const INTERNAL_DESTINATIONS = [
+  'Rounds purchase page',
+  'Store',
+  'Home',
+  'Seasons',
+  'Lineups',
+]
+
+const LINK_TO_DESTINATION = {
+  store: 'Rounds purchase page',
+  rounds: 'Rounds purchase page',
+  home: 'Home',
+  seasons: 'Seasons',
+  lineup: 'Lineups',
+  lineups: 'Lineups',
 }
 
 const emptyForm = {
@@ -25,9 +43,20 @@ const emptyForm = {
   image: null,
   destinationType: 'Internal page',
   destination: 'Rounds purchase page',
-  link: '',
+  link: 'store',
   type: 'Image',
   status: 'Active',
+}
+
+function normalizeInternalDestination(rawDestination = '', rawLink = '') {
+  const destination = String(rawDestination || '').trim()
+  const link = String(rawLink || '').trim().toLowerCase()
+  if (INTERNAL_LINKS[destination]) return destination
+  if (LINK_TO_DESTINATION[destination.toLowerCase()]) {
+    return LINK_TO_DESTINATION[destination.toLowerCase()]
+  }
+  if (LINK_TO_DESTINATION[link]) return LINK_TO_DESTINATION[link]
+  return destination || 'Rounds purchase page'
 }
 
 function resolveLink(form) {
@@ -35,8 +64,31 @@ function resolveLink(form) {
   if (form.destinationType === 'External URL') {
     return typed || String(form.destination || '').trim()
   }
-  if (typed) return typed
-  return INTERNAL_LINKS[form.destination] || ''
+  const destination = normalizeInternalDestination(form.destination, typed)
+  if (INTERNAL_LINKS[destination]) return INTERNAL_LINKS[destination]
+  const typedKey = typed.toLowerCase()
+  if (LINK_TO_DESTINATION[typedKey]) return typedKey
+  return typed || 'store'
+}
+
+function hydrateBanner(existing) {
+  const base = { ...emptyForm, ...(existing || {}) }
+  const isExternal = String(base.destinationType || '').toLowerCase().includes('external')
+  if (isExternal) {
+    return {
+      ...base,
+      destinationType: 'External URL',
+      link: String(base.link || base.destination || '').trim(),
+      destination: String(base.link || base.destination || '').trim(),
+    }
+  }
+  const destination = normalizeInternalDestination(base.destination, base.link)
+  return {
+    ...base,
+    destinationType: 'Internal page',
+    destination,
+    link: INTERNAL_LINKS[destination] || 'store',
+  }
 }
 
 export function BannerFormPage() {
@@ -45,9 +97,17 @@ export function BannerFormPage() {
   const navigate = useNavigate()
   const { banners, addBanner, updateBanner, deleteBanner, isResourceLoading, isLoaded } = useContent()
   const existing = banners.find((item) => item.id === bannerId)
-  const [form, setForm] = useState(() => ({ ...emptyForm, ...(existing || {}) }))
+  const [form, setForm] = useState(() => hydrateBanner(existing))
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [saving, persist] = usePersist()
+  const [hydratedId, setHydratedId] = useState(existing?.id || '')
+
+  useEffect(() => {
+    if (!existing?.id || hydratedId === existing.id) return
+    setForm(hydrateBanner(existing))
+    setHydratedId(existing.id)
+  }, [existing, hydratedId])
+
   const isExternal = form.destinationType === 'External URL'
   const canSave = useMemo(() => {
     if (!form.name.trim()) return false
@@ -55,7 +115,7 @@ export function BannerFormPage() {
       const link = String(form.link || form.destination || '').trim()
       return /^https?:\/\//i.test(link)
     }
-    return Boolean(form.destination)
+    return Boolean(normalizeInternalDestination(form.destination, form.link))
   }, [form, isExternal])
   const bannersLoading = isResourceLoading('banners', banners)
 
@@ -70,12 +130,16 @@ export function BannerFormPage() {
   async function handleSave(event) {
     event.preventDefault()
     if (!canSave || saving) return
-    const link = resolveLink(form)
+    const destination = isExternal
+      ? String(form.link || form.destination || '').trim()
+      : normalizeInternalDestination(form.destination, form.link)
+    const link = resolveLink({ ...form, destination })
     const payload = {
       ...form,
       name: form.name.trim(),
+      destinationType: isExternal ? 'External URL' : 'Internal page',
+      destination,
       link,
-      destination: isExternal ? link : form.destination,
     }
     await persist(
       () => (isEdit ? updateBanner(bannerId, payload) : addBanner(payload)),
@@ -118,10 +182,19 @@ export function BannerFormPage() {
               value={form.destinationType}
               onChange={(event) => {
                 const destinationType = event.target.value
+                if (destinationType === 'External URL') {
+                  update({
+                    destinationType,
+                    destination: '',
+                    link: '',
+                  })
+                  return
+                }
+                const destination = normalizeInternalDestination(form.destination, form.link)
                 update({
-                  destinationType,
-                  destination: destinationType === 'External URL' ? '' : (form.destination || 'Rounds purchase page'),
-                  link: destinationType === 'External URL' ? form.link : '',
+                  destinationType: 'Internal page',
+                  destination,
+                  link: INTERNAL_LINKS[destination] || 'store',
                 })
               }}
             >
@@ -142,18 +215,28 @@ export function BannerFormPage() {
           ) : (
             <div>
               <Label>Internal page</Label>
-              <SelectField value={form.destination} onChange={(event) => update({ destination: event.target.value, link: '' })}>
-                <Option>Rounds purchase page</Option>
-                <Option>Store</Option>
-                <Option>Home</Option>
-                <Option>Seasons</Option>
+              <SelectField
+                value={normalizeInternalDestination(form.destination, form.link)}
+                onChange={(event) => {
+                  const destination = event.target.value
+                  update({
+                    destination,
+                    link: INTERNAL_LINKS[destination] || '',
+                  })
+                }}
+              >
+                {INTERNAL_DESTINATIONS.map((item) => (
+                  <Option key={item}>{item}</Option>
+                ))}
               </SelectField>
             </div>
           )}
         </div>
         {isExternal ? (
           <p className="field-hint"><Tx>Must start with http:// or https:// so the app can open it.</Tx></p>
-        ) : null}
+        ) : (
+          <p className="field-hint"><Tx>Players open this screen inside the Dorak app when they tap the banner.</Tx></p>
+        )}
       </section>
       <div className="form-actions">
         {isEdit ? (
