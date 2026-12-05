@@ -46,24 +46,28 @@ export function ContentProvider({ children }) {
     setSyncError('')
     try {
       await loadAdminWorkspace((partial, errors, meta) => {
+        const loaded = meta?.loaded || []
         setStore((prev) => {
-          if (full) return partial
-          // Critical boot must not wipe route lists already loaded on demand.
-          return {
+          if (full) {
+            if (meta?.phase === 'critical' || meta?.phase === 'done') writeApiCache(partial)
+            return partial
+          }
+          // Only apply keys this boot wave actually fetched — never wipe
+          // on-demand lists with empty placeholders from an incomplete boot.
+          const next = {
             ...prev,
-            categories: partial.categories,
-            games: partial.games,
-            topics: partial.topics,
             settings: { ...prev.settings, ...partial.settings },
             unreadCount: partial.unreadCount ?? prev.unreadCount,
           }
+          if (loaded.includes('categories')) next.categories = partial.categories || []
+          if (loaded.includes('games')) next.games = partial.games || []
+          if (loaded.includes('topics')) next.topics = partial.topics || []
+          if (meta?.phase === 'critical' || meta?.phase === 'done') writeApiCache(next)
+          return next
         })
         if (meta?.ready) setReady(true)
         if (meta?.phase) setBootPhase(meta.phase)
-        if (meta?.loaded) markLoaded(meta.loaded)
-        if (meta?.phase === 'critical' || meta?.phase === 'done') {
-          writeApiCache(partial)
-        }
+        if (loaded.length) markLoaded(loaded)
         setSource('api')
         const visible = errors.filter((item) => !isBusyError(item))
         setSyncError(visible.slice(0, 2).join(' · '))
@@ -150,7 +154,12 @@ export function ContentProvider({ children }) {
       setStore(cached)
       setReady(true)
       setSource('cache')
-      markLoaded(['categories', 'games', 'topics', 'settings'])
+      // Only trust non-empty cached lists as loaded; empty cache must refetch.
+      const warm = ['settings']
+      if (Array.isArray(cached.categories) && cached.categories.length) warm.push('categories')
+      if (Array.isArray(cached.games) && cached.games.length) warm.push('games')
+      if (Array.isArray(cached.topics) && cached.topics.length) warm.push('topics')
+      markLoaded(warm)
     }
 
     reload({ full: false })

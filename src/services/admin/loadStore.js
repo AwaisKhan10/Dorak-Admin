@@ -3,13 +3,14 @@ import { inboxApi, resources, settingsApi } from '@/services/admin'
 import { isBusyError } from '@/lib/errors/appError'
 import { paths } from '@/app/router/paths'
 
-/** Needed before the shell feels usable. Catalog loads on-demand per route. */
-export const CRITICAL_KEYS = []
+/** Needed before the shell feels usable. */
+export const CRITICAL_KEYS = ['categories', 'games', 'topics']
 
 /** Heavy lists — only load when the route needs them. */
 export const DEFERRED_KEYS = ['transactions', 'activity', 'media', 'notifications', 'tickets', 'appUsers']
 
-const CACHE_KEY = 'dorak_admin_api_cache_v1'
+/** Bumped after empty critical boot could poison the local cache. */
+const CACHE_KEY = 'dorak_admin_api_cache_v2'
 
 const LIST_LIMITS = {
   transactions: 80,
