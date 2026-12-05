@@ -508,69 +508,79 @@ export function ChallengeFormPage() {
     })
   }
 
+  function openAddQuestion() {
+    setPendingQuestionName('')
+    setQuestionNameError('')
+    setAddQuestionOpen(true)
+  }
+
   return (
-    <form className="challenge-form" onSubmit={handleSubmit}>
-      <ContextBar
-        items={[
-          selectedCategory ? { eyebrow: 'Category', label: selectedCategory.name } : null,
-          selectedGame ? { eyebrow: 'Game', label: selectedGame.name } : null,
-          form.challengeType ? { eyebrow: 'Challenge type', label: form.challengeType } : null,
-          form.difficulty ? { eyebrow: 'Difficulty', label: String(form.difficulty) } : null,
-        ].filter(Boolean)}
-        actions={(
-          <div className="challenge-top-actions">
-            <span className="field-label">Status</span>
-            <Toggle checked={form.active} onChange={(active) => update({ active })} label="Active" />
-            {isEdit ? (
-              <Button variant="danger-ghost" type="button" onClick={() => setDeleteOpen(true)}>
-                Delete
+    <>
+      <form className="challenge-form" onSubmit={handleSubmit}>
+        <ContextBar
+          items={[
+            selectedCategory ? { eyebrow: 'Category', label: selectedCategory.name } : null,
+            selectedGame ? { eyebrow: 'Game', label: selectedGame.name } : null,
+            form.challengeType ? { eyebrow: 'Challenge type', label: form.challengeType } : null,
+            form.difficulty ? { eyebrow: 'Difficulty', label: String(form.difficulty) } : null,
+          ].filter(Boolean)}
+          actions={(
+            <div className="challenge-top-actions">
+              <span className="field-label">Status</span>
+              <Toggle checked={form.active} onChange={(active) => update({ active })} label="Active" />
+              {isEdit ? (
+                <Button variant="danger-ghost" type="button" onClick={() => setDeleteOpen(true)}>
+                  Delete
+                </Button>
+              ) : null}
+              <Button variant="ghost" type="button" onClick={() => navigate(listPath)}>
+                Cancel
               </Button>
-            ) : null}
-            <Button variant="ghost" type="button" onClick={() => navigate(listPath)}>
-              Cancel
-            </Button>
-            {canAddQuestions ? (
-              <Button type="button" variant="ghost" onClick={() => {
-                setPendingQuestionName('')
-                setQuestionNameError('')
-                setAddQuestionOpen(true)
-              }}>
-                + Add More
+              {canAddQuestions ? (
+                <Button type="button" variant="ghost" onClick={openAddQuestion}>
+                  + Add More
+                </Button>
+              ) : null}
+              <Button type="submit" loading={saving} disabled={!canSave}>
+                {saving ? 'Submitting...' : 'Submit'}
               </Button>
-            ) : null}
-            <Button type="submit" loading={saving} disabled={!canSave}>
-              {saving ? 'Submitting...' : 'Submit'}
-            </Button>
-          </div>
+            </div>
+          )}
+        />
+
+        {form.challengeType ? (
+          <ChallengeBody
+            layout={layout}
+            form={form}
+            update={update}
+            challengeType={form.challengeType}
+            onAddMore={canAddQuestions ? openAddQuestion : undefined}
+          />
+        ) : (
+          <section className="challenge-type-empty">
+            <p>Go back and pick a challenge type + difficulty first, then continue here.</p>
+          </section>
         )}
-      />
+        {validationError ? <p role="alert" className="form-error">{validationError}</p> : null}
 
-      {form.challengeType ? (
-        <ChallengeBody layout={layout} form={form} update={update} challengeType={form.challengeType} />
-      ) : (
-        <section className="challenge-type-empty">
-          <p>Go back and pick a challenge type + difficulty first, then continue here.</p>
-        </section>
-      )}
-      {validationError ? <p role="alert" className="form-error">{validationError}</p> : null}
-
-      <DeleteGameModal
-        open={deleteOpen}
-        gameName={form.title || 'this challenge'}
-        title="Delete Challenge?"
-        message={`This will permanently delete '${form.title || 'this challenge'}'. This action cannot be undone.`}
-        confirmLabel="Delete Challenge"
-        onCancel={() => setDeleteOpen(false)}
-        onConfirm={() => {
-          deleteChallenge(challengeId)
-          navigate(listPath)
-        }}
-      />
+        <DeleteGameModal
+          open={deleteOpen}
+          gameName={form.title || 'this challenge'}
+          title="Delete Challenge?"
+          message={`This will permanently delete '${form.title || 'this challenge'}'. This action cannot be undone.`}
+          confirmLabel="Delete Challenge"
+          onCancel={() => setDeleteOpen(false)}
+          onConfirm={() => {
+            deleteChallenge(challengeId)
+            navigate(listPath)
+          }}
+        />
+      </form>
 
       <Modal open={addQuestionOpen} onClose={closeAddQuestion} className="add-question-modal">
         <h2><Tx>Add question</Tx></h2>
         <p><Tx>Give this question a clear name so you can find it later.</Tx></p>
-        <form className="add-question-form" onSubmit={confirmAddQuestion}>
+        <div className="add-question-form">
           <Label>Question name</Label>
           <input
             ref={questionNameRef}
@@ -581,15 +591,21 @@ export function ChallengeFormPage() {
               setPendingQuestionName(event.target.value)
               if (questionNameError) setQuestionNameError('')
             }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                confirmAddQuestion(event)
+              }
+            }}
           />
           {questionNameError ? <p role="alert" className="form-error">{questionNameError}</p> : null}
           <div className="add-question-actions">
             <Button type="button" variant="ghost" onClick={closeAddQuestion}>Cancel</Button>
-            <Button type="submit">Add More</Button>
+            <Button type="button" onClick={confirmAddQuestion}>Add More</Button>
           </div>
-        </form>
+        </div>
         <button type="button" className="modal-x" onClick={closeAddQuestion} aria-label={t('Close')}>×</button>
       </Modal>
-    </form>
+    </>
   )
 }
