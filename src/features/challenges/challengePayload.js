@@ -95,24 +95,43 @@ export function challengePayload(form, layout = 'variations') {
     variations = [variation(form.characterImage, form.characterName, { content1Type: 'Image' })]
   }
   if (layout === 'spot') {
-    const image1 = contentText(form.spotImage1)
-    const image2 = contentText(form.spotImage2)
-    const answer1 = contentText(form.spotAnswer1)
-    const answer2 = contentText(form.spotAnswer2)
-    const note = contentText(form.spotNote)
-    if (form.active !== false && (!image1 || !image2 || !answer1 || !answer2)) {
-      throw new Error('Spot the Differences needs 2 play images and 2 circled answer images.')
-    }
-    variations = [
-      variation(image1, answer1, {
+    const spotItems = Array.isArray(form.spotItems) && form.spotItems.length
+      ? form.spotItems
+      : [{
+          name: 'Question 1',
+          active: true,
+          spotImage1: form.spotImage1,
+          spotImage2: form.spotImage2,
+          spotAnswer1: form.spotAnswer1,
+          spotAnswer2: form.spotAnswer2,
+          spotNote: form.spotNote,
+        }]
+    variations = spotItems.map((item, index) => {
+      const image1 = contentText(item.spotImage1)
+      const image2 = contentText(item.spotImage2)
+      const answer1 = contentText(item.spotAnswer1)
+      const answer2 = contentText(item.spotAnswer2)
+      const note = contentText(item.spotNote)
+      return variation(image1, answer1, {
+        name: contentText(item.name) || `Question ${index + 1}`,
+        active: item.active !== false,
         content1Type: 'Image',
         content2Type: 'Image',
         content2: image2,
         answerType: 'Image',
         answerSecondary: answer2,
         answerNote: note || answer1,
-      }),
-    ]
+      })
+    })
+    if (form.active !== false) {
+      const playable = variations.filter((item) => item.active !== false)
+      if (!playable.length) throw new Error('Add at least one active Spot round.')
+      for (const item of playable) {
+        if (!item.content1 || !item.content2 || !item.answer || !contentText(item.answerSecondary)) {
+          throw new Error('Each active Spot round needs 2 play images and 2 circled answer images.')
+        }
+      }
+    }
   }
   if (layout === 'hints') {
     const hints = (form.hints || [])

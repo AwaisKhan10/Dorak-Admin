@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { Toggle } from '@/components/ui/Toggle'
 import { ContextBar } from '@/components/ui/ContextBar'
 import { usePageHeader } from '@/components/layout/pageHeader'
-import { ChallengeBody, emptyVariation, seedVariation } from '@/features/challenges/components/ChallengeBody'
+import { ChallengeBody, emptySpotItem, emptyVariation, seedVariation } from '@/features/challenges/components/ChallengeBody'
 import { Modal } from '@/components/ui/Modal'
 import { Label } from '@/components/ui/Label'
 import { Tx } from '@/components/ui/Tx'
@@ -51,6 +51,7 @@ function emptyForm(seed = {}) {
     spotAnswer1: '',
     spotAnswer2: '',
     spotNote: '',
+    spotItems: [emptySpotItem({ name: 'Question 1' })],
     answer: '',
     hints: [
       { text: '', pts: 600 },
@@ -126,24 +127,47 @@ function questionsFromExisting(existing, base) {
 }
 
 function spotFromExisting(existing) {
-  const first = Array.isArray(existing.variations) && existing.variations[0]
-    ? readVariation(existing.variations[0])
+  const listed = Array.isArray(existing.variations) && existing.variations.length
+    ? existing.variations.map((row, index) => {
+        const first = readVariation(row)
+        return emptySpotItem({
+          id: row.id || createId('spot'),
+          name: contentText(row.name || first.name) || `Question ${index + 1}`,
+          active: row.active !== false,
+          open: true,
+          spotImage1: first.content1 || '',
+          spotImage2: first.content2 || '',
+          spotAnswer1: first.answer || '',
+          spotAnswer2: first.answerSecondary || '',
+          spotNote: first.answerNote || '',
+        })
+      })
     : null
-  if (!first) {
+  if (listed?.length) {
+    const first = listed[0]
     return {
+      spotItems: listed,
+      spotImage1: first.spotImage1,
+      spotImage2: first.spotImage2,
+      spotAnswer1: first.spotAnswer1,
+      spotAnswer2: first.spotAnswer2,
+      spotNote: first.spotNote,
+    }
+  }
+  return {
+    spotItems: [emptySpotItem({
+      name: 'Question 1',
       spotImage1: existing.spotImage1 || '',
       spotImage2: existing.spotImage2 || '',
       spotAnswer1: existing.spotAnswer1 || '',
       spotAnswer2: existing.spotAnswer2 || '',
       spotNote: existing.spotNote || '',
-    }
-  }
-  return {
-    spotImage1: first.content1 || existing.spotImage1 || '',
-    spotImage2: first.content2 || existing.spotImage2 || '',
-    spotAnswer1: first.answer || existing.spotAnswer1 || '',
-    spotAnswer2: first.answerSecondary || existing.spotAnswer2 || '',
-    spotNote: first.answerNote || existing.spotNote || '',
+    })],
+    spotImage1: existing.spotImage1 || '',
+    spotImage2: existing.spotImage2 || '',
+    spotAnswer1: existing.spotAnswer1 || '',
+    spotAnswer2: existing.spotAnswer2 || '',
+    spotNote: existing.spotNote || '',
   }
 }
 
@@ -396,7 +420,7 @@ export function ChallengeFormPage() {
   const selectedGame = games.find((game) => String(game.id) === String(form.gameId))
   const selectedCategory = categories.find((category) => String(category.id) === String(form.categoryId))
   const layout = form.challengeType ? layoutForChallengeType(form.challengeType) : ''
-  const canAddQuestions = layout === 'variations'
+  const canAddQuestions = layout === 'variations' || layout === 'spot'
   const listPath = form.gameId
     ? `${paths.challenges}?game=${form.gameId}${form.categoryId ? `&category=${form.categoryId}` : ''}`
     : paths.challenges
@@ -424,6 +448,15 @@ export function ChallengeFormPage() {
     if (!name) {
       setQuestionNameError(t('Enter a question name'))
       questionNameRef.current?.focus()
+      return
+    }
+    if (layout === 'spot') {
+      setForm((prev) => ({
+        ...prev,
+        spotItems: [...(prev.spotItems || []), emptySpotItem({ name, active: true, open: true })],
+      }))
+      setDirty(true)
+      closeAddQuestion()
       return
     }
     const challengeType = form.challengeType || ''

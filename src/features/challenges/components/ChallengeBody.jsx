@@ -461,38 +461,115 @@ export function CharacterFields({ form, update }) {
   )
 }
 
+export function emptySpotItem(seed = {}) {
+  return {
+    id: createId('spot'),
+    name: 'Question 1',
+    open: true,
+    active: true,
+    spotImage1: '',
+    spotImage2: '',
+    spotAnswer1: '',
+    spotAnswer2: '',
+    spotNote: '',
+    ...seed,
+  }
+}
+
 export function SpotFields({ form, update }) {
+  const items = Array.isArray(form.spotItems) && form.spotItems.length
+    ? form.spotItems
+    : [emptySpotItem({
+      spotImage1: form.spotImage1 || '',
+      spotImage2: form.spotImage2 || '',
+      spotAnswer1: form.spotAnswer1 || '',
+      spotAnswer2: form.spotAnswer2 || '',
+      spotNote: form.spotNote || '',
+    })]
+
+  function setItems(next) {
+    update({ spotItems: next })
+  }
+
+  function patchItem(id, patch) {
+    setItems(items.map((item) => (item.id === id ? { ...item, ...patch } : item)))
+  }
+
   return (
     <section className="form-block">
       <div className="section-head">
         <h3><Tx>Spot the Differences</Tx></h3>
       </div>
       <p className="field-hint"><Tx>Players see the two clean images. When the answer is revealed, the circled pair is shown — same as the app.</Tx></p>
-      <div className="spot-grid">
-        <div className="white-card">
-          <Label>Play image 1</Label>
-          <Dropzone value={form.spotImage1} onChange={(spotImage1) => update({ spotImage1 })} label="+ Image A (no circles)" />
-        </div>
-        <div className="white-card">
-          <Label>Play image 2</Label>
-          <Dropzone value={form.spotImage2} onChange={(spotImage2) => update({ spotImage2 })} label="+ Image B (no circles)" />
-        </div>
-        <div className="white-card">
-          <Label>Answer image 1 (with circles)</Label>
-          <Dropzone value={form.spotAnswer1} onChange={(spotAnswer1) => update({ spotAnswer1 })} label="+ Circled answer A" />
-        </div>
-        <div className="white-card">
-          <Label>Answer image 2 (with circles)</Label>
-          <Dropzone value={form.spotAnswer2} onChange={(spotAnswer2) => update({ spotAnswer2 })} label="+ Circled answer B" />
-        </div>
-      </div>
-      <Label>Answer note (optional)</Label>
-      <TextField
-        className="cream-field"
-        placeholder="e.g. 3 differences"
-        value={form.spotNote || ''}
-        onChange={(event) => update({ spotNote: event.target.value })}
-      />
+      {items.map((item, index) => {
+        const itemName = String(item.name || '').trim() || `Question ${index + 1}`
+        const isActive = item.active !== false
+        return (
+          <div key={item.id} className="variation-card">
+            <div className="section-head">
+              <strong>{itemName}</strong>
+              <div className="icon-row variation-card-actions">
+                <Toggle
+                  checked={isActive}
+                  onChange={(active) => patchItem(item.id, { active })}
+                  label={isActive ? 'Active' : 'Inactive'}
+                />
+                <button type="button" className="icon-btn ghost" onClick={() => patchItem(item.id, { open: !item.open })}>
+                  <ChevronUp size={16} className={item.open ? '' : 'chevron'} />
+                </button>
+                {items.length > 1 ? (
+                  <button
+                    type="button"
+                    className="icon-btn ghost danger-icon"
+                    onClick={() => setItems(items.filter((row) => row.id !== item.id))}
+                    aria-label={`Delete ${itemName}`}
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                ) : null}
+              </div>
+            </div>
+            {item.open !== false ? (
+              <>
+                <div className="content-block">
+                  <span className="field-label"><Tx>Question name</Tx></span>
+                  <TextField
+                    className="cream-field"
+                    placeholder="e.g. Easy pair, Round 2…"
+                    value={item.name || ''}
+                    onChange={(event) => patchItem(item.id, { name: event.target.value })}
+                  />
+                </div>
+                <div className="spot-grid">
+                  <div className="white-card">
+                    <Label>Play image 1</Label>
+                    <Dropzone value={item.spotImage1} onChange={(spotImage1) => patchItem(item.id, { spotImage1 })} label="+ Image A (no circles)" />
+                  </div>
+                  <div className="white-card">
+                    <Label>Play image 2</Label>
+                    <Dropzone value={item.spotImage2} onChange={(spotImage2) => patchItem(item.id, { spotImage2 })} label="+ Image B (no circles)" />
+                  </div>
+                  <div className="white-card">
+                    <Label>Answer image 1 (with circles)</Label>
+                    <Dropzone value={item.spotAnswer1} onChange={(spotAnswer1) => patchItem(item.id, { spotAnswer1 })} label="+ Circled answer A" />
+                  </div>
+                  <div className="white-card">
+                    <Label>Answer image 2 (with circles)</Label>
+                    <Dropzone value={item.spotAnswer2} onChange={(spotAnswer2) => patchItem(item.id, { spotAnswer2 })} label="+ Circled answer B" />
+                  </div>
+                </div>
+                <Label>Answer note (optional)</Label>
+                <TextField
+                  className="cream-field"
+                  placeholder="e.g. 3 differences"
+                  value={item.spotNote || ''}
+                  onChange={(event) => patchItem(item.id, { spotNote: event.target.value })}
+                />
+              </>
+            ) : null}
+          </div>
+        )
+      })}
     </section>
   )
 }
