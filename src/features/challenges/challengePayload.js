@@ -82,17 +82,45 @@ export function challengePayload(form, layout = 'variations') {
     }))
   }
   if (layout === 'qr') {
-    variations = [variation(form.qrPrompt, form.qrAnswer, { content1Type: form.qrMode || 'Text' })]
+    const qrItems = Array.isArray(form.qrItems) && form.qrItems.length
+      ? form.qrItems
+      : [{ name: 'Question 1', active: true, qrMode: form.qrMode, qrPrompt: form.qrPrompt, qrAnswer: form.qrAnswer }]
+    variations = qrItems.map((item, index) => variation(item.qrPrompt, item.qrAnswer, {
+      name: contentText(item.name) || `Question ${index + 1}`,
+      active: item.active !== false,
+      content1Type: item.qrMode || 'Text',
+    }))
   }
   if (layout === 'ordering') {
-    const items = (form.items || []).map((item) => contentText(item.text))
-    variations = [variation(form.question, items.join(' → '), { options: items })]
-    if (form.active !== false && (items.length < 6 || items.some((item) => !item))) {
-      throw new Error('Ordering needs exactly 6 complete items (same as the app).')
+    const rounds = Array.isArray(form.orderingRounds) && form.orderingRounds.length
+      ? form.orderingRounds
+      : [{ name: 'Question 1', active: true, question: form.question, items: form.items }]
+    variations = rounds.map((round, index) => {
+      const items = (round.items || []).map((item) => contentText(item.text))
+      return variation(round.question, items.join(' → '), {
+        name: contentText(round.name) || `Question ${index + 1}`,
+        active: round.active !== false,
+        options: items,
+      })
+    })
+    if (form.active !== false) {
+      for (const round of variations.filter((item) => item.active !== false)) {
+        const options = Array.isArray(round.options) ? round.options : []
+        if (options.length < 6 || options.some((item) => !item)) {
+          throw new Error('Ordering needs exactly 6 complete items (same as the app).')
+        }
+      }
     }
   }
   if (layout === 'character') {
-    variations = [variation(form.characterImage, form.characterName, { content1Type: 'Image' })]
+    const characterItems = Array.isArray(form.characterItems) && form.characterItems.length
+      ? form.characterItems
+      : [{ name: 'Question 1', active: true, characterImage: form.characterImage, characterName: form.characterName }]
+    variations = characterItems.map((item, index) => variation(item.characterImage, item.characterName, {
+      name: contentText(item.name) || `Question ${index + 1}`,
+      active: item.active !== false,
+      content1Type: 'Image',
+    }))
   }
   if (layout === 'spot') {
     const spotItems = Array.isArray(form.spotItems) && form.spotItems.length
@@ -134,24 +162,50 @@ export function challengePayload(form, layout = 'variations') {
     }
   }
   if (layout === 'hints') {
-    const hints = (form.hints || [])
-      .map((hint) => (typeof hint === 'string' ? { text: contentText(hint) } : { ...hint, text: contentText(hint.text) }))
-      .filter((hint) => hint.text)
-    if (form.active !== false && hints.length < 2) throw new Error('Add at least two hints for Guess the Player.')
-    variations = [variation(contentText(form.title) || 'Guess the player', form.answer, { type: 'hints', hints })]
+    const rounds = Array.isArray(form.hintRounds) && form.hintRounds.length
+      ? form.hintRounds
+      : [{ name: 'Question 1', active: true, title: form.title, answer: form.answer, hints: form.hints }]
+    variations = rounds.map((round, index) => {
+      const hints = (round.hints || [])
+        .map((hint) => (typeof hint === 'string' ? { text: contentText(hint) } : { ...hint, text: contentText(hint.text) }))
+        .filter((hint) => hint.text)
+      return variation(contentText(round.title) || 'Guess the player', round.answer, {
+        name: contentText(round.name) || `Question ${index + 1}`,
+        active: round.active !== false,
+        type: 'hints',
+        hints,
+      })
+    })
+    if (form.active !== false) {
+      for (const round of variations.filter((item) => item.active !== false)) {
+        if (!Array.isArray(round.hints) || round.hints.length < 2) {
+          throw new Error('Add at least two hints for Guess the Player.')
+        }
+      }
+    }
   }
   if (layout === 'nowords') {
-    const bannedWords = contentText(form.bannedWords)
-    variations = [variation(form.title, form.answer, {
-      noWordsType: form.noWordsType || 'Movie',
-      ...(bannedWords ? { bannedWords } : {}),
-    })]
+    const nowordsItems = Array.isArray(form.nowordsItems) && form.nowordsItems.length
+      ? form.nowordsItems
+      : [{ name: 'Question 1', active: true, title: form.title, answer: form.answer, noWordsType: form.noWordsType, bannedWords: form.bannedWords }]
+    variations = nowordsItems.map((item, index) => {
+      const bannedWords = contentText(item.bannedWords)
+      return variation(item.title, item.answer, {
+        name: contentText(item.name) || `Question ${index + 1}`,
+        active: item.active !== false,
+        noWordsType: item.noWordsType || 'Movie',
+        ...(bannedWords ? { bannedWords } : {}),
+      })
+    })
   }
   if (layout === 'questions') {
     variations = (form.questions || [])
-      .map((item) => variation(item.prompt, item.answer))
+      .map((item, index) => variation(item.prompt, item.answer, {
+        name: contentText(item.name) || `Question ${index + 1}`,
+        active: item.active !== false,
+      }))
       .filter((item) => item.content1 && item.answer)
-    if (form.active !== false && variations.length < 2) {
+    if (form.active !== false && variations.filter((item) => item.active !== false).length < 2) {
       throw new Error('30 Seconds needs at least 2 questions with answers (same as the app).')
     }
   }

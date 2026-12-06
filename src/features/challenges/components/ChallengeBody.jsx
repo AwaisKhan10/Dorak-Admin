@@ -390,73 +390,302 @@ export function VariationFields({
   )
 }
 
-export function QrFields({ form, update }) {
+function RoundCard({ item, index, items, onPatch, onDelete, children }) {
+  const itemName = String(item.name || '').trim() || `Question ${index + 1}`
+  const isActive = item.active !== false
   return (
-    <section className="form-block white-card">
+    <div className="variation-card">
+      <div className="section-head">
+        <strong>{itemName}</strong>
+        <div className="icon-row variation-card-actions">
+          <Toggle
+            checked={isActive}
+            onChange={(active) => onPatch({ active })}
+            label={isActive ? 'Active' : 'Inactive'}
+          />
+          <button type="button" className="icon-btn ghost" onClick={() => onPatch({ open: !item.open })}>
+            <ChevronUp size={16} className={item.open ? '' : 'chevron'} />
+          </button>
+          {items.length > 1 ? (
+            <button type="button" className="icon-btn ghost danger-icon" onClick={onDelete} aria-label={`Delete ${itemName}`}>
+              <Trash2 size={16} />
+            </button>
+          ) : null}
+        </div>
+      </div>
+      {item.open !== false ? (
+        <>
+          <div className="content-block">
+            <span className="field-label"><Tx>Question name</Tx></span>
+            <TextField
+              className="cream-field"
+              placeholder="e.g. Easy opener, Round 2…"
+              value={item.name || ''}
+              onChange={(event) => onPatch({ name: event.target.value })}
+            />
+          </div>
+          {children}
+        </>
+      ) : null}
+    </div>
+  )
+}
+
+export function emptyQrItem(seed = {}) {
+  return {
+    id: createId('qr'),
+    name: 'Question 1',
+    open: true,
+    active: true,
+    qrMode: 'Text',
+    qrPrompt: '',
+    qrAnswer: '',
+    ...seed,
+  }
+}
+
+export function emptyOrderingRound(seed = {}) {
+  return {
+    id: createId('ord'),
+    name: 'Question 1',
+    open: true,
+    active: true,
+    question: '',
+    items: [
+      { id: createId('item'), text: '' },
+      { id: createId('item'), text: '' },
+      { id: createId('item'), text: '' },
+      { id: createId('item'), text: '' },
+      { id: createId('item'), text: '' },
+      { id: createId('item'), text: '' },
+    ],
+    ...seed,
+  }
+}
+
+export function emptyCharacterItem(seed = {}) {
+  return {
+    id: createId('char'),
+    name: 'Question 1',
+    open: true,
+    active: true,
+    characterImage: null,
+    characterName: '',
+    ...seed,
+  }
+}
+
+export function emptyHintsRound(seed = {}) {
+  return {
+    id: createId('hint'),
+    name: 'Question 1',
+    open: true,
+    active: true,
+    title: '',
+    answer: '',
+    hints: [
+      { text: '', pts: 600 },
+      { text: '', pts: 500 },
+      { text: '', pts: 400 },
+      { text: '', pts: 300 },
+      { text: '', pts: 200 },
+    ],
+    ...seed,
+  }
+}
+
+export function emptyNowordsItem(seed = {}) {
+  return {
+    id: createId('nw'),
+    name: 'Question 1',
+    open: true,
+    active: true,
+    title: '',
+    answer: '',
+    noWordsType: 'Movie',
+    bannedWords: '',
+    ...seed,
+  }
+}
+
+export function emptyQuestionItem(seed = {}) {
+  return {
+    id: createId('q'),
+    name: 'Question 1',
+    open: true,
+    active: true,
+    prompt: '',
+    answer: '',
+    ...seed,
+  }
+}
+
+export function QrFields({ form, update }) {
+  const items = Array.isArray(form.qrItems) && form.qrItems.length
+    ? form.qrItems
+    : [emptyQrItem({ qrMode: form.qrMode || 'Text', qrPrompt: form.qrPrompt || '', qrAnswer: form.qrAnswer || '' })]
+
+  function setItems(next) {
+    update({ qrItems: next })
+  }
+
+  return (
+    <section className="form-block">
       <div className="section-head">
         <h3><Tx>QR Content</Tx></h3>
-        <PillGroup options={['Text', 'Image']} value={form.qrMode} onChange={(qrMode) => update({ qrMode })} />
       </div>
-      <Label>Word / Element to Draw</Label>
-      <ContentInput
-        type={form.qrMode}
-        value={form.qrPrompt}
-        onChange={(qrPrompt) => update({ qrPrompt })}
-        placeholder="Enter the question or content shown to the player."
-      />
-      <Label>Answer</Label>
-      <TextField className="cream-field" placeholder="The correct answer" value={form.qrAnswer} onChange={(event) => update({ qrAnswer: event.target.value })} />
+      {items.map((item, index) => (
+        <RoundCard
+          key={item.id}
+          item={item}
+          index={index}
+          items={items}
+          onPatch={(patch) => setItems(items.map((row) => (row.id === item.id ? { ...row, ...patch } : row)))}
+          onDelete={() => setItems(items.filter((row) => row.id !== item.id))}
+        >
+          <div className="section-head">
+            <Label>Content type</Label>
+            <PillGroup
+              options={['Text', 'Image']}
+              value={item.qrMode || 'Text'}
+              onChange={(qrMode) => setItems(items.map((row) => (row.id === item.id ? { ...row, qrMode } : row)))}
+            />
+          </div>
+          <Label>Word / Element to Draw</Label>
+          <ContentInput
+            type={item.qrMode || 'Text'}
+            value={item.qrPrompt}
+            onChange={(qrPrompt) => setItems(items.map((row) => (row.id === item.id ? { ...row, qrPrompt } : row)))}
+            placeholder="Enter the question or content shown to the player."
+          />
+          <Label>Answer</Label>
+          <TextField
+            className="cream-field"
+            placeholder="The correct answer"
+            value={item.qrAnswer}
+            onChange={(event) => setItems(items.map((row) => (row.id === item.id ? { ...row, qrAnswer: event.target.value } : row)))}
+          />
+        </RoundCard>
+      ))}
     </section>
   )
 }
 
 export function OrderingFields({ form, update }) {
-  function updateItem(id, text) {
-    update({ items: form.items.map((item) => (item.id === id ? { ...item, text } : item)) })
+  const items = Array.isArray(form.orderingRounds) && form.orderingRounds.length
+    ? form.orderingRounds
+    : [emptyOrderingRound({ question: form.question || '', items: form.items || emptyOrderingRound().items })]
+
+  function setItems(next) {
+    update({ orderingRounds: next })
   }
 
   return (
     <section className="form-block">
-      <Label>Question</Label>
-      <TextField
-        className="cream-field"
-        placeholder="e.g. Order these planets from closest to furthest from the sun."
-        value={form.question}
-        onChange={(event) => update({ question: event.target.value })}
-      />
-      <div className="white-card">
-        <div className="section-head">
-          <h3><Tx>Items & Correct Order</Tx></h3>
-          <button
-            type="button"
-            className="text-link"
-            onClick={() => update({ items: [...form.items, { id: createId('item'), text: '' }] })}
-          >
-            Add Item
-          </button>
-        </div>
-        {form.items.map((item, index) => (
-          <div key={item.id} className="order-row">
-            <span className="order-badge">{index + 1}</span>
-            <TextField className="cream-field" placeholder="Here ..." value={item.text} onChange={(event) => updateItem(item.id, event.target.value)} />
-            <GripVertical size={18} />
-            <button type="button" className="icon-btn ghost danger-icon" onClick={() => update({ items: form.items.filter((row) => row.id !== item.id) })}>
-              <Trash2 size={16} />
-            </button>
+      {items.map((round, index) => (
+        <RoundCard
+          key={round.id}
+          item={round}
+          index={index}
+          items={items}
+          onPatch={(patch) => setItems(items.map((row) => (row.id === round.id ? { ...row, ...patch } : row)))}
+          onDelete={() => setItems(items.filter((row) => row.id !== round.id))}
+        >
+          <Label>Question</Label>
+          <TextField
+            className="cream-field"
+            placeholder="e.g. Order these planets from closest to furthest from the sun."
+            value={round.question}
+            onChange={(event) => setItems(items.map((row) => (row.id === round.id ? { ...row, question: event.target.value } : row)))}
+          />
+          <div className="white-card">
+            <div className="section-head">
+              <h3><Tx>Items & Correct Order</Tx></h3>
+              <button
+                type="button"
+                className="text-link"
+                onClick={() => setItems(items.map((row) => (
+                  row.id === round.id
+                    ? { ...row, items: [...(row.items || []), { id: createId('item'), text: '' }] }
+                    : row
+                )))}
+              >
+                Add Item
+              </button>
+            </div>
+            {(round.items || []).map((item, itemIndex) => (
+              <div key={item.id} className="order-row">
+                <span className="order-badge">{itemIndex + 1}</span>
+                <TextField
+                  className="cream-field"
+                  placeholder="Here ..."
+                  value={item.text}
+                  onChange={(event) => setItems(items.map((row) => (
+                    row.id === round.id
+                      ? {
+                          ...row,
+                          items: row.items.map((entry) => (entry.id === item.id ? { ...entry, text: event.target.value } : entry)),
+                        }
+                      : row
+                  )))}
+                />
+                <GripVertical size={18} />
+                <button
+                  type="button"
+                  className="icon-btn ghost danger-icon"
+                  onClick={() => setItems(items.map((row) => (
+                    row.id === round.id
+                      ? { ...row, items: row.items.filter((entry) => entry.id !== item.id) }
+                      : row
+                  )))}
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </RoundCard>
+      ))}
     </section>
   )
 }
 
 export function CharacterFields({ form, update }) {
+  const items = Array.isArray(form.characterItems) && form.characterItems.length
+    ? form.characterItems
+    : [emptyCharacterItem({ characterImage: form.characterImage || null, characterName: form.characterName || '' })]
+
+  function setItems(next) {
+    update({ characterItems: next })
+  }
+
   return (
-    <section className="form-block white-card">
-      <h3><Tx>Character</Tx></h3>
-      <Dropzone value={form.characterImage} onChange={(characterImage) => update({ characterImage })} />
-      <Label>Character Name (correct answer)</Label>
-      <TextField className="cream-field" placeholder="The correct answer" value={form.characterName} onChange={(event) => update({ characterName: event.target.value })} />
+    <section className="form-block">
+      <div className="section-head">
+        <h3><Tx>Character</Tx></h3>
+      </div>
+      {items.map((item, index) => (
+        <RoundCard
+          key={item.id}
+          item={item}
+          index={index}
+          items={items}
+          onPatch={(patch) => setItems(items.map((row) => (row.id === item.id ? { ...row, ...patch } : row)))}
+          onDelete={() => setItems(items.filter((row) => row.id !== item.id))}
+        >
+          <Dropzone
+            value={item.characterImage}
+            onChange={(characterImage) => setItems(items.map((row) => (row.id === item.id ? { ...row, characterImage } : row)))}
+          />
+          <Label>Character Name (correct answer)</Label>
+          <TextField
+            className="cream-field"
+            placeholder="The correct answer"
+            value={item.characterName}
+            onChange={(event) => setItems(items.map((row) => (row.id === item.id ? { ...row, characterName: event.target.value } : row)))}
+          />
+        </RoundCard>
+      ))}
     </section>
   )
 }
@@ -575,105 +804,166 @@ export function SpotFields({ form, update }) {
 }
 
 export function HintsFields({ form, update }) {
+  const items = Array.isArray(form.hintRounds) && form.hintRounds.length
+    ? form.hintRounds
+    : [emptyHintsRound({
+      title: form.title || '',
+      answer: form.answer || '',
+      hints: form.hints || emptyHintsRound().hints,
+    })]
+
+  function setItems(next) {
+    update({ hintRounds: next })
+  }
+
   return (
-    <section className="form-block white-card">
-      <Label>Correct Answer</Label>
-      <TextField className="cream-field" placeholder="The correct answer" value={form.answer} onChange={(event) => update({ answer: event.target.value })} />
-      {form.hints.map((hint, index) => (
-        <div key={hint.pts}>
-          <div className="section-head">
-            <Label>Hint {index + 1}</Label>
-            <span className="pts">{hint.pts} pts</span>
-          </div>
+    <section className="form-block">
+      {items.map((item, index) => (
+        <RoundCard
+          key={item.id}
+          item={item}
+          index={index}
+          items={items}
+          onPatch={(patch) => setItems(items.map((row) => (row.id === item.id ? { ...row, ...patch } : row)))}
+          onDelete={() => setItems(items.filter((row) => row.id !== item.id))}
+        >
+          <Label>Correct Answer</Label>
           <TextField
             className="cream-field"
-            placeholder="Born in 1987 in Rosario, Argentina"
-            value={hint.text}
-            onChange={(event) =>
-              update({
-                hints: form.hints.map((row, rowIndex) =>
-                  rowIndex === index ? { ...row, text: event.target.value } : row,
-                ),
-              })
-            }
+            placeholder="The correct answer"
+            value={item.answer}
+            onChange={(event) => setItems(items.map((row) => (row.id === item.id ? { ...row, answer: event.target.value } : row)))}
           />
-        </div>
+          {(item.hints || []).map((hint, hintIndex) => (
+            <div key={`${item.id}-${hint.pts}-${hintIndex}`}>
+              <div className="section-head">
+                <Label>Hint {hintIndex + 1}</Label>
+                <span className="pts">{hint.pts} pts</span>
+              </div>
+              <TextField
+                className="cream-field"
+                placeholder="Born in 1987 in Rosario, Argentina"
+                value={hint.text}
+                onChange={(event) => setItems(items.map((row) => (
+                  row.id === item.id
+                    ? {
+                        ...row,
+                        hints: row.hints.map((entry, entryIndex) => (
+                          entryIndex === hintIndex ? { ...entry, text: event.target.value } : entry
+                        )),
+                      }
+                    : row
+                )))}
+              />
+            </div>
+          ))}
+        </RoundCard>
       ))}
     </section>
   )
 }
 
 export function NoWordsFields({ form, update, challengeType = '' }) {
+  const items = Array.isArray(form.nowordsItems) && form.nowordsItems.length
+    ? form.nowordsItems
+    : [emptyNowordsItem({
+      title: form.title || '',
+      answer: form.answer || '',
+      noWordsType: form.noWordsType || 'Movie',
+      bannedWords: form.bannedWords || '',
+    })]
+
+  function setItems(next) {
+    update({ nowordsItems: next })
+  }
+
   return (
-    <section className="form-block white-card">
-      <Label>Correct Answer</Label>
-      <TextField className="cream-field" placeholder="The correct answer" value={form.answer} onChange={(event) => update({ answer: event.target.value })} />
-      <Label>Type</Label>
-      <PillGroup options={noWordTypes} value={form.noWordsType} onChange={(noWordsType) => update({ noWordsType })} />
-      <Label>Title</Label>
-      <TextField className="cream-field" placeholder="e.g. The Lion King" value={form.title} onChange={(event) => update({ title: event.target.value })} />
-      {challengeType === 'Describe' ? (
-        <>
-          <Label>Banned words</Label>
-          <TextArea
+    <section className="form-block">
+      {items.map((item, index) => (
+        <RoundCard
+          key={item.id}
+          item={item}
+          index={index}
+          items={items}
+          onPatch={(patch) => setItems(items.map((row) => (row.id === item.id ? { ...row, ...patch } : row)))}
+          onDelete={() => setItems(items.filter((row) => row.id !== item.id))}
+        >
+          <Label>Correct Answer</Label>
+          <TextField
             className="cream-field"
-            rows={2}
-            placeholder="Words the player must not say (comma separated)"
-            value={form.bannedWords || ''}
-            onChange={(event) => update({ bannedWords: event.target.value })}
+            placeholder="The correct answer"
+            value={item.answer}
+            onChange={(event) => setItems(items.map((row) => (row.id === item.id ? { ...row, answer: event.target.value } : row)))}
           />
-        </>
-      ) : null}
+          <Label>Type</Label>
+          <PillGroup
+            options={noWordTypes}
+            value={item.noWordsType || 'Movie'}
+            onChange={(noWordsType) => setItems(items.map((row) => (row.id === item.id ? { ...row, noWordsType } : row)))}
+          />
+          <Label>Title</Label>
+          <TextField
+            className="cream-field"
+            placeholder="e.g. The Lion King"
+            value={item.title}
+            onChange={(event) => setItems(items.map((row) => (row.id === item.id ? { ...row, title: event.target.value } : row)))}
+          />
+          {challengeType === 'Describe' ? (
+            <>
+              <Label>Banned words</Label>
+              <TextArea
+                className="cream-field"
+                rows={2}
+                placeholder="Words the player must not say (comma separated)"
+                value={item.bannedWords || ''}
+                onChange={(event) => setItems(items.map((row) => (row.id === item.id ? { ...row, bannedWords: event.target.value } : row)))}
+              />
+            </>
+          ) : null}
+        </RoundCard>
+      ))}
     </section>
   )
 }
 
 export function QuestionsFields({ form, update }) {
+  const items = Array.isArray(form.questions) && form.questions.length
+    ? form.questions
+    : [emptyQuestionItem(), emptyQuestionItem({ name: 'Question 2' })]
+
+  function setItems(next) {
+    update({ questions: next })
+  }
+
   return (
     <section className="form-block">
       <div className="section-head">
         <h3>30 Seconds · Questions</h3>
-        <button
-          type="button"
-          className="text-link"
-          onClick={() => update({ questions: [...form.questions, { id: createId('q'), prompt: '', answer: '' }] })}
-        >
-          Add Question
-        </button>
       </div>
       <p className="field-hint"><Tx>Add at least 2 prompt + answer pairs. The app picks one challenge set and shows these prompts; answers appear on the review screen.</Tx></p>
-      {form.questions.map((item, index) => (
-        <div key={item.id} className="white-card question-card">
-          <div className="section-head">
-            <strong>Question {index + 1}</strong>
-            {form.questions.length > 2 ? (
-              <button
-                type="button"
-                className="icon-btn ghost danger-icon"
-                onClick={() => update({ questions: form.questions.filter((row) => row.id !== item.id) })}
-              >
-                <Trash2 size={16} />
-              </button>
-            ) : null}
-          </div>
+      {items.map((item, index) => (
+        <RoundCard
+          key={item.id}
+          item={item}
+          index={index}
+          items={items}
+          onPatch={(patch) => setItems(items.map((row) => (row.id === item.id ? { ...row, ...patch } : row)))}
+          onDelete={() => setItems(items.length > 2 ? items.filter((row) => row.id !== item.id) : items)}
+        >
           <TextField
             className="cream-field"
             placeholder="What is the capital of France?"
             value={item.prompt}
-            onChange={(event) => update({
-              questions: form.questions.map((row) => (row.id === item.id ? { ...row, prompt: event.target.value } : row)),
-            })}
+            onChange={(event) => setItems(items.map((row) => (row.id === item.id ? { ...row, prompt: event.target.value } : row)))}
           />
           <Label>Correct Answer</Label>
           <TextField
             className="cream-field"
             placeholder="The correct answer"
             value={item.answer}
-            onChange={(event) => update({
-              questions: form.questions.map((row) => (row.id === item.id ? { ...row, answer: event.target.value } : row)),
-            })}
+            onChange={(event) => setItems(items.map((row) => (row.id === item.id ? { ...row, answer: event.target.value } : row)))}
           />
-        </div>
+        </RoundCard>
       ))}
     </section>
   )

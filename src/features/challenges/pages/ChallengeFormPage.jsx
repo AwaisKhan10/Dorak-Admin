@@ -4,7 +4,18 @@ import { Button } from '@/components/ui/Button'
 import { Toggle } from '@/components/ui/Toggle'
 import { ContextBar } from '@/components/ui/ContextBar'
 import { usePageHeader } from '@/components/layout/pageHeader'
-import { ChallengeBody, emptySpotItem, emptyVariation, seedVariation } from '@/features/challenges/components/ChallengeBody'
+import {
+  ChallengeBody,
+  emptyCharacterItem,
+  emptyHintsRound,
+  emptyNowordsItem,
+  emptyOrderingRound,
+  emptyQrItem,
+  emptyQuestionItem,
+  emptySpotItem,
+  emptyVariation,
+  seedVariation,
+} from '@/features/challenges/components/ChallengeBody'
 import { Modal } from '@/components/ui/Modal'
 import { Label } from '@/components/ui/Label'
 import { Tx } from '@/components/ui/Tx'
@@ -35,17 +46,13 @@ function emptyForm(seed = {}) {
     qrMode: 'Text',
     qrPrompt: '',
     qrAnswer: '',
+    qrItems: [emptyQrItem({ name: 'Question 1' })],
     question: '',
-    items: [
-      { id: createId('item'), text: '' },
-      { id: createId('item'), text: '' },
-      { id: createId('item'), text: '' },
-      { id: createId('item'), text: '' },
-      { id: createId('item'), text: '' },
-      { id: createId('item'), text: '' },
-    ],
+    items: emptyOrderingRound().items,
+    orderingRounds: [emptyOrderingRound({ name: 'Question 1' })],
     characterImage: null,
     characterName: '',
+    characterItems: [emptyCharacterItem({ name: 'Question 1' })],
     spotImage1: '',
     spotImage2: '',
     spotAnswer1: '',
@@ -53,20 +60,16 @@ function emptyForm(seed = {}) {
     spotNote: '',
     spotItems: [emptySpotItem({ name: 'Question 1' })],
     answer: '',
-    hints: [
-      { text: '', pts: 600 },
-      { text: '', pts: 500 },
-      { text: '', pts: 400 },
-      { text: '', pts: 300 },
-      { text: '', pts: 200 },
-    ],
+    hints: emptyHintsRound().hints,
+    hintRounds: [emptyHintsRound({ name: 'Question 1' })],
     noWordsType: 'Movie',
     bannedWords: '',
+    nowordsItems: [emptyNowordsItem({ name: 'Question 1' })],
     title: '',
     questions: [
-      { id: createId('q'), prompt: '', answer: '' },
-      { id: createId('q'), prompt: '', answer: '' },
-      { id: createId('q'), prompt: '', answer: '' },
+      emptyQuestionItem({ name: 'Question 1' }),
+      emptyQuestionItem({ name: 'Question 2' }),
+      emptyQuestionItem({ name: 'Question 3' }),
     ],
     ...typeDefaults,
     challengeType,
@@ -105,21 +108,25 @@ function questionsFromExisting(existing, base) {
     ? existing.questions.filter((item) => contentText(item.prompt) || contentText(item.answer))
     : []
   if (listed.length) {
-    return listed.map((item) => ({
+    return listed.map((item, index) => emptyQuestionItem({
       id: item.id || createId('q'),
+      name: contentText(item.name) || `Question ${index + 1}`,
+      active: item.active !== false,
       prompt: contentText(item.prompt),
       answer: contentText(item.answer),
     }))
   }
   const fromVariations = Array.isArray(existing.variations)
     ? existing.variations
-        .map((item) => {
+        .map((item, index) => {
           const row = readVariation(item)
-          return {
+          return emptyQuestionItem({
             id: item.id || createId('q'),
+            name: contentText(item.name || row.name) || `Question ${index + 1}`,
+            active: item.active !== false,
             prompt: row.content1,
             answer: row.answer,
-          }
+          })
         })
         .filter((item) => item.prompt || item.answer)
     : []
@@ -172,23 +179,49 @@ function spotFromExisting(existing) {
 }
 
 function orderingFromExisting(existing, base) {
-  if (Array.isArray(existing.items) && existing.items.some((item) => contentText(item.text))) {
+  const listed = Array.isArray(existing.variations) && existing.variations.length > 1
+    ? existing.variations.map((row, index) => {
+        const first = readVariation(row)
+        const options = Array.isArray(row.options) ? row.options.map(contentText).filter(Boolean) : []
+        return emptyOrderingRound({
+          id: row.id || createId('ord'),
+          name: contentText(row.name || first.name) || `Question ${index + 1}`,
+          active: row.active !== false,
+          question: first.content1 || '',
+          items: options.length
+            ? options.map((text) => ({ id: createId('item'), text }))
+            : emptyOrderingRound().items,
+        })
+      })
+    : null
+  if (listed?.length) {
     return {
+      orderingRounds: listed,
+      question: listed[0].question,
+      items: listed[0].items,
+    }
+  }
+  if (Array.isArray(existing.items) && existing.items.some((item) => contentText(item.text))) {
+    const round = emptyOrderingRound({
       question: existing.question || '',
       items: existing.items,
-    }
+    })
+    return { orderingRounds: [round], question: round.question, items: round.items }
   }
   const first = Array.isArray(existing.variations) && existing.variations[0]
     ? readVariation(existing.variations[0])
     : null
-  if (!first) return { question: existing.question || '', items: base.items }
+  if (!first) return { orderingRounds: base.orderingRounds, question: existing.question || '', items: base.items }
   const options = Array.isArray(first.options) ? first.options.map(contentText).filter(Boolean) : []
-  return {
+  const round = emptyOrderingRound({
+    name: contentText(existing.variations[0]?.name) || 'Question 1',
+    active: existing.variations[0]?.active !== false,
     question: first.content1 || existing.question || '',
     items: options.length
       ? options.map((text) => ({ id: createId('item'), text }))
       : base.items,
-  }
+  })
+  return { orderingRounds: [round], question: round.question, items: round.items }
 }
 
 function firstExistingVariation(existing) {
@@ -197,50 +230,131 @@ function firstExistingVariation(existing) {
     : null
 }
 
+function mapHints(source, fallback) {
+  if (!source) return fallback
+  return fallback.map((rowHint, index) => {
+    const src = source[index]
+    if (src == null) return rowHint
+    if (typeof src === 'string') return { ...rowHint, text: contentText(src) }
+    return {
+      ...rowHint,
+      text: contentText(src.text),
+      pts: src.pts != null ? src.pts : rowHint.pts,
+    }
+  })
+}
+
 function qrFromExisting(existing) {
-  const first = firstExistingVariation(existing)
-  const row = first ? readVariation(first) : null
+  const listed = Array.isArray(existing.variations) && existing.variations.length
+    ? existing.variations.map((row, index) => {
+        const parsed = readVariation(row)
+        return emptyQrItem({
+          id: row.id || createId('qr'),
+          name: contentText(row.name || parsed.name) || `Question ${index + 1}`,
+          active: row.active !== false,
+          qrMode: parsed.content1Type || 'Text',
+          qrPrompt: parsed.content1 || '',
+          qrAnswer: parsed.answer || '',
+        })
+      })
+    : null
+  if (listed?.length) {
+    return {
+      qrItems: listed,
+      qrMode: listed[0].qrMode,
+      qrPrompt: listed[0].qrPrompt,
+      qrAnswer: listed[0].qrAnswer,
+    }
+  }
   return {
-    qrMode: existing.qrMode || row?.content1Type || 'Text',
-    qrPrompt: existing.qrPrompt || row?.content1 || '',
-    qrAnswer: existing.qrAnswer || row?.answer || '',
+    qrItems: [emptyQrItem({
+      qrMode: existing.qrMode || 'Text',
+      qrPrompt: existing.qrPrompt || '',
+      qrAnswer: existing.qrAnswer || '',
+    })],
+    qrMode: existing.qrMode || 'Text',
+    qrPrompt: existing.qrPrompt || '',
+    qrAnswer: existing.qrAnswer || '',
   }
 }
 
 function nowordsFromExisting(existing) {
-  const first = firstExistingVariation(existing)
-  const row = first ? readVariation(first) : null
+  const listed = Array.isArray(existing.variations) && existing.variations.length
+    ? existing.variations.map((row, index) => {
+        const parsed = readVariation(row)
+        return emptyNowordsItem({
+          id: row.id || createId('nw'),
+          name: contentText(row.name || parsed.name) || `Question ${index + 1}`,
+          active: row.active !== false,
+          title: parsed.content1 || '',
+          answer: parsed.answer || '',
+          noWordsType: row.noWordsType || 'Movie',
+          bannedWords: contentText(row.bannedWords || ''),
+        })
+      })
+    : null
+  if (listed?.length) {
+    return {
+      nowordsItems: listed,
+      title: listed[0].title,
+      answer: listed[0].answer,
+      noWordsType: listed[0].noWordsType,
+      bannedWords: listed[0].bannedWords,
+    }
+  }
   return {
-    title: contentText(existing.title) || row?.content1 || '',
-    answer: contentText(existing.answer) || row?.answer || '',
-    noWordsType: existing.noWordsType || first?.noWordsType || 'Movie',
-    bannedWords: contentText(existing.bannedWords || first?.bannedWords || ''),
+    nowordsItems: [emptyNowordsItem({
+      title: contentText(existing.title) || '',
+      answer: contentText(existing.answer) || '',
+      noWordsType: existing.noWordsType || 'Movie',
+      bannedWords: contentText(existing.bannedWords || ''),
+    })],
+    title: contentText(existing.title) || '',
+    answer: contentText(existing.answer) || '',
+    noWordsType: existing.noWordsType || 'Movie',
+    bannedWords: contentText(existing.bannedWords || ''),
   }
 }
 
 function hintsFromExisting(existing, base) {
+  const listed = Array.isArray(existing.variations) && existing.variations.length
+    ? existing.variations.map((row, index) => {
+        const parsed = readVariation(row)
+        return emptyHintsRound({
+          id: row.id || createId('hint'),
+          name: contentText(row.name || parsed.name) || `Question ${index + 1}`,
+          active: row.active !== false,
+          title: parsed.content1 && parsed.content1 !== 'Guess the player' ? parsed.content1 : '',
+          answer: parsed.answer || '',
+          hints: mapHints(row.hints, base.hints),
+        })
+      })
+    : null
+  if (listed?.length) {
+    return {
+      hintRounds: listed,
+      title: listed[0].title,
+      answer: listed[0].answer,
+      hints: listed[0].hints,
+    }
+  }
   const first = firstExistingVariation(existing)
   const row = first ? readVariation(first) : null
   const source = Array.isArray(existing.hints) && existing.hints.some((hint) => contentText(typeof hint === 'string' ? hint : hint?.text))
     ? existing.hints
     : Array.isArray(first?.hints) ? first.hints : null
-  const hints = source
-    ? base.hints.map((rowHint, index) => {
-        const src = source[index]
-        if (src == null) return rowHint
-        if (typeof src === 'string') return { ...rowHint, text: contentText(src) }
-        return {
-          ...rowHint,
-          text: contentText(src.text),
-          pts: src.pts != null ? src.pts : rowHint.pts,
-        }
-      })
-    : base.hints
+  const hints = mapHints(source, base.hints)
   const titleFromVariation = row?.content1 && row.content1 !== 'Guess the player' ? row.content1 : ''
-  return {
+  const round = emptyHintsRound({
     title: contentText(existing.title) || titleFromVariation || '',
     answer: contentText(existing.answer) || row?.answer || '',
     hints,
+  })
+  return {
+    hintRounds: [round],
+    title: round.title,
+    answer: round.answer,
+    hints: round.hints,
   }
 }
 
@@ -287,6 +401,7 @@ function formFromExisting(existing, seed = {}, gameName = '') {
       : base.variations,
     items: ordering.items,
     question: ordering.question,
+    orderingRounds: ordering.orderingRounds || base.orderingRounds,
     hints: layout === 'hints' ? layoutFields.hints : (existing.hints || base.hints),
     questions: questionsFromExisting(existing, base),
     ...spotFromExisting(existing),
@@ -300,6 +415,21 @@ function formFromExisting(existing, seed = {}, gameName = '') {
         ? readVariation(existing.variations[0]).answer
         : '')
       || '',
+    characterItems: Array.isArray(existing.variations) && existing.variations.length && layout === 'character'
+      ? existing.variations.map((row, index) => {
+          const parsed = readVariation(row)
+          return emptyCharacterItem({
+            id: row.id || createId('char'),
+            name: contentText(row.name || parsed.name) || `Question ${index + 1}`,
+            active: row.active !== false,
+            characterImage: parsed.content1 || '',
+            characterName: parsed.answer || '',
+          })
+        })
+      : [emptyCharacterItem({
+          characterImage: existing.characterImage || '',
+          characterName: existing.characterName || '',
+        })],
     ...layoutFields,
   }
 }
@@ -420,7 +550,7 @@ export function ChallengeFormPage() {
   const selectedGame = games.find((game) => String(game.id) === String(form.gameId))
   const selectedCategory = categories.find((category) => String(category.id) === String(form.categoryId))
   const layout = form.challengeType ? layoutForChallengeType(form.challengeType) : ''
-  const canAddQuestions = layout === 'variations' || layout === 'spot'
+  const canAddQuestions = Boolean(layout)
   const listPath = form.gameId
     ? `${paths.challenges}?game=${form.gameId}${form.categoryId ? `&category=${form.categoryId}` : ''}`
     : paths.challenges
@@ -450,40 +580,51 @@ export function ChallengeFormPage() {
       questionNameRef.current?.focus()
       return
     }
+    const seed = { name, active: true, open: true }
     if (layout === 'spot') {
+      setForm((prev) => ({ ...prev, spotItems: [...(prev.spotItems || []), emptySpotItem(seed)] }))
+    } else if (layout === 'qr') {
+      setForm((prev) => ({ ...prev, qrItems: [...(prev.qrItems || []), emptyQrItem(seed)] }))
+    } else if (layout === 'ordering') {
+      setForm((prev) => ({ ...prev, orderingRounds: [...(prev.orderingRounds || []), emptyOrderingRound(seed)] }))
+    } else if (layout === 'character') {
+      setForm((prev) => ({ ...prev, characterItems: [...(prev.characterItems || []), emptyCharacterItem(seed)] }))
+    } else if (layout === 'hints') {
+      setForm((prev) => ({ ...prev, hintRounds: [...(prev.hintRounds || []), emptyHintsRound(seed)] }))
+    } else if (layout === 'nowords') {
       setForm((prev) => ({
         ...prev,
-        spotItems: [...(prev.spotItems || []), emptySpotItem({ name, active: true, open: true })],
+        nowordsItems: [...(prev.nowordsItems || []), emptyNowordsItem({ ...seed, noWordsType: prev.noWordsType || 'Movie' })],
       }))
-      setDirty(true)
-      closeAddQuestion()
-      return
-    }
-    const challengeType = form.challengeType || ''
-    const next = seedVariation(form.variations || [], {
-      name,
-      hideModes: [
-        'True or False',
-        'Multiple Choice',
-        'Situations',
-        'Audio Challenge',
-        'Video Challenge',
-        'Image Challenge',
-      ].includes(challengeType),
-      lockContentType: challengeType === 'Image Challenge'
-        ? 'Image'
-        : challengeType === 'Video Challenge'
-          ? 'Video'
-          : challengeType === 'Audio Challenge'
-            ? 'Audio'
+    } else if (layout === 'questions') {
+      setForm((prev) => ({ ...prev, questions: [...(prev.questions || []), emptyQuestionItem(seed)] }))
+    } else {
+      const challengeType = form.challengeType || ''
+      const next = seedVariation(form.variations || [], {
+        name,
+        hideModes: [
+          'True or False',
+          'Multiple Choice',
+          'Situations',
+          'Audio Challenge',
+          'Video Challenge',
+          'Image Challenge',
+        ].includes(challengeType),
+        lockContentType: challengeType === 'Image Challenge'
+          ? 'Image'
+          : challengeType === 'Video Challenge'
+            ? 'Video'
+            : challengeType === 'Audio Challenge'
+              ? 'Audio'
+              : '',
+        lockAnswerType: challengeType === 'Image Challenge'
+          ? 'Image'
+          : challengeType === 'Video Challenge'
+            ? 'Video'
             : '',
-      lockAnswerType: challengeType === 'Image Challenge'
-        ? 'Image'
-        : challengeType === 'Video Challenge'
-          ? 'Video'
-          : '',
-    })
-    setForm((prev) => ({ ...prev, variations: [...(prev.variations || []), next] }))
+      })
+      setForm((prev) => ({ ...prev, variations: [...(prev.variations || []), next] }))
+    }
     setDirty(true)
     closeAddQuestion()
   }
