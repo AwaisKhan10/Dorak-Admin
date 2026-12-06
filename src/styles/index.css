@@ -760,11 +760,36 @@ button {
 
 .challenge-form .context-bar {
   padding: 10px 12px;
+  flex-wrap: nowrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.challenge-form .context-bar-trail {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+  gap: 8px;
+  align-items: center;
+}
+
+.challenge-form .context-bar-actions {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  flex-wrap: nowrap;
 }
 
 .challenge-form .context-chip {
-  min-width: 96px;
+  min-width: 0;
+  flex: 0 1 auto;
   padding: 5px 10px;
+}
+
+.challenge-form .context-chip strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
 }
 
 .row-thumb-fallback {
@@ -1552,8 +1577,13 @@ button {
 .challenge-top-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.challenge-form .challenge-top-actions .btn {
+  padding: 8px 14px;
+  white-space: nowrap;
 }
 
 .challenge-top-actions .challenge-add-more-btn:hover:not(:disabled),
@@ -1571,13 +1601,14 @@ button {
 
 .context-difficulty {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
   gap: 6px;
-  min-width: 120px;
+  min-width: 0;
 }
 
 .context-difficulty-input {
-  width: 100%;
+  width: 52px;
   border: 0;
   background: transparent;
   font: inherit;
@@ -1590,7 +1621,7 @@ button {
 
 .context-difficulty-pills {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 4px;
 }
 
@@ -1604,6 +1635,22 @@ button {
   margin: 0;
   font-size: 13px;
   color: var(--grey);
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .challenge-form .context-bar,
+  .challenge-form .context-bar-trail,
+  .challenge-form .context-bar-actions,
+  .challenge-form .challenge-top-actions {
+    flex-wrap: wrap;
+  }
+
+  .challenge-form .context-bar-actions {
+    margin-inline-start: 0;
+    width: 100%;
+    justify-content: flex-end;
+  }
 }
 
 .form-block {
