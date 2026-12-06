@@ -771,18 +771,26 @@ button {
   min-width: 0;
   gap: 8px;
   align-items: center;
+  overflow: visible;
 }
 
 .challenge-form .context-bar-actions {
   flex: 0 0 auto;
-  margin-inline-start: auto;
+  margin-inline-start: 12px;
   flex-wrap: nowrap;
+  gap: 8px;
 }
 
 .challenge-form .context-chip {
   min-width: 0;
   flex: 0 1 auto;
   padding: 5px 10px;
+}
+
+.challenge-form .context-chip:has(.context-difficulty) {
+  flex: 0 0 auto;
+  min-width: 168px;
+  overflow: visible;
 }
 
 .challenge-form .context-chip strong {
@@ -1601,14 +1609,15 @@ button {
 
 .context-difficulty {
   display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 148px;
 }
 
 .context-difficulty-input {
-  width: 52px;
+  width: 100%;
+  min-width: 0;
   border: 0;
   background: transparent;
   font: inherit;
@@ -1626,9 +1635,11 @@ button {
 }
 
 .context-difficulty-pills .choice-pill {
+  flex: 0 0 auto;
   padding: 2px 8px;
   font-size: 11px;
   min-height: 24px;
+  line-height: 1.2;
 }
 
 .challenge-top-actions .field-label {
