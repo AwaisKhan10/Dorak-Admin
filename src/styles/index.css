@@ -761,35 +761,39 @@ button {
 .challenge-form .context-bar {
   padding: 10px 12px;
   flex-wrap: nowrap;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
+  width: 100%;
 }
 
 .challenge-form .context-bar-trail {
+  display: flex;
   flex: 1 1 auto;
   flex-wrap: nowrap;
   min-width: 0;
   gap: 8px;
-  align-items: center;
-  overflow: visible;
+  align-items: stretch;
 }
 
 .challenge-form .context-bar-actions {
   flex: 0 0 auto;
-  margin-inline-start: 12px;
+  margin-inline-start: auto;
   flex-wrap: nowrap;
   gap: 8px;
 }
 
 .challenge-form .context-chip {
   min-width: 0;
-  flex: 0 1 auto;
-  padding: 5px 10px;
+  flex: 1 1 0;
+  padding: 6px 10px;
+  overflow: hidden;
 }
 
 .challenge-form .context-chip:has(.context-difficulty) {
-  flex: 0 0 auto;
-  min-width: 168px;
+  flex: 0 0 176px;
+  width: 176px;
+  min-width: 176px;
+  max-width: 176px;
   overflow: visible;
 }
 
@@ -797,7 +801,8 @@ button {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 140px;
+  display: block;
+  max-width: 100%;
 }
 
 .row-thumb-fallback {
@@ -1556,7 +1561,8 @@ button {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-width: 920px;
+  max-width: none;
+  width: 100%;
   padding-bottom: 24px;
 }
 
@@ -1611,13 +1617,16 @@ button {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 4px;
-  min-width: 148px;
+  gap: 6px;
+  width: 100%;
+  position: relative;
+  z-index: 1;
 }
 
 .context-difficulty-input {
+  display: block;
   width: 100%;
-  min-width: 0;
+  box-sizing: border-box;
   border: 0;
   background: transparent;
   font: inherit;
@@ -1626,20 +1635,26 @@ button {
   color: var(--ink);
   padding: 0;
   outline: none;
+  line-height: 1.3;
 }
 
 .context-difficulty-pills {
   display: flex;
+  flex-direction: row;
   flex-wrap: nowrap;
+  align-items: center;
   gap: 4px;
+  width: 100%;
 }
 
-.context-difficulty-pills .choice-pill {
-  flex: 0 0 auto;
-  padding: 2px 8px;
+.challenge-form .context-difficulty-pills .choice-pill {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 3px 0;
   font-size: 11px;
   min-height: 24px;
   line-height: 1.2;
+  text-align: center;
 }
 
 .challenge-top-actions .field-label {
