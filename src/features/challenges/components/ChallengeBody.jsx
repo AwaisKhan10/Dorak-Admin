@@ -260,21 +260,17 @@ export function VariationFields({
                     {lockContentType ? 'Question text' : 'Content 2'}{' '}
                     <small className="field-optional">(optional)</small>
                   </span>
-                  {lockContentType ? (
-                    <span className="status-badge is-active">Text</span>
-                  ) : (
-                    <PillGroup options={contentTypes} value={item.content2Type} onChange={(content2Type) => update(item.id, { content2Type })} />
-                  )}
+                  <span className="status-badge is-active">Text</span>
                   <ContentInput
-                    type={lockContentType ? 'Text' : item.content2Type}
+                    type="Text"
                     value={item.content2}
                     onChange={(content2) => update(item.id, {
                       content2,
-                      ...(lockContentType ? { content2Type: 'Text' } : {}),
+                      content2Type: 'Text',
                     })}
                     placeholder={lockContentType
                       ? 'Question shown after Start challenge'
-                      : 'Optional secondary content (hint, clip, image caption).'}
+                      : 'Optional secondary text (hint or caption).'}
                     rows={2}
                   />
                 </div>
