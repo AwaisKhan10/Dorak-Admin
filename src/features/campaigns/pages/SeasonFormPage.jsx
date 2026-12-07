@@ -29,7 +29,7 @@ export function SeasonFormPage() {
   const { seasonId } = useParams()
   const isEdit = Boolean(seasonId)
   const navigate = useNavigate()
-  const { seasons, games, challenges, addSeason, updateSeason, deleteSeason, isResourceLoading, isLoaded } = useContent()
+  const { seasons, games, lineups, challenges, addSeason, updateSeason, deleteSeason, isResourceLoading, isLoaded } = useContent()
   const existing = seasons.find((item) => item.id === seasonId)
   const [form, setForm] = useState(() => ({ ...emptyForm, ...(existing || {}), linkedChallenges: existing?.linkedChallenges || [] }))
   const [deleteOpen, setDeleteOpen] = useState(false)
@@ -95,10 +95,13 @@ export function SeasonFormPage() {
         <Label>Official Lineups</Label>
         <TagSelect
           placeholder="Search and select lineups..."
-          options={['World Cup Trivia Pack', 'Ramadan Pack', 'Sports Pack']}
+          options={(lineups || []).map((item) => item.name).filter(Boolean)}
           value={form.lineups}
           onChange={(next) => update({ lineups: next })}
         />
+        <p className="field-hint">
+          Linked games and lineups are what the app pre-selects when a player taps this season.
+        </p>
         <Label>Challenges</Label>
         <TagSelect
           placeholder="Search and select challenges..."

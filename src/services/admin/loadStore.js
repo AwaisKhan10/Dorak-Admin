@@ -29,10 +29,10 @@ export function resourcesForPath(pathname = '') {
   }
   if (path.startsWith(paths.media)) return ['media']
   if (path.startsWith(paths.seasons) || path.includes('/campaigns/seasons')) {
-    return ['seasons', 'challenges']
+    return ['seasons', 'challenges', 'games', 'lineups']
   }
   if (path.startsWith(paths.lineups) || path.includes('/campaigns/lineups')) {
-    return ['lineups', 'seasons']
+    return ['lineups', 'seasons', 'games']
   }
   if (path.startsWith(paths.banners) || path.includes('/campaigns/banners')) return ['banners']
   if (path.startsWith(paths.helpers)) return ['helpers']
