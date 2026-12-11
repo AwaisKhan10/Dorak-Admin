@@ -29,7 +29,7 @@ export function resourcesForPath(pathname = '') {
   }
   if (path.startsWith(paths.media)) return ['media']
   if (path.startsWith(paths.seasons) || path.includes('/campaigns/seasons')) {
-    return ['seasons', 'challenges', 'games', 'lineups']
+    return ['seasons', 'categories', 'helpers']
   }
   if (path.startsWith(paths.lineups) || path.includes('/campaigns/lineups')) {
     return ['lineups', 'seasons', 'games']

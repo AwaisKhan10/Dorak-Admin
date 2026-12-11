@@ -511,6 +511,11 @@ export const ar = {
   'Admin added successfully': 'تمت إضافة المسؤول بنجاح',
   'Role created successfully': 'تم إنشاء الدور بنجاح',
   'Linked Content': 'المحتوى المرتبط',
+  'Game Categories': 'فئات الألعاب',
+  'Search and select categories...': 'ابحث واختر الفئات...',
+  'Search and select helpers...': 'ابحث واختر المساعدات...',
+  'Categories and helpers are what the app uses when a player taps this season — they enter team names, then play.':
+    'الفئات والمساعدات هي ما يستخدمه التطبيق عندما يضغط اللاعب على هذا الموسم — يدخل أسماء الفرق ثم يلعب.',
   'Selected game': 'اللعبة المحددة',
   'Game / Challenge': 'لعبة / تحدٍ',
   'Game / challenge type': 'نوع اللعبة / التحدي',

@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/Label'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Dropzone } from '@/components/ui/Dropzone'
-import { TextArea, TextField } from '@/components/ui/Fields'
+import { TextField } from '@/components/ui/Fields'
 import { TagSelect } from '@/components/ui/TagSelect'
 import { Toggle } from '@/components/ui/Toggle'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
@@ -15,13 +15,11 @@ import { usePersist } from '@/hooks/usePersist'
 
 const emptyForm = {
   name: '',
-  description: '',
   startDate: '',
   endDate: '',
   image: null,
-  games: [],
-  lineups: [],
-  linkedChallenges: [],
+  categories: [],
+  helpers: [],
   active: false,
 }
 
@@ -29,9 +27,23 @@ export function SeasonFormPage() {
   const { seasonId } = useParams()
   const isEdit = Boolean(seasonId)
   const navigate = useNavigate()
-  const { seasons, games, lineups, challenges, addSeason, updateSeason, deleteSeason, isResourceLoading, isLoaded } = useContent()
+  const {
+    seasons,
+    categories,
+    helpers,
+    addSeason,
+    updateSeason,
+    deleteSeason,
+    isResourceLoading,
+    isLoaded,
+  } = useContent()
   const existing = seasons.find((item) => item.id === seasonId)
-  const [form, setForm] = useState(() => ({ ...emptyForm, ...(existing || {}), linkedChallenges: existing?.linkedChallenges || [] }))
+  const [form, setForm] = useState(() => ({
+    ...emptyForm,
+    ...(existing || {}),
+    categories: existing?.categories || [],
+    helpers: existing?.helpers || [],
+  }))
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [saving, persist] = usePersist()
   const canSave = useMemo(() => form.name.trim(), [form])
@@ -48,7 +60,20 @@ export function SeasonFormPage() {
   async function handleSave(event) {
     event.preventDefault()
     if (!canSave || saving) return
-    const payload = { ...form, name: form.name.trim() }
+    const payload = {
+      name: form.name.trim(),
+      startDate: form.startDate || '',
+      endDate: form.endDate || '',
+      image: form.image || null,
+      categories: Array.isArray(form.categories) ? form.categories : [],
+      helpers: Array.isArray(form.helpers) ? form.helpers : [],
+      active: Boolean(form.active),
+      // Clear legacy linked fields so old games/lineups/challenges don't linger.
+      description: '',
+      games: [],
+      lineups: [],
+      linkedChallenges: [],
+    }
     await persist(
       () => (isEdit ? updateSeason(seasonId, payload) : addSeason(payload)),
       () => navigate(paths.seasons),
@@ -56,65 +81,79 @@ export function SeasonFormPage() {
     )
   }
 
+  const categoryOptions = (categories || [])
+    .map((item) => item.name)
+    .filter(Boolean)
+  const helperOptions = (helpers || [])
+    .map((item) => item.name)
+    .filter(Boolean)
+
   return (
     <form className="game-form" onSubmit={handleSave}>
       <section>
         <h3><Tx>Season Details</Tx></h3>
-        <TextField placeholder="Season Name" value={form.name} onChange={(event) => update({ name: event.target.value })} />
-        <Label>Description (optional)</Label>
-        <TextArea rows={4} placeholder="Brief description of the game" value={form.description} onChange={(event) => update({ description: event.target.value })} />
+        <TextField
+          placeholder="Season Name"
+          value={form.name}
+          onChange={(event) => update({ name: event.target.value })}
+        />
       </section>
 
       <section>
         <div className="form-grid">
           <div>
             <Label>Start Date</Label>
-            <TextField type="date" value={form.startDate} onChange={(event) => update({ startDate: event.target.value })} />
+            <TextField
+              type="date"
+              value={form.startDate}
+              onChange={(event) => update({ startDate: event.target.value })}
+            />
           </div>
           <div>
             <Label>End Date</Label>
-            <TextField type="date" value={form.endDate} onChange={(event) => update({ endDate: event.target.value })} />
+            <TextField
+              type="date"
+              value={form.endDate}
+              onChange={(event) => update({ endDate: event.target.value })}
+            />
           </div>
         </div>
       </section>
 
       <section>
-        <h3><Tx>Season Image</Tx></h3>
+        <h3><Tx>Season Image</Tx> <span className="field-optional">(optional)</span></h3>
         <Dropzone value={form.image} onChange={(image) => update({ image })} />
       </section>
 
       <section>
         <h3><Tx>Linked Content</Tx></h3>
-        <Label>Games</Label>
+        <Label>Game Categories</Label>
         <TagSelect
-          placeholder="Search and select games..."
-          options={games.map((item) => item.name)}
-          value={form.games}
-          onChange={(next) => update({ games: next })}
+          placeholder="Search and select categories..."
+          options={categoryOptions}
+          value={form.categories || []}
+          onChange={(next) => update({ categories: next })}
         />
-        <Label>Official Lineups</Label>
+        <Label>Helpers</Label>
         <TagSelect
-          placeholder="Search and select lineups..."
-          options={(lineups || []).map((item) => item.name).filter(Boolean)}
-          value={form.lineups}
-          onChange={(next) => update({ lineups: next })}
+          placeholder="Search and select helpers..."
+          options={helperOptions}
+          value={form.helpers || []}
+          onChange={(next) => update({ helpers: next })}
         />
         <p className="field-hint">
-          Linked games and lineups are what the app pre-selects when a player taps this season.
+          Categories and helpers are what the app uses when a player taps this season — they enter team names, then play.
         </p>
-        <Label>Challenges</Label>
-        <TagSelect
-          placeholder="Search and select challenges..."
-          options={challenges.map((item) => item.title)}
-          value={form.linkedChallenges}
-          onChange={(next) => update({ linkedChallenges: next })}
-        />
       </section>
 
       <div className="form-footer">
         <div>
           <p className="field-label">Status</p>
-          <Toggle checked={form.active} onChange={(active) => update({ active })} label="Active — visible to users in the app" />
+          <Toggle
+            checked={form.active}
+            onChange={(active) => update({ active })}
+            label="Active — visible to users in the app"
+          />
         </div>
         <div className="form-actions">
           {isEdit ? (
