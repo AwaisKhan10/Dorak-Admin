@@ -31,3 +31,5 @@ serviceAccount*.json
 *.sln
 *.sw?
 config.bat
+.vercel
+.env*
