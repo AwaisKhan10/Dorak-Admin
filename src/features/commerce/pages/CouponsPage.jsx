@@ -13,6 +13,7 @@ import { usePersist } from '@/hooks/usePersist'
 import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { DataBody, PageDataGate } from '@/components/ui/DataReady'
+import { minSelectableDate } from '@/lib/utils/dates'
 
 const emptyCoupon = {
   code: '',
@@ -161,7 +162,13 @@ export function CouponsPage() {
         <Label>Value</Label>
         <TextField placeholder="e.g. 20 (for 20%)" value={form.value} onChange={(event) => setForm({ ...form, value: event.target.value })} />
         <Label>Expiry Date</Label>
-        <TextField type="date" placeholder="Select date" value={form.expiry} onChange={(event) => setForm({ ...form, expiry: event.target.value })} />
+        <TextField
+          type="date"
+          min={minSelectableDate(form.expiry)}
+          placeholder="Select date"
+          value={form.expiry}
+          onChange={(event) => setForm({ ...form, expiry: event.target.value })}
+        />
         <Label>Usage Limit (total)</Label>
         <TextField placeholder="e.g. 500 · Leave blank for unlimited" value={form.limit} onChange={(event) => setForm({ ...form, limit: event.target.value })} />
         <Label>Uses per User</Label>

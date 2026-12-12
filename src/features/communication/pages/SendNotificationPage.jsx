@@ -11,6 +11,7 @@ import { usePersist } from '@/hooks/usePersist'
 import { getToast } from '@/components/ui/Toast'
 import { formatPushErrors, toastForPushResult } from '@/features/communication/lib/pushResultToast'
 import { FirebasePushBanner } from '@/features/communication/components/FirebasePushBanner'
+import { minSelectableDate, todayISO } from '@/lib/utils/dates'
 
 export function SendNotificationPage() {
   const { addNotification } = useContent()
@@ -25,6 +26,7 @@ export function SendNotificationPage() {
     endDate: '',
   })
   const [lastResult, setLastResult] = useState(null)
+  const today = todayISO()
 
   async function send() {
     const sendNow = form.delivery === 'Send now'
@@ -88,11 +90,30 @@ export function SendNotificationPage() {
             <div className="form-grid" style={{ marginTop: 14 }}>
               <div>
                 <Label>Start Date</Label>
-                <TextField type="date" value={form.startDate} onChange={(event) => setForm({ ...form, startDate: event.target.value })} disabled={saving} />
+                <TextField
+                  type="date"
+                  min={minSelectableDate(form.startDate)}
+                  value={form.startDate}
+                  onChange={(event) => {
+                    const startDate = event.target.value
+                    setForm((prev) => ({
+                      ...prev,
+                      startDate,
+                      endDate: prev.endDate && prev.endDate < startDate ? startDate : prev.endDate,
+                    }))
+                  }}
+                  disabled={saving}
+                />
               </div>
               <div>
                 <Label>End Date</Label>
-                <TextField type="date" value={form.endDate} onChange={(event) => setForm({ ...form, endDate: event.target.value })} disabled={saving} />
+                <TextField
+                  type="date"
+                  min={form.startDate || today}
+                  value={form.endDate}
+                  onChange={(event) => setForm({ ...form, endDate: event.target.value })}
+                  disabled={saving}
+                />
               </div>
             </div>
           ) : (

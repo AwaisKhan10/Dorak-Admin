@@ -2,32 +2,52 @@ import { useMemo, useState } from 'react'
 import { SearchInput } from '@/components/ui/SearchInput'
 import { Tx } from '@/components/ui/Tx'
 import { useNavigate } from 'react-router-dom'
-import { Ban, Calendar, Eye, Pencil, Search, Trash2, Users } from 'lucide-react'
+import { Ban, Calendar, Eye, Pencil, Search, Trash2, Users, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { FilterPills } from '@/components/ui/FilterPills'
+import { TextField } from '@/components/ui/Fields'
 import { useContent } from '@/features/content/context/ContentContext'
 import { downloadCsv } from '@/lib/utils/csv'
+import { isDateInRange, todayISO } from '@/lib/utils/dates'
 import { paths } from '@/app/router/paths'
 import { MoreMenu } from '@/components/ui/MoreMenu'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { DataBody, PageDataGate } from '@/components/ui/DataReady'
+import { useLocale } from '@/i18n/locale'
+
+function userJoinedValue(item) {
+  return item.joined || item.joinedAt || item.createdAt || ''
+}
 
 export function UsersPage() {
   const { appUsers, updateAppUser, deleteAppUser, isResourceLoading, isLoaded } = useContent()
+  const { t } = useLocale()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('All')
   const [confirm, setConfirm] = useState(null)
+  const [dateOpen, setDateOpen] = useState(false)
+  const [joinedFrom, setJoinedFrom] = useState('')
+  const [joinedTo, setJoinedTo] = useState('')
+  const today = todayISO()
+  const dateFilterActive = Boolean(joinedFrom || joinedTo)
 
   const rows = useMemo(() => {
     return appUsers.filter((item) => {
       const matches = `${item.name} ${item.email} ${item.phone}`.toLowerCase().includes(query.toLowerCase())
-      return matches && (status === 'All' || item.status === status)
+      const statusOk = status === 'All' || item.status === status
+      const dateOk = !dateFilterActive || isDateInRange(userJoinedValue(item), joinedFrom, joinedTo)
+      return matches && statusOk && dateOk
     })
-  }, [appUsers, query, status])
+  }, [appUsers, dateFilterActive, joinedFrom, joinedTo, query, status])
+
+  function clearDateFilter() {
+    setJoinedFrom('')
+    setJoinedTo('')
+  }
 
   return (
-    <PageDataGate loading={isResourceLoading('appUsers', appUsers)} hasData={ appUsers.length > 0 || isLoaded('appUsers') } columns={8} rows={8}>
+    <PageDataGate loading={isResourceLoading('appUsers', appUsers)} hasData={appUsers.length > 0 || isLoaded('appUsers')} columns={8} rows={8}>
       <div className="page">
         <div className="toolbar">
           <Button onClick={() => downloadCsv('users.csv', [
@@ -42,10 +62,52 @@ export function UsersPage() {
             <SearchInput value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by name, phone or email..." />
           </label>
           <FilterPills options={['All', 'Active', 'Suspended']} value={status} onChange={setStatus} />
-          <button type="button" className="pill">
+          <button
+            type="button"
+            className={dateFilterActive || dateOpen ? 'pill is-selected' : 'pill'}
+            onClick={() => setDateOpen((open) => !open)}
+            aria-expanded={dateOpen}
+          >
             <Calendar size={16} /> Registration date
+            {dateFilterActive ? ` · ${joinedFrom || '…'} → ${joinedTo || '…'}` : ''}
           </button>
+          {dateFilterActive ? (
+            <button type="button" className="pill" onClick={clearDateFilter} aria-label={t('Clear date filter')}>
+              <X size={16} /> Clear
+            </button>
+          ) : null}
         </div>
+
+        {dateOpen ? (
+          <div className="date-filter-panel">
+            <label>
+              From
+              <TextField
+                type="date"
+                max={joinedTo || today}
+                value={joinedFrom}
+                onChange={(event) => {
+                  const next = event.target.value
+                  setJoinedFrom(next)
+                  if (joinedTo && next && joinedTo < next) setJoinedTo(next)
+                }}
+                aria-label={t('Registration from')}
+              />
+            </label>
+            <label>
+              To
+              <TextField
+                type="date"
+                min={joinedFrom || undefined}
+                max={today}
+                value={joinedTo}
+                onChange={(event) => setJoinedTo(event.target.value)}
+                aria-label={t('Registration to')}
+              />
+            </label>
+            <Button type="button" variant="ghost" onClick={() => setDateOpen(false)}>Done</Button>
+          </div>
+        ) : null}
 
         <section className="table-card card">
           <DataBody
@@ -53,7 +115,7 @@ export function UsersPage() {
             items={rows}
             emptyIcon={Users}
             emptyTitle={appUsers.length ? 'No users match your filters' : 'No users yet'}
-            emptyDescription={appUsers.length ? 'Try another search or status filter.' : 'Players will appear here after they sign up in the Dorak app.'}
+            emptyDescription={appUsers.length ? 'Try another search, status, or registration date.' : 'Players will appear here after they sign up in the Dorak app.'}
           >
             <table className="data-table">
               <thead>

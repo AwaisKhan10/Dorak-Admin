@@ -12,6 +12,7 @@ import { useContent } from '@/features/content/context/ContentContext'
 import { FormShimmer } from '@/components/ui/Shimmer'
 import { paths } from '@/app/router/paths'
 import { usePersist } from '@/hooks/usePersist'
+import { minSelectableDate, todayISO } from '@/lib/utils/dates'
 
 const emptyForm = {
   name: '',
@@ -105,14 +106,22 @@ export function SeasonFormPage() {
             <Label>Start Date</Label>
             <TextField
               type="date"
+              min={minSelectableDate(form.startDate)}
               value={form.startDate}
-              onChange={(event) => update({ startDate: event.target.value })}
+              onChange={(event) => {
+                const startDate = event.target.value
+                update({
+                  startDate,
+                  ...(form.endDate && form.endDate < startDate ? { endDate: startDate } : {}),
+                })
+              }}
             />
           </div>
           <div>
             <Label>End Date</Label>
             <TextField
               type="date"
+              min={form.startDate || todayISO()}
               value={form.endDate}
               onChange={(event) => update({ endDate: event.target.value })}
             />
