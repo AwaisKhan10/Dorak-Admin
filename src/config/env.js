@@ -2,11 +2,14 @@ function read(name, fallback = '') {
   return import.meta.env[name] || fallback
 }
 
-export const BACKEND_URL = 'https://dorak-backend.vercel.app/api'
+export const BACKEND_URL = read(
+  'VITE_BACKEND_URL',
+  'https://dorak-backend-two.vercel.app/api',
+)
 
 export const env = {
   // Same-origin /api avoids CORS. Vite proxies locally; Vercel rewrites in production.
-  apiUrl: '/api',
+  apiUrl: read('VITE_API_URL', '/api'),
   backendUrl: BACKEND_URL,
   appName: read('VITE_APP_NAME', 'Dorak Admin'),
   firebase: {
