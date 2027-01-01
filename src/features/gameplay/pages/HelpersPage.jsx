@@ -7,6 +7,7 @@ import { Modal } from '@/components/ui/Modal'
 import { SelectField, TextField, Option } from '@/components/ui/Fields'
 import { Toggle } from '@/components/ui/Toggle'
 import { MoreMenu } from '@/components/ui/MoreMenu'
+import { Dropzone } from '@/components/ui/Dropzone'
 import { DeleteGameModal } from '@/features/content/components/DeleteGameModal'
 import { useContent } from '@/features/content/context/ContentContext'
 import { usePersist } from '@/hooks/usePersist'
@@ -15,9 +16,47 @@ import { DataBody, PageDataGate } from '@/components/ui/DataReady'
 const emptyHelper = {
   name: '',
   description: '',
+  image: '',
   uses: '1',
-  window: 'First 10 seconds',
+  usagePhase: 'after',
+  windowSeconds: '10',
   visible: true,
+}
+
+function phaseLabel(phase) {
+  if (phase === 'before') return 'Before opening the question'
+  if (phase === 'both') return 'Before and after opening'
+  return 'After opening the question'
+}
+
+function helperPhase(item) {
+  const stored = item.usagePhase === 'before' || item.usagePhase === 'after' || item.usagePhase === 'both'
+    ? item.usagePhase
+    : ''
+  const window = String(item.window || '').toLowerCase()
+  const inferred = window.includes('whole') || window.includes('both') || window.includes('before and after')
+    ? 'both'
+    : window.includes('before')
+      ? 'before'
+      : 'after'
+  if (stored === 'before' || stored === 'both') return stored
+  if (inferred !== 'after') return inferred
+  return stored || inferred
+}
+
+function helperWindowLabel(phase, seconds) {
+  if (phase === 'before') return 'Before opening'
+  if (phase === 'both') return `Both · First ${seconds}s`
+  return `First ${seconds}s`
+}
+
+function helperSeconds(item) {
+  const seconds = Number(item.windowSeconds)
+  if (Number.isFinite(seconds) && seconds > 0) return seconds
+  const window = String(item.window || '')
+  const match = window.match(/(\d+)/)
+  if (match) return Number(match[1])
+  return window.toLowerCase().includes('whole') ? 3600 : 10
 }
 
 export function HelpersPage() {
@@ -38,22 +77,28 @@ export function HelpersPage() {
     setEditing(item)
     setForm({
       name: item.name,
-      description: item.description,
-      uses: String(item.uses),
-      window: item.window === 'First 10s' ? 'First 10 seconds' : item.window,
+      description: item.description || '',
+      image: item.image || '',
+      uses: String(item.uses || 1),
+      usagePhase: helperPhase(item),
+      windowSeconds: String(helperSeconds(item)),
       visible: item.visible,
     })
     setOpen(true)
   }
 
   async function save() {
+    const seconds = Math.max(1, Number(form.windowSeconds) || 10)
     const payload = {
       name: form.name.trim(),
       description: form.description,
-      uses: Number(form.uses) || 1,
-      window: form.window === 'First 10 seconds' ? 'First 10s' : form.window,
+      image: form.image || null,
+      uses: 1,
+      usagePhase: form.usagePhase,
+      windowSeconds: seconds,
+      window: helperWindowLabel(form.usagePhase, seconds),
       visible: form.visible,
-      rule: 'Used once ...',
+      rule: 'Used once per team',
     }
     await persist(
       () => (editing ? updateHelper(editing.id, payload) : addHelper(payload)),
@@ -94,10 +139,20 @@ export function HelpersPage() {
             {helpers.map((item, index) => (
               <tr key={item.id}>
                 <td>{index + 1}</td>
-                <td><strong>{item.name}</strong></td>
+                <td>
+                  <div className="icon-row">
+                    {item.image ? <img src={item.image} alt="" className="row-thumb" loading="lazy" decoding="async" /> : null}
+                    <strong>{item.name}</strong>
+                  </div>
+                </td>
                 <td className="link-blue">{item.rule}</td>
-                <td><strong>{item.uses}x</strong></td>
-                <td><strong>{item.window}</strong></td>
+                <td><strong>1x</strong></td>
+                <td>
+                  <strong>
+                    {phaseLabel(helperPhase(item))}
+                    {helperPhase(item) === 'before' ? '' : ` · ${helperSeconds(item)}s`}
+                  </strong>
+                </td>
                 <td>
                   <Toggle tone="success" checked={item.visible} onChange={(visible) => updateHelper(item.id, { visible })} />
                 </td>
@@ -127,18 +182,26 @@ export function HelpersPage() {
         <TextField value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
         <Label>Description (shown to users)</Label>
         <TextField value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
+        <Label>Image or icon</Label>
+        <Dropzone value={form.image} onChange={(image) => setForm({ ...form, image })} />
         <div className="form-grid">
           <div>
-            <Label>Uses per session</Label>
-            <TextField value={form.uses} onChange={(event) => setForm({ ...form, uses: event.target.value })} />
+            <Label>When it can be used</Label>
+            <SelectField value={form.usagePhase} onChange={(event) => setForm({ ...form, usagePhase: event.target.value })}>
+              <Option value="before">Before opening the question</Option>
+              <Option value="after">After opening the question</Option>
+              <Option value="both">Before and after opening</Option>
+            </SelectField>
           </div>
           <div>
-            <Label>Available window</Label>
-            <SelectField value={form.window} onChange={(event) => setForm({ ...form, window: event.target.value })}>
-              <Option>First 10 seconds</Option>
-              <Option>Whole session</Option>
-              <Option>Last 10 seconds</Option>
-            </SelectField>
+            <Label>Seconds after opening</Label>
+            <TextField
+              type="number"
+              min="1"
+              value={form.windowSeconds}
+              disabled={form.usagePhase === 'before'}
+              onChange={(event) => setForm({ ...form, windowSeconds: event.target.value })}
+            />
           </div>
         </div>
         <Label>Visible to users</Label>
